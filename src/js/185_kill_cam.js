@@ -1,6 +1,13 @@
 /* ============ FIELD: THE KILL CAMERA — SLOW MOTION ON THE KILLS THAT MATTER ============ */
-/* Three kills are worth stopping for: a pilot with a name, a capital ship, and the last hostile on the field when the round that did it was the player's own. For two or three seconds the field
-   runs slow, the view leaves the machine for an arc round whatever is dying (from beyond it, so that the machine that did it is in the picture), and then comes home.
+/* Three kills are worth stopping for: a pilot with a name of their own, a capital ship, and the kill that ends a real fight when the round that did it was the player's own. For two or three
+   seconds the field runs slow, the view leaves the machine for an arc round whatever is dying (from beyond it, so that the machine that did it is in the picture), and then comes home.
+   · It is rare, or it is a nuisance. It used to come out for every machine that carried a label (a chapter's PEACEKEEPERs, every lancemate of a company) and whenever the field went clear, which
+     was the end of every wave: in a chapter that was every mech killed. So each of the three is kept narrow:
+       a pilot with a name is e.boss (mkMech, 170_units.js): somebody built by name, one at a time. Nothing that spawn() dealt, and nothing marked `minor`.
+       the kill that ends a fight is the last hostile on the field, and a machine with some weight to it (a mech or a vehicle: a drone or a gun mount going pop is no picture), after a fight of
+       at least `min`, with `since` hostiles down since the camera was last out (or since launch) and `gap` seconds gone by. That is about once in an ordinary sortie, towards the end of it,
+       and not at all in a small one. A fight that ends on something too slight keeps what it had counted, and the next one gets the picture.
+       a capital ship always: nothing brings one down twice.
    · It is a speed ramp, not one slow speed: the blast is seen at a seventh of its pace, and then the field picks up towards three quarters while the wreck goes over. Held at a seventh the
      whole shot was the flash of the explosion, which lasts a third of a second of the field's time, and nothing of the machine it came out of.
    · killEnt asks kcamKill(e, owner) as a thing dies. That is the only way in.
@@ -15,17 +22,18 @@
    · CFG.kcam is the switch in SETTINGS · DISPLAY. KCAM.off is the debug page's: the drivers time things, and nobody is watching.
    KCAM_K: [seconds, the rate on the blast, the rate it climbs to, seconds held on the blast] for each kind of kill · in, out: seconds to slow down and to come back up to speed · back: seconds
    of the camera's way home · turn: how far the arc goes round in all, in radians (much more and the player's machine leaves the picture) · gap: seconds before another last kill is worth it ·
-   min: kills since the field was last clear before a last kill counts (two machines are not a fight) */
-const KCAM = { on: false, off: false, t: 0, dur: 0, slow: .2, fast: .7, hold: .3, rate: 1, e: null, why: '', a: 0, da: 0, d: 30, near: 0, has: false, ran: false, cool: 0, n: 0, at: V3(), p: V3(), q: new THREE.Quaternion(), hp: V3(), hq: new THREE.Quaternion(), mx: new THREE.Matrix4(), up: V3(0, 1, 0) };
-const KCAM_K = { last: [1.9, .15, .7, .3], named: [2.7, .14, .7, .4], ship: [3.8, .3, .8, .5], in: .07, out: .35, back: .32, turn: .34, gap: 14, min: 3 };
+   min: kills since the field was last clear before a last kill counts (two machines are not a fight) · since: hostiles down since the camera was last out before a last kill counts (KCAM.dn) */
+const KCAM = { on: false, off: false, t: 0, dur: 0, slow: .2, fast: .7, hold: .3, rate: 1, e: null, why: '', a: 0, da: 0, d: 30, near: 0, has: false, ran: false, cool: 0, n: 0, dn: 0, at: V3(), p: V3(), q: new THREE.Quaternion(), hp: V3(), hq: new THREE.Quaternion(), mx: new THREE.Matrix4(), up: V3(0, 1, 0) };
+const KCAM_K = { last: [1.9, .15, .7, .3], named: [2.7, .14, .7, .4], ship: [3.8, .3, .8, .5], in: .07, out: .35, back: .32, turn: .34, gap: 45, min: 3, since: 10 };
 /* is this one worth it? Called by killEnt before the wreck, the blast or the sound of it, so all three are part of the picture */
 function kcamKill(e, owner) {
-  if (mode !== 'field' || e.team !== 1 || e.of) return; KCAM.n++;
+  if (mode !== 'field' || e.team !== 1 || e.of) return; KCAM.n++; KCAM.dn++;
   const left = FD.ents.some(x => x !== e && !x.dead && x.team === 1 && !x.pacify && !x.of && x.kind !== 'struct'), n = KCAM.n; if (!left) KCAM.n = 0;
   if (!CFG.kcam || KCAM.off || KCAM.on || P.dead || P.leaving || commHold) return;
-  const mine = owner === 0 && !!talBy && talBy !== 'ally', why = e.kind === 'ship' ? 'ship' : e.kind === 'mech' && e.named && !e.nz ? 'named' : mine && !left && n >= KCAM_K.min && KCAM.cool <= 0 ? 'last' : ''; if (!why) return;
+  const mine = owner === 0 && !!talBy && talBy !== 'ally', heavy = e.kind === 'mech' || e.kind === 'tank' || e.kind === 'truck' || !!e.big, fight = n >= KCAM_K.min && KCAM.dn >= KCAM_K.since && KCAM.cool <= 0;
+  const why = e.kind === 'ship' ? 'ship' : e.kind === 'mech' && e.boss && !e.nz ? 'named' : mine && !left && heavy && fight ? 'last' : ''; if (!why) return;
   const K = KCAM_K[why], p = e.pos, ship = why === 'ship', dx = P.pos.x - p.x, dz = P.pos.z - p.z, D = Math.hypot(dx, dz), home = Math.atan2(dx, dz), side = Math.random() < .5 ? 1 : -1, s = Math.max(e.r || 4, (e.cy || 3) * .9, 3.5);
-  Object.assign(KCAM, { on: true, t: 0, dur: K[0], slow: K[1], fast: K[2], hold: K[3], rate: 1, e, why, has: false, ran: false, near: ship ? 0 : clamp(1 - D / 45, 0, 1) });
+  Object.assign(KCAM, { on: true, dn: 0, t: 0, dur: K[0], slow: K[1], fast: K[2], hold: K[3], rate: 1, e, why, has: false, ran: false, near: ship ? 0 : clamp(1 - D / 45, 0, 1) });
   /* a ship is seen from abeam, on the side the player is standing; anything else from beyond it, a little to one side, so that the player's machine stands behind what she has just killed */
   if (ship) { KCAM.a = e.yaw + (angDiff(e.yaw, home) < 0 ? -1 : 1) * 1.1; KCAM.da = side * .05; KCAM.d = 96; }
   else { KCAM.a = home + PI + side * .3; KCAM.da = side * KCAM_K.turn / K[0]; KCAM.d = clamp(s * 3.6 + 14, 18, 70) + KCAM.near * 3; }

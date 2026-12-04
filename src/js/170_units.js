@@ -275,11 +275,13 @@ function mkCentipede(x, z, team = 1, o = {}) {
   }
   segs[0].body = segs.slice(1); return segs[0];
 }
-/* ai: hunt (default) | guard (hold near home until engaged) | follow (escort e.lead) | goto / flee (run to e.dest) | hold */
+/* ai: hunt (default) | guard (hold near home until engaged) | follow (escort e.lead) | goto / flee (run to e.dest) | hold
+   o.name is what the machine is called on the HUD and the map (e.named: its pilot does not eject). A machine built here by name is somebody (e.boss), which is who the kill camera and the record
+   mean by a pilot with a name, unless o.minor says the name is only a label on one of the rank and file: everything spawn() deals, a company's lancemates, a chapter's PEACEKEEPERs */
 function mkMech(x, z, cfg, team = 1, o = {}) {
   const m = new Mech(cfg), st = m.stats; m.root.position.set(x, heightAt(x, z) + (o.drop || 0), z); m.run = ERUN; m.gait.sk = 1.25; FD.scene.add(m.root);
   const e = { kind: 'mech', team, name: o.name || cfg.name, mech: m, obj: m.root, pos: m.root.position, cy: m.chestY, r: m.radius * .75 + 1.5, hp: st.armor * .75 * (o.hpK || 1), yaw: o.yaw ?? rand(TAU), v: 0, cd: { armL: rand(2), armR: rand(2), back: rand(3, 6) }, strafe: pick([-1, 1]), flipT: rand(4, 9), ai: o.ai || 'hunt', home: V3(x, 0, z), skill: o.skill || 1, lead: o.lead || PE, dest: o.dest || null };
-  e.max = e.hp; m.root.rotation.y = e.yaw; e.zones = zonesFor(m, e.hp); e.hs = mechHs(m, e.cy, e.r); e.named = !!o.name; e.nz = !!o.nz; e.rng = mechRng(e);
+  e.max = e.hp; m.root.rotation.y = e.yaw; e.zones = zonesFor(m, e.hp); e.hs = mechHs(m, e.cy, e.r); e.named = !!o.name; e.boss = e.named && !o.minor; e.nz = !!o.nz; e.rng = mechRng(e);
   if (st.fx === 'shield') e.sh = e.shMax = e.hp * .25; if (st.fx === 'ecm') e.ecm = true;
   /* (a machine on our side treads on hostile vehicles as the player's does: 165_stomp.js. The other side's do not: a convoy would never get home) */
   m.onStep = L => { const by = e.pos.distanceTo(P.pos) < 140, ours = e.team === 0 && !e.pacify && !e.dead; if (by || ours) L.ankP.getWorldPosition(_v); if (by) { puff(FD.fx, _v, 2, 1.6, .5, .25); sfx.play('step', .25); } if (ours) stompFoot(m, _v, false, e.rv ? 4 : 0, Math.abs(e.v) / (st.speed * ERUN)); };
@@ -487,12 +489,13 @@ const foeCfg = (tier, paint) => {
   if (c && c.cap) { const fit = pool.filter(p => mechStats(p).tons <= c.cap + 10); pool = fit.length ? fit : C.LIGHT; }
   const cfg = !(c && c.cap) && Math.random() < .2 ? { ...randomConfig(), name: 'IRREGULAR' } : { ...pick(pool) }; cfg.paint = paint; return cfg;
 };
-/* spec: { mech, tank, drone, turret, tier, v } → array of units placed in a ring r0..r1 around (cx,cz). v names one variant for every vehicle in the spec */
+/* spec: { mech, tank, drone, turret, tier, v } → array of units placed in a ring r0..r1 around (cx,cz). v names one variant for every vehicle in the spec.
+   Whatever o.name it is given is a label for the lot (PEACEKEEPER, REAVER): nobody dealt here is a pilot with a name of their own (minor: see mkMech) */
 function spawn(spec, cx, cz, r0, r1, team = 1, o = {}) {
   const out = [], paint = o.paint ?? (MS.on ? (team === 1 ? MS.foePaint : MS.allyPaint) : pick([1, 3, 5])), vt = unitTier(spec);
   for (const k of ['mech', 'tank', 'drone', 'turret']) for (let i = 0; i < (spec[k] | 0); i++) {
     const [x, z] = groundSpot(cx, cz, r0, r1), v = k === 'mech' ? '' : spec.v || unitPick(k, vt);
-    out.push(k === 'mech' ? mkMech(x, z, o.cfg || foeCfg(spec.tier ?? 1, paint), team, o) : k === 'tank' ? mkTank(x, z, team, { ...o, v }) : k === 'drone' ? mkDrone(x, z, team, v) : mkTurret(x, z, team, v));
+    out.push(k === 'mech' ? mkMech(x, z, o.cfg || foeCfg(spec.tier ?? 1, paint), team, { ...o, minor: true }) : k === 'tank' ? mkTank(x, z, team, { ...o, v }) : k === 'drone' ? mkDrone(x, z, team, v) : mkTurret(x, z, team, v));
   }
   return out;
 }

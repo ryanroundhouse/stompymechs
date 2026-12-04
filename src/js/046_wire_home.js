@@ -4,6 +4,12 @@
    read): whatsFresh() is what is newer than that, and it is what puts the NEW marker on every SETTINGS button and the chip at the top of the page (425_feedback.js draws both).
    Somebody opening the game for the first time has nothing to catch up on; somebody with a company from before any of this was kept is shown the newest entry. */
 const WHATS = [
+  { n: 16, d: '3 DEC 2026', t: 'SLOW MOTION, SELDOM', l: [
+    'The slow-motion camera came out far too often: for every machine in a chapter that carried so much as a unit name, for every lancemate of a rival company, and at the end of every wave. It is rare now.',
+    'A pilot with a name still gets it, and that means somebody: the ace you were sent for, a bounty hunter, a company\'s commander, the one a chapter is about. Not their escort.',
+    'A capital ship still gets it.',
+    'The kill that ends a fight gets it only when ten hostiles have gone down since the camera was last out, the last of them is a mech or a vehicle, and the round was your own. That is about once in an ordinary sortie, and not at all in a small one.',
+    'NAMED PILOTS BEATEN in the record counts the same people from here on.' ] },
   { n: 15, d: '26 NOV 2026', t: 'THE KILLS THAT MATTER, SLOWLY', l: [
     'Slow motion. When a pilot with a name goes down, or a capital ship, or the last hostile on the field falls to your own round, time slows and the camera leaves your machine to watch it happen, with you in the picture behind it. Then it comes home.',
     'You cannot be hurt while the view is away, and nobody talks over it: whatever the radio has to say about the kill waits until you have seen it.',

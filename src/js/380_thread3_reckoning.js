@@ -38,7 +38,7 @@ STORY.dead = {
       for (let i = 0; i < 4; i++) {
         const k = 'b' + (i + 1); B[i].userData.beam.visible = true; nav('b', S[k], 'BEACON', '#9fe8ff');
         if (i === 1) { /* the Vigil is already there */
-          const Vg = [0, 1, 2].map(j => mkMech(...stOff(S.b2, j * TAU / 3 + .4, 30), { ...PRESETS[[1, 0, 5][j]], paint: FAC.ord.paint }, 2, { ai: 'hold', name: j ? 'VIGIL PILGRIM' : 'BROTHER THORNE', yaw: j * TAU / 3 + .4 + PI, hpK: 1.4 })); for (const e of Vg) e.pacify = true; ms.v.Vg = Vg; fieldWho(abb, Vg[0]);
+          const Vg = [0, 1, 2].map(j => mkMech(...stOff(S.b2, j * TAU / 3 + .4, 30), { ...PRESETS[[1, 0, 5][j]], paint: FAC.ord.paint }, 2, { ai: 'hold', name: j ? 'VIGIL PILGRIM' : 'BROTHER THORNE', minor: j > 0, yaw: j * TAU / 3 + .4 + PI, hpK: 1.4 })); for (const e of Vg) e.pacify = true; ms.v.Vg = Vg; fieldWho(abb, Vg[0]);
           await until(() => near(S.b2, 120));
           const r = await ask(abb, 'Peace, mercenary. Brother-Mechanic Thorne, of the Vigil. A machine walks this moon with no hand upon it, lighting lamps for the lost. We follow it. We do not interfere. I would ask the same of you.', ['We are looking for its pilot.', 'Whose machine is it?', 'Stay out of my way.'], 20, 0);
           if (r === 2) say(abb, 'As you wish. The Vigil does not stand in roads. It stands beside them.'); else { stSet('vigil', 1); say(abb, r ? 'Nobody\'s. That is the wonder of it. It keeps a standing order from a man six years gone. We find that holy. You may find it only sad. Walk with us.' : 'Then we want the same thing by different names. Walk with us. The lamps go east.'); }

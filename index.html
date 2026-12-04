@@ -1072,6 +1072,12 @@ const scoreFor = biome => CFG.track ? CFG.track - 1 : Math.max(0, SCORES.findInd
    read): whatsFresh() is what is newer than that, and it is what puts the NEW marker on every SETTINGS button and the chip at the top of the page (425_feedback.js draws both).
    Somebody opening the game for the first time has nothing to catch up on; somebody with a company from before any of this was kept is shown the newest entry. */
 const WHATS = [
+  { n: 16, d: '3 DEC 2026', t: 'SLOW MOTION, SELDOM', l: [
+    'The slow-motion camera came out far too often: for every machine in a chapter that carried so much as a unit name, for every lancemate of a rival company, and at the end of every wave. It is rare now.',
+    'A pilot with a name still gets it, and that means somebody: the ace you were sent for, a bounty hunter, a company\'s commander, the one a chapter is about. Not their escort.',
+    'A capital ship still gets it.',
+    'The kill that ends a fight gets it only when ten hostiles have gone down since the camera was last out, the last of them is a mech or a vehicle, and the round was your own. That is about once in an ordinary sortie, and not at all in a small one.',
+    'NAMED PILOTS BEATEN in the record counts the same people from here on.' ] },
   { n: 15, d: '26 NOV 2026', t: 'THE KILLS THAT MATTER, SLOWLY', l: [
     'Slow motion. When a pilot with a name goes down, or a capital ship, or the last hostile on the field falls to your own round, time slows and the camera leaves your machine to watch it happen, with you in the picture behind it. Then it comes home.',
     'You cannot be hurt while the view is away, and nobody talks over it: whatever the radio has to say about the kill waits until you have seen it.',
@@ -3178,7 +3184,7 @@ function talKill(e, owner) {
   const by = talBy; if (by === 'ally') return tal('k.ally'); if (e.team !== 1) return tal('k.neut');
   tal('k.n'); talMax('k.best', ++TALLY.sk); tal('k.' + e.kind); const v = typeof e.vk === 'string' ? e.vk : e.sk; if (v) tal(`k.v.${e.kind}.${v}`);
   if (talMine(by)) { tal('w.' + by + '.k'); talMax('k.far', Math.hypot(e.pos.x - P.pos.x, e.pos.z - P.pos.z)); } else tal('k.oth'); if (e.ej) tal('k.ej'); if (e.burnK) tal('k.burn');
-  if (e.mech) { tal('k.c.' + mechStats(e.mech.cfg).cls); const n = String(e.mech.cfg.name || '').replace(/[^A-Z0-9 \-]/g, '').slice(0, 16); if (n) tal('k.m.' + n); if (e.named) tal('k.named'); }
+  if (e.mech) { tal('k.c.' + mechStats(e.mech.cfg).cls); const n = String(e.mech.cfg.name || '').replace(/[^A-Z0-9 \-]/g, '').slice(0, 16); if (n) tal('k.m.' + n); if (e.boss) tal('k.named'); }
   if (e.rv && RIV[e.rv]) tal('k.r.' + e.rv); else if (MS.on && MS.c && FAC[MS.c.foe]) tal('k.f.' + MS.c.foe);
   if (P.air) tal('k.air'); if (P.heat > HEAT_WARN) tal('k.hot'); if (P.armor < P.max * .2) tal('k.low');
   if (T - TALLY.mkT < 3) { if (++TALLY.mk === 2) tal('k.x2'); else if (TALLY.mk === 3) tal('k.x3'); } else TALLY.mk = 1; TALLY.mkT = T;
@@ -5043,11 +5049,13 @@ function mkCentipede(x, z, team = 1, o = {}) {
   }
   segs[0].body = segs.slice(1); return segs[0];
 }
-/* ai: hunt (default) | guard (hold near home until engaged) | follow (escort e.lead) | goto / flee (run to e.dest) | hold */
+/* ai: hunt (default) | guard (hold near home until engaged) | follow (escort e.lead) | goto / flee (run to e.dest) | hold
+   o.name is what the machine is called on the HUD and the map (e.named: its pilot does not eject). A machine built here by name is somebody (e.boss), which is who the kill camera and the record
+   mean by a pilot with a name, unless o.minor says the name is only a label on one of the rank and file: everything spawn() deals, a company's lancemates, a chapter's PEACEKEEPERs */
 function mkMech(x, z, cfg, team = 1, o = {}) {
   const m = new Mech(cfg), st = m.stats; m.root.position.set(x, heightAt(x, z) + (o.drop || 0), z); m.run = ERUN; m.gait.sk = 1.25; FD.scene.add(m.root);
   const e = { kind: 'mech', team, name: o.name || cfg.name, mech: m, obj: m.root, pos: m.root.position, cy: m.chestY, r: m.radius * .75 + 1.5, hp: st.armor * .75 * (o.hpK || 1), yaw: o.yaw ?? rand(TAU), v: 0, cd: { armL: rand(2), armR: rand(2), back: rand(3, 6) }, strafe: pick([-1, 1]), flipT: rand(4, 9), ai: o.ai || 'hunt', home: V3(x, 0, z), skill: o.skill || 1, lead: o.lead || PE, dest: o.dest || null };
-  e.max = e.hp; m.root.rotation.y = e.yaw; e.zones = zonesFor(m, e.hp); e.hs = mechHs(m, e.cy, e.r); e.named = !!o.name; e.nz = !!o.nz; e.rng = mechRng(e);
+  e.max = e.hp; m.root.rotation.y = e.yaw; e.zones = zonesFor(m, e.hp); e.hs = mechHs(m, e.cy, e.r); e.named = !!o.name; e.boss = e.named && !o.minor; e.nz = !!o.nz; e.rng = mechRng(e);
   if (st.fx === 'shield') e.sh = e.shMax = e.hp * .25; if (st.fx === 'ecm') e.ecm = true;
   /* (a machine on our side treads on hostile vehicles as the player's does: 165_stomp.js. The other side's do not: a convoy would never get home) */
   m.onStep = L => { const by = e.pos.distanceTo(P.pos) < 140, ours = e.team === 0 && !e.pacify && !e.dead; if (by || ours) L.ankP.getWorldPosition(_v); if (by) { puff(FD.fx, _v, 2, 1.6, .5, .25); sfx.play('step', .25); } if (ours) stompFoot(m, _v, false, e.rv ? 4 : 0, Math.abs(e.v) / (st.speed * ERUN)); };
@@ -5255,12 +5263,13 @@ const foeCfg = (tier, paint) => {
   if (c && c.cap) { const fit = pool.filter(p => mechStats(p).tons <= c.cap + 10); pool = fit.length ? fit : C.LIGHT; }
   const cfg = !(c && c.cap) && Math.random() < .2 ? { ...randomConfig(), name: 'IRREGULAR' } : { ...pick(pool) }; cfg.paint = paint; return cfg;
 };
-/* spec: { mech, tank, drone, turret, tier, v } → array of units placed in a ring r0..r1 around (cx,cz). v names one variant for every vehicle in the spec */
+/* spec: { mech, tank, drone, turret, tier, v } → array of units placed in a ring r0..r1 around (cx,cz). v names one variant for every vehicle in the spec.
+   Whatever o.name it is given is a label for the lot (PEACEKEEPER, REAVER): nobody dealt here is a pilot with a name of their own (minor: see mkMech) */
 function spawn(spec, cx, cz, r0, r1, team = 1, o = {}) {
   const out = [], paint = o.paint ?? (MS.on ? (team === 1 ? MS.foePaint : MS.allyPaint) : pick([1, 3, 5])), vt = unitTier(spec);
   for (const k of ['mech', 'tank', 'drone', 'turret']) for (let i = 0; i < (spec[k] | 0); i++) {
     const [x, z] = groundSpot(cx, cz, r0, r1), v = k === 'mech' ? '' : spec.v || unitPick(k, vt);
-    out.push(k === 'mech' ? mkMech(x, z, o.cfg || foeCfg(spec.tier ?? 1, paint), team, o) : k === 'tank' ? mkTank(x, z, team, { ...o, v }) : k === 'drone' ? mkDrone(x, z, team, v) : mkTurret(x, z, team, v));
+    out.push(k === 'mech' ? mkMech(x, z, o.cfg || foeCfg(spec.tier ?? 1, paint), team, { ...o, minor: true }) : k === 'tank' ? mkTank(x, z, team, { ...o, v }) : k === 'drone' ? mkDrone(x, z, team, v) : mkTurret(x, z, team, v));
   }
   return out;
 }
@@ -5390,8 +5399,15 @@ function updateField(dt, t) {
 function nearestToAim() { let best = null, bd = .25; for (const e of FD.ents) { if (e.team !== 1) continue; _c.copy(e.pos); _c.y += e.cy; _c.sub(FD.camera.position); const d = _c.length(); if (d > 500) continue; const a = Math.acos(clamp(_c.dot(_f) / d, -1, 1)); if (a < bd) { bd = a; best = e; } } return best; }
 
 /* ============ FIELD: THE KILL CAMERA — SLOW MOTION ON THE KILLS THAT MATTER ============ */
-/* Three kills are worth stopping for: a pilot with a name, a capital ship, and the last hostile on the field when the round that did it was the player's own. For two or three seconds the field
-   runs slow, the view leaves the machine for an arc round whatever is dying (from beyond it, so that the machine that did it is in the picture), and then comes home.
+/* Three kills are worth stopping for: a pilot with a name of their own, a capital ship, and the kill that ends a real fight when the round that did it was the player's own. For two or three
+   seconds the field runs slow, the view leaves the machine for an arc round whatever is dying (from beyond it, so that the machine that did it is in the picture), and then comes home.
+   · It is rare, or it is a nuisance. It used to come out for every machine that carried a label (a chapter's PEACEKEEPERs, every lancemate of a company) and whenever the field went clear, which
+     was the end of every wave: in a chapter that was every mech killed. So each of the three is kept narrow:
+       a pilot with a name is e.boss (mkMech, 170_units.js): somebody built by name, one at a time. Nothing that spawn() dealt, and nothing marked `minor`.
+       the kill that ends a fight is the last hostile on the field, and a machine with some weight to it (a mech or a vehicle: a drone or a gun mount going pop is no picture), after a fight of
+       at least `min`, with `since` hostiles down since the camera was last out (or since launch) and `gap` seconds gone by. That is about once in an ordinary sortie, towards the end of it,
+       and not at all in a small one. A fight that ends on something too slight keeps what it had counted, and the next one gets the picture.
+       a capital ship always: nothing brings one down twice.
    · It is a speed ramp, not one slow speed: the blast is seen at a seventh of its pace, and then the field picks up towards three quarters while the wreck goes over. Held at a seventh the
      whole shot was the flash of the explosion, which lasts a third of a second of the field's time, and nothing of the machine it came out of.
    · killEnt asks kcamKill(e, owner) as a thing dies. That is the only way in.
@@ -5406,17 +5422,18 @@ function nearestToAim() { let best = null, bd = .25; for (const e of FD.ents) { 
    · CFG.kcam is the switch in SETTINGS · DISPLAY. KCAM.off is the debug page's: the drivers time things, and nobody is watching.
    KCAM_K: [seconds, the rate on the blast, the rate it climbs to, seconds held on the blast] for each kind of kill · in, out: seconds to slow down and to come back up to speed · back: seconds
    of the camera's way home · turn: how far the arc goes round in all, in radians (much more and the player's machine leaves the picture) · gap: seconds before another last kill is worth it ·
-   min: kills since the field was last clear before a last kill counts (two machines are not a fight) */
-const KCAM = { on: false, off: false, t: 0, dur: 0, slow: .2, fast: .7, hold: .3, rate: 1, e: null, why: '', a: 0, da: 0, d: 30, near: 0, has: false, ran: false, cool: 0, n: 0, at: V3(), p: V3(), q: new THREE.Quaternion(), hp: V3(), hq: new THREE.Quaternion(), mx: new THREE.Matrix4(), up: V3(0, 1, 0) };
-const KCAM_K = { last: [1.9, .15, .7, .3], named: [2.7, .14, .7, .4], ship: [3.8, .3, .8, .5], in: .07, out: .35, back: .32, turn: .34, gap: 14, min: 3 };
+   min: kills since the field was last clear before a last kill counts (two machines are not a fight) · since: hostiles down since the camera was last out before a last kill counts (KCAM.dn) */
+const KCAM = { on: false, off: false, t: 0, dur: 0, slow: .2, fast: .7, hold: .3, rate: 1, e: null, why: '', a: 0, da: 0, d: 30, near: 0, has: false, ran: false, cool: 0, n: 0, dn: 0, at: V3(), p: V3(), q: new THREE.Quaternion(), hp: V3(), hq: new THREE.Quaternion(), mx: new THREE.Matrix4(), up: V3(0, 1, 0) };
+const KCAM_K = { last: [1.9, .15, .7, .3], named: [2.7, .14, .7, .4], ship: [3.8, .3, .8, .5], in: .07, out: .35, back: .32, turn: .34, gap: 45, min: 3, since: 10 };
 /* is this one worth it? Called by killEnt before the wreck, the blast or the sound of it, so all three are part of the picture */
 function kcamKill(e, owner) {
-  if (mode !== 'field' || e.team !== 1 || e.of) return; KCAM.n++;
+  if (mode !== 'field' || e.team !== 1 || e.of) return; KCAM.n++; KCAM.dn++;
   const left = FD.ents.some(x => x !== e && !x.dead && x.team === 1 && !x.pacify && !x.of && x.kind !== 'struct'), n = KCAM.n; if (!left) KCAM.n = 0;
   if (!CFG.kcam || KCAM.off || KCAM.on || P.dead || P.leaving || commHold) return;
-  const mine = owner === 0 && !!talBy && talBy !== 'ally', why = e.kind === 'ship' ? 'ship' : e.kind === 'mech' && e.named && !e.nz ? 'named' : mine && !left && n >= KCAM_K.min && KCAM.cool <= 0 ? 'last' : ''; if (!why) return;
+  const mine = owner === 0 && !!talBy && talBy !== 'ally', heavy = e.kind === 'mech' || e.kind === 'tank' || e.kind === 'truck' || !!e.big, fight = n >= KCAM_K.min && KCAM.dn >= KCAM_K.since && KCAM.cool <= 0;
+  const why = e.kind === 'ship' ? 'ship' : e.kind === 'mech' && e.boss && !e.nz ? 'named' : mine && !left && heavy && fight ? 'last' : ''; if (!why) return;
   const K = KCAM_K[why], p = e.pos, ship = why === 'ship', dx = P.pos.x - p.x, dz = P.pos.z - p.z, D = Math.hypot(dx, dz), home = Math.atan2(dx, dz), side = Math.random() < .5 ? 1 : -1, s = Math.max(e.r || 4, (e.cy || 3) * .9, 3.5);
-  Object.assign(KCAM, { on: true, t: 0, dur: K[0], slow: K[1], fast: K[2], hold: K[3], rate: 1, e, why, has: false, ran: false, near: ship ? 0 : clamp(1 - D / 45, 0, 1) });
+  Object.assign(KCAM, { on: true, dn: 0, t: 0, dur: K[0], slow: K[1], fast: K[2], hold: K[3], rate: 1, e, why, has: false, ran: false, near: ship ? 0 : clamp(1 - D / 45, 0, 1) });
   /* a ship is seen from abeam, on the side the player is standing; anything else from beyond it, a little to one side, so that the player's machine stands behind what she has just killed */
   if (ship) { KCAM.a = e.yaw + (angDiff(e.yaw, home) < 0 ? -1 : 1) * 1.1; KCAM.da = side * .05; KCAM.d = 96; }
   else { KCAM.a = home + PI + side * .3; KCAM.da = side * KCAM_K.turn / K[0]; KCAM.d = clamp(s * 3.6 + 14, 18, 70) + KCAM.near * 3; }
@@ -6061,7 +6078,7 @@ const MISSIONS = {
   async headhunt(ms) {
     const c = ms.c, A = ms.A, E = FAC[c.emp].short, ace = mkChar(c.seed + 41, FAC[c.foe].short + ' ACE', FAC[c.foe].col, 'Capt.'), call = NAMES.call[c.seed % NAMES.call.length], tier = c.diff > 3 ? 2 : c.diff > 1 ? 1 : 0;
     const mk = (x, z, o) => mkMech(x, z, { ...pick([[PRESETS[5], PRESETS[0]], [PRESETS[1], PRESETS[3]], [PRESETS[2], PRESETS[4]]][tier]), paint: ms.foePaint }, 1, fopt({ name: `"${call}" ${ace.last}`.toUpperCase(), ai: 'guard', hpK: 1.5 + c.diff * .15, skill: 1.35, ...o }));
-    let tg = mk(A.x, A.z, c.plot === 'decoy' ? { hpK: .6 } : {}); const G = foes(.6, A.x, A.z, 20, 60, { ai: 'guard' });
+    let tg = mk(A.x, A.z, c.plot === 'decoy' ? { hpK: .6, minor: true } : {}); const G = foes(.6, A.x, A.z, 20, 60, { ai: 'guard' });
     setObj('m', `Eliminate ${ace.name}, callsign "${call}"`); nav('a', tg, 'PRIMARY', '#ff5a1f');
     say(ms.hnd, `Target is ${ace.name} — "${call}". Last seen with a small escort at ${c.site}. I want that pilot off the board.`);
     if (c.plot === 'duel') {
@@ -6670,7 +6687,7 @@ function rivTier(k) { const pw = mechPower(player.cfg), R = RIV[k].roster; let b
 function rivLance(k, x, z, team, o = {}) {
   const V = RIV[k], t = rivTier(k), n = o.n ?? (MS.on && MS.c.diff >= 3 ? 2 : 1), L = [];
   for (let i = 0; i <= n; i++) {
-    const [px, pz] = i ? groundSpot(x, z, 12, 30) : [x, z], e = mkMech(px, pz, { ...V.roster[Math.max(0, t - (i ? 1 : 0))], paint: V.paint }, team, { ai: o.ai || 'hunt', lead: o.lead, yaw: o.yaw, skill: i ? 1.15 : Math.min(1.7, 1.4 + CO.done * .012), hpK: i ? 1.2 : 2, name: i ? `${V.short} ${V.mate} ${i}` : V.call });
+    const [px, pz] = i ? groundSpot(x, z, 12, 30) : [x, z], e = mkMech(px, pz, { ...V.roster[Math.max(0, t - (i ? 1 : 0))], paint: V.paint }, team, { ai: o.ai || 'hunt', lead: o.lead, yaw: o.yaw, skill: i ? 1.15 : Math.min(1.7, 1.4 + CO.done * .012), hpK: i ? 1.2 : 2, name: i ? `${V.short} ${V.mate} ${i}` : V.call, minor: i > 0 });
     Object.assign(e, { rv: k, rc: V.rgb, rh: V.col, pacify: !!o.pacify }); L.push(e);
   }
   return L;
@@ -6914,7 +6931,7 @@ function startField() {
   $('pauseTxt').innerHTML = c ? `<b style="color:#fff">OP. ${c.op} — ${BIOMES[c.biome].name} · ${EV.sky}</b><br>${c.brief}` : 'Proving grounds: free skirmish against endless waves.<br>Mouse aims the torso; the legs steer separately.'; $('pauseTxt').innerHTML += barSortie(!!c);
   PE.cy = player.chestY; PE.r = player.radius * .7 + 1.5; PE.hs = mechHs(player, PE.cy, PE.r); PE.ecm = player.stats.fx === 'ecm'; PE.shF = 0;
   P.lost = {}; P.zones = zonesFor(player, P.max, 1.45); P.sh = P.shMax = player.stats.fx === 'shield' ? P.max * .3 : 0; P.shT = 0; P.burnT = 0; P.burnD = 0; player.gait.sag = 0; player.off = false;
-  talSortie(c); kcamEnd(); KCAM.n = 0; KCAM.cool = 0;
+  talSortie(c); kcamEnd(); KCAM.n = 0; KCAM.dn = 0; KCAM.cool = 0;
   player.onStep = L => { tal('m.step'); L.ankP.getWorldPosition(_v); puff(FD.fx, _v, 4, 2, .55, .3, 1.2, 2.5); sfx.play('step', .8); P.shake += .06 * player.stats.tons / 60; if (!P.dead) stompFoot(player, _v, true, 0, Math.abs(P.v) / (player.stats.speed * RUN)); };   /* and whatever hostile is under that foot takes her weight (165_stomp.js) */
   P.lance = sunKey() ? 1 : 0; buildWepHud(); sunHud(); $('hangarUI').classList.add('hid'); $('fieldUI').classList.remove('hid'); $('pause').classList.remove('hid');
   $('pause').querySelector('h2').firstChild.textContent = 'SORTIE READY '; $('btnResume').textContent = 'ENGAGE'; updateField(.016, T);
@@ -9222,7 +9239,7 @@ STORY.mar = {
       stTick(() => { if (ms.over || M.dead) return false; if (!ms.v.bog) M.slow = FD.t0.some(e => e.team === 1 && e.kind === 'mech' && stDist(e.pos, M.pos) < 110) ? .55 : 1; return true; });
       /* the toll: a blockhouse, its guns and two machines, all of them neutral until somebody decides otherwise */
       const ta = stAng(S.toll, S.ford), K = [mkStruct('bunker', ...stOff(S.toll, ta + PI / 2, 34), 2, { name: 'SENNET TOLL HOUSE', ry: ta }), ...[-1, 1].map(s => mkTurret(...stOff(S.toll, ta + s * 1.2, 40), 2)), mkTurret(...stOff(S.toll, ta - PI / 2, 44), 2),
-        ...[0, 1].map(i => mkMech(...stOff(S.toll, ta + PI / 2 + (i ? .5 : -.5), 52), { ...PRESETS[i ? 1 : 4], paint: FAC.kar.paint }, 2, { ai: 'hold', name: 'KARSK RIVER GUARD', skill: 1.1, hpK: 1.2, yaw: ta + PI }))]; fieldWho(kc, K[0]);
+        ...[0, 1].map(i => mkMech(...stOff(S.toll, ta + PI / 2 + (i ? .5 : -.5), 52), { ...PRESETS[i ? 1 : 4], paint: FAC.kar.paint }, 2, { ai: 'hold', name: 'KARSK RIVER GUARD', minor: true, skill: 1.1, hpK: 1.2, yaw: ta + PI }))]; fieldWho(kc, K[0]);
       const sl = mkStruct('gen', S.weir.x, S.weir.z, 2, { name: 'SENNET WEIR SLUICE', hpK: 9 }); sl.inv = true;
       nav('m', M, 'MARIGOLD', '#ffc94a'); setObj('m', () => `Escort Marigold to Bell Hill — ${togo()} m to run`); nav('g', S.high, 'BELL HILL', '#8dff6a');
       await after(3); await tell(ma, 'Morning, mercenary. It is raining sideways and the river is up, so we are doing this today. Bell Hill is thirteen hundred metres of mud that way.');
@@ -9535,7 +9552,7 @@ STORY.dead = {
       for (let i = 0; i < 4; i++) {
         const k = 'b' + (i + 1); B[i].userData.beam.visible = true; nav('b', S[k], 'BEACON', '#9fe8ff');
         if (i === 1) { /* the Vigil is already there */
-          const Vg = [0, 1, 2].map(j => mkMech(...stOff(S.b2, j * TAU / 3 + .4, 30), { ...PRESETS[[1, 0, 5][j]], paint: FAC.ord.paint }, 2, { ai: 'hold', name: j ? 'VIGIL PILGRIM' : 'BROTHER THORNE', yaw: j * TAU / 3 + .4 + PI, hpK: 1.4 })); for (const e of Vg) e.pacify = true; ms.v.Vg = Vg; fieldWho(abb, Vg[0]);
+          const Vg = [0, 1, 2].map(j => mkMech(...stOff(S.b2, j * TAU / 3 + .4, 30), { ...PRESETS[[1, 0, 5][j]], paint: FAC.ord.paint }, 2, { ai: 'hold', name: j ? 'VIGIL PILGRIM' : 'BROTHER THORNE', minor: j > 0, yaw: j * TAU / 3 + .4 + PI, hpK: 1.4 })); for (const e of Vg) e.pacify = true; ms.v.Vg = Vg; fieldWho(abb, Vg[0]);
           await until(() => near(S.b2, 120));
           const r = await ask(abb, 'Peace, mercenary. Brother-Mechanic Thorne, of the Vigil. A machine walks this moon with no hand upon it, lighting lamps for the lost. We follow it. We do not interfere. I would ask the same of you.', ['We are looking for its pilot.', 'Whose machine is it?', 'Stay out of my way.'], 20, 0);
           if (r === 2) say(abb, 'As you wish. The Vigil does not stand in roads. It stands beside them.'); else { stSet('vigil', 1); say(abb, r ? 'Nobody\'s. That is the wonder of it. It keeps a standing order from a man six years gone. We find that holy. You may find it only sad. Walk with us.' : 'Then we want the same thing by different names. Walk with us. The lamps go east.'); }
@@ -11139,12 +11156,12 @@ STORY.wed = {
       for (const t of Tk.slice(1)) t.onKill = () => { ms.payK *= .88; chatter(flo, t === Tk[1] ? 'The BAND! That was a string quartet and a man with a triangle! Do you know what a triangle player COSTS at this notice?' : 'The gifts! Forty place settings and a samovar! ...They were insured. I am calm. I am calm.'); };
       stTick(() => { if (ms.over) return false; const L0 = lead(), jam = !!v.hold || !near(L0.pos, 210) || FD.t0.some(e => e.team === 1 && e.kind !== 'struct' && Tk.some(t => !t.dead && stDist(t.pos, e.pos) < 85)); for (const t of Tk) t.halt = jam; return true; });
       /* the honour guards are there from the start, looking at each other */
-      const side = stAng(S.aisle, S.chapel) + PI / 2, G = [1, -1].flatMap(s => [0, 1].map(i => { const [x, z] = stOff(S.aisle, side + (s > 0 ? 0 : PI) + (i - .5) * .35, 66), e = mkMech(x, z, { ...PRESETS[s > 0 ? 9 : 0], paint: s > 0 ? kp : FAC.hel.paint }, 2, { ai: 'hold', name: s > 0 ? 'KARSK HONOUR GUARD' : 'HELION HONOUR GUARD', yaw: stAng(V3(x, 0, z), S.aisle), hpK: 2 }); e.pacify = true; e.onKill = () => lose('An honour guard is dead in the aisle, shot by the security. Both families have agreed on something at last, and it is you.', 0); return e; }));
+      const side = stAng(S.aisle, S.chapel) + PI / 2, G = [1, -1].flatMap(s => [0, 1].map(i => { const [x, z] = stOff(S.aisle, side + (s > 0 ? 0 : PI) + (i - .5) * .35, 66), e = mkMech(x, z, { ...PRESETS[s > 0 ? 9 : 0], paint: s > 0 ? kp : FAC.hel.paint }, 2, { ai: 'hold', name: s > 0 ? 'KARSK HONOUR GUARD' : 'HELION HONOUR GUARD', minor: true, yaw: stAng(V3(x, 0, z), S.aisle), hpK: 2 }); e.pacify = true; e.onKill = () => lose('An honour guard is dead in the aisle, shot by the security. Both families have agreed on something at last, and it is you.', 0); return e; }));
       setObj('m', () => `Bring the procession to the chapel — the cake at ${Math.max(0, Math.round(cake.hp / cake.max * 100))}%`);
       await after(3); chatter(flo, 'Slowly! SLOWLY! Six tiers! If I hear a suspension spring I shall know whose fee to take it out of!');
       /* the stag party */
       await until(() => stDist(lead().pos, S.mid) < 80); const [sx, sz] = stOff(S.mid, stAng(S.lz, S.chapel) + 1.5, 200);
-      const B = mkMech(sx, sz, { ...PRESETS[10], paint: kp }, 1, { name: 'LT. VANE', hpK: 1.5, skill: 1.1 }), St = [B, ...[6, 7, 8, 6].map((p, i) => mkMech(...groundSpot(sx, sz, 14, 40), { ...PRESETS[p], paint: kp }, 1, { name: 'STAG', hpK: 1.2, skill: .9 }))]; fieldWho(bru, B);
+      const B = mkMech(sx, sz, { ...PRESETS[10], paint: kp }, 1, { name: 'LT. VANE', hpK: 1.5, skill: 1.1 }), St = [B, ...[6, 7, 8, 6].map((p, i) => mkMech(...groundSpot(sx, sz, 14, 40), { ...PRESETS[p], paint: kp }, 1, { name: 'STAG', minor: true, hpK: 1.2, skill: .9 }))]; fieldWho(bru, B);
       for (const e of St) { e.alert = true; e.focus = Tk[1]; e.onKill = () => { v.dead++; ms.payK *= .88; msg('A GUEST IS DEAD — FEE DOCKED', 3.5); chatter(flo, v.dead === 1 ? 'You KILLED one! That was a GUEST! His mother is at table four! I am docking it, I am DOCKING it!' : 'ANOTHER! At this rate I shall have to redo the seating plan with a SHOVEL!'); }; }
       const home = stYield(St, .4, e => { msg(`${e.name} HAS GONE HOME`, 2.5); }); look(B, 'THE STAG PARTY'); sfx.play('alarm');
       await tell(bru, "ZOFIA! It's Bruno! I have come to object! I am aware the objecting part is tomorrow, but I was passing, and I have brought the lads, and we have had a drink! Who is THAT? Is that the SECURITY? Lads — get the band! I never liked the band!");
@@ -11848,7 +11865,7 @@ STORY.shift = {
     ],
     async run(ms) {
       const S = ms.S, dutch = CREW.chief, fore = STC.fore, keys = STC.keys, xo = ms.ops, mp = { paint: FAC.maw.paint, name: 'KEY CREW' }; let nx = 14, woke = 0;
-      const U = Array.from({ length: 10 }, (_, i) => nsRack(mkMech(S.yard.x + (i % 5 - 2) * 24, S.yard.z + (i < 5 ? -18 : 18), { ...PRESETS[i % 3 ? 6 : 0], paint: NS_HARLOW }, 2, { ai: 'hold', name: `UNIT ${4002 + i}`, hpK: .8, skill: .75, yaw: i < 5 ? 0 : PI })));
+      const U = Array.from({ length: 10 }, (_, i) => nsRack(mkMech(S.yard.x + (i % 5 - 2) * 24, S.yard.z + (i < 5 ? -18 : 18), { ...PRESETS[i % 3 ? 6 : 0], paint: NS_HARLOW }, 2, { ai: 'hold', name: `UNIT ${4002 + i}`, minor: true, hpK: .8, skill: .75, yaw: i < 5 ? 0 : PI })));
       mkStruct('bunker', S.gate.x + 14, S.gate.z + 8, 2, { name: 'GATEHOUSE' }).inv = true;
       const Vn = ['v1', 'v2', 'v3'].map((k, i) => { const t = mkTruck(S[k].x, S[k].z, 1, []); t.name = 'CODE VAN'; t.hp = t.max = 420; stBeam(S[k], 0xff5a3a, 120, 1); foes(.5 + i * .1, S[k].x, S[k].z, 14, 50, { ...mp, ai: 'guard' }); spawn({ turret: 1 }, S[k].x, S[k].z, 16, 26, 1); nav(k, t, 'VAN', '#ff5a3a'); t.onKill = () => { unnav(k); if (!ms.over) msg(alive(Vn) ? 'VAN DOWN — THE WAKING SLOWS' : 'THE LAST VAN IS DOWN', 3); }; return t; });
       const up = () => U.filter(e => !e.dead && e.up).length;

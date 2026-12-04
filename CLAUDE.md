@@ -419,9 +419,19 @@ playable page. Never hand-edit it.
   - `t_kcam.js` turns it on (`KCAM.off = false`) and watches it in real time, through the page's
     own frames: a last kill, the kills that are not worth it (somebody else's round, two
     machines, too soon after the last, an ordinary pilot with others standing, a Derby car, the
-    switch), a named pilot, a capital ship, the comms waiting, the mouse, the player unhurt, a
-    pause, a loss, the lift home, a contract ending under it and three tanks shot with the real
-    weapons. `window.__part` is `last`, `rules`, `named`, `ship` or `real`.
+    switch), how seldom it comes out (fewer than ten down, a fight that ends on a drone or a gun
+    mount, a count set back by any shot, machines dealt under a label, a company's lancemates,
+    `minor`, the headhunt's decoy), a named pilot, a capital ship, the comms waiting, the mouse,
+    the player unhurt, a pause, a loss, the lift home, a contract ending under it and three
+    tanks shot with the real weapons. `window.__part` is `last`, `rules`, `rare`, `named`,
+    `ship` or `real`. Its `fresh()` has nine hostiles down already, so that the next fight is
+    owed the camera; `fresh(cfg, 0)` is a sortie that has killed nothing.
+  - `t_freq.js` (with `freq_cases.js` as the prelude: forty-six contracts) flies a spread of
+    ordinary contracts with `__sim` and a pilot who gets every kill, lets the real `kcamKill`
+    decide and ends each shot at once, and `python3 .scratch/kcam/freq.py out.json` prints when
+    the camera came out in each and how often in all. Run it after changing `KCAM_K` or what
+    counts as a name. `t_live.js` (`window.__lv`, `st: [k, ch]` for a chapter) flies one in real
+    time with the camera on and the real weapons.
   - `pic_kcam.js` (`window.__k = 'last' | 'named' | 'ship' | 'stomp' | 'far'`, `window.__ms`)
     lets one run to a moment and stops the field there, for `c.sh shot`. Look at a named kill
     at half a second, a second and a half and two and a quarter after changing `KCAM_K`: at
@@ -876,11 +886,27 @@ playable page. Never hand-edit it.
   - A company in its first eight contracts that has never trodden on anything is told once a
     sortie, by `chatter`, when a tank is in reach. Not in the first sortie.
 - The kill camera (`src/js/185_kill_cam.js`). `killEnt` asks `kcamKill(e, owner)` as a thing
-  dies, and three kills start it: a hostile pilot with a name (`e.named`, not a Derby car), a
-  capital ship, and the last hostile on the field (structures and anything pacified do not
-  count) when the round was the player's own (`talBy` an item key or `'stomp'`), at least
-  `KCAM_K.min` kills since the field was last clear and `KCAM_K.gap` seconds since the last one.
-  `CFG.kcam` is the switch (SETTINGS · DISPLAY).
+  dies, and three kills start it. It is meant to be rare: it once came out for every machine
+  that carried a label and at the end of every wave, which in a chapter was every mech killed.
+  - A hostile pilot with a name of their own: `e.boss`, not a Derby car. `mkMech` sets it for a
+    machine built by name unless `o.minor` says the name is only a label. `spawn()` passes
+    `minor` for everything it deals, so a name given to `spawn`, `foes`, `stFrom` or `sunFoes`
+    (PEACEKEEPER, REAVER, STAGEHAND) is a label and nothing else; a company's lancemates, the
+    headhunt's decoy and a chapter's hand-built rank and file (the Stags, the honour guards)
+    carry it too. `e.named` is still any machine with a name, and still means a pilot who does
+    not eject. A new chapter's opponent is a direct `mkMech(..., { name })`; several machines
+    under one name built that way want `minor: true`.
+  - A capital ship.
+  - The kill that ends a fight: the last hostile on the field (structures and anything
+    pacified do not count), itself a mech, a vehicle or something `big` (not a drone or a gun
+    mount), when the round was the player's own (`talBy` an item key or `'stomp'`), after at
+    least `KCAM_K.min` kills since the field was last clear, `KCAM_K.since` (ten) hostiles down
+    since the camera was last out or the sortie began (`KCAM.dn`, which any shot sets back to
+    nothing) and `KCAM_K.gap` seconds. A fight that ends on something too slight keeps its
+    count for the next.
+  `CFG.kcam` is the switch (SETTINGS · DISPLAY). Flown by a pilot who gets every kill, a spread
+  of ordinary contracts sees it about twice in three sorties and never more than twice in one
+  (`.scratch/kcam/t_freq.js`); raise that and it is a nuisance again.
   - The main loop has two clocks while it runs. `rt` is real time and `dt` is what the game
     gets: `kcamStep(rt)` is the first thing in `frame()` and hands back the rate, which the
     field, `T` and the tweens all run at (a wreck goes over by a `tween`). The music, the comms'
@@ -896,7 +922,8 @@ playable page. Never hand-edit it.
   - While it runs no new line comes up on the comms (`updateComm` waits), the mouse does not
     turn the torso, and from the frame after the kill nothing hurts the player (`kcamSafe()` in
     `damage`). `sfx.slow(k)` pitches every effect down and draws it out.
-  - A new kind of death worth watching is a line in `kcamKill` and a row in `KCAM_K`.
+  - A new kind of death worth watching is a line in `kcamKill` and a row in `KCAM_K`, and has to
+    be as rare as the others.
 - Every unit's turn in the frame goes through `entTick` (burning, shields, stuns, ejections)
   before its own `update`. A target is one sphere, or a list in `e.hs` (`[x, y, z, r]` in its
   own frame, turned by `e.yaw`): use `entRay`, `entIn` and `entGap` rather than `e.r`.

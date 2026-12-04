@@ -113,7 +113,7 @@ function rivTier(k) { const pw = mechPower(player.cfg), R = RIV[k].roster; let b
 function rivLance(k, x, z, team, o = {}) {
   const V = RIV[k], t = rivTier(k), n = o.n ?? (MS.on && MS.c.diff >= 3 ? 2 : 1), L = [];
   for (let i = 0; i <= n; i++) {
-    const [px, pz] = i ? groundSpot(x, z, 12, 30) : [x, z], e = mkMech(px, pz, { ...V.roster[Math.max(0, t - (i ? 1 : 0))], paint: V.paint }, team, { ai: o.ai || 'hunt', lead: o.lead, yaw: o.yaw, skill: i ? 1.15 : Math.min(1.7, 1.4 + CO.done * .012), hpK: i ? 1.2 : 2, name: i ? `${V.short} ${V.mate} ${i}` : V.call });
+    const [px, pz] = i ? groundSpot(x, z, 12, 30) : [x, z], e = mkMech(px, pz, { ...V.roster[Math.max(0, t - (i ? 1 : 0))], paint: V.paint }, team, { ai: o.ai || 'hunt', lead: o.lead, yaw: o.yaw, skill: i ? 1.15 : Math.min(1.7, 1.4 + CO.done * .012), hpK: i ? 1.2 : 2, name: i ? `${V.short} ${V.mate} ${i}` : V.call, minor: i > 0 });
     Object.assign(e, { rv: k, rc: V.rgb, rh: V.col, pacify: !!o.pacify }); L.push(e);
   }
   return L;

@@ -33,7 +33,7 @@ function talKill(e, owner) {
   const by = talBy; if (by === 'ally') return tal('k.ally'); if (e.team !== 1) return tal('k.neut');
   tal('k.n'); talMax('k.best', ++TALLY.sk); tal('k.' + e.kind); const v = typeof e.vk === 'string' ? e.vk : e.sk; if (v) tal(`k.v.${e.kind}.${v}`);
   if (talMine(by)) { tal('w.' + by + '.k'); talMax('k.far', Math.hypot(e.pos.x - P.pos.x, e.pos.z - P.pos.z)); } else tal('k.oth'); if (e.ej) tal('k.ej'); if (e.burnK) tal('k.burn');
-  if (e.mech) { tal('k.c.' + mechStats(e.mech.cfg).cls); const n = String(e.mech.cfg.name || '').replace(/[^A-Z0-9 \-]/g, '').slice(0, 16); if (n) tal('k.m.' + n); if (e.named) tal('k.named'); }
+  if (e.mech) { tal('k.c.' + mechStats(e.mech.cfg).cls); const n = String(e.mech.cfg.name || '').replace(/[^A-Z0-9 \-]/g, '').slice(0, 16); if (n) tal('k.m.' + n); if (e.boss) tal('k.named'); }
   if (e.rv && RIV[e.rv]) tal('k.r.' + e.rv); else if (MS.on && MS.c && FAC[MS.c.foe]) tal('k.f.' + MS.c.foe);
   if (P.air) tal('k.air'); if (P.heat > HEAT_WARN) tal('k.hot'); if (P.armor < P.max * .2) tal('k.low');
   if (T - TALLY.mkT < 3) { if (++TALLY.mk === 2) tal('k.x2'); else if (TALLY.mk === 3) tal('k.x3'); } else TALLY.mk = 1; TALLY.mkT = T;

@@ -62,7 +62,7 @@ STORY.shift = {
     ],
     async run(ms) {
       const S = ms.S, dutch = CREW.chief, fore = STC.fore, keys = STC.keys, xo = ms.ops, mp = { paint: FAC.maw.paint, name: 'KEY CREW' }; let nx = 14, woke = 0;
-      const U = Array.from({ length: 10 }, (_, i) => nsRack(mkMech(S.yard.x + (i % 5 - 2) * 24, S.yard.z + (i < 5 ? -18 : 18), { ...PRESETS[i % 3 ? 6 : 0], paint: NS_HARLOW }, 2, { ai: 'hold', name: `UNIT ${4002 + i}`, hpK: .8, skill: .75, yaw: i < 5 ? 0 : PI })));
+      const U = Array.from({ length: 10 }, (_, i) => nsRack(mkMech(S.yard.x + (i % 5 - 2) * 24, S.yard.z + (i < 5 ? -18 : 18), { ...PRESETS[i % 3 ? 6 : 0], paint: NS_HARLOW }, 2, { ai: 'hold', name: `UNIT ${4002 + i}`, minor: true, hpK: .8, skill: .75, yaw: i < 5 ? 0 : PI })));
       mkStruct('bunker', S.gate.x + 14, S.gate.z + 8, 2, { name: 'GATEHOUSE' }).inv = true;
       const Vn = ['v1', 'v2', 'v3'].map((k, i) => { const t = mkTruck(S[k].x, S[k].z, 1, []); t.name = 'CODE VAN'; t.hp = t.max = 420; stBeam(S[k], 0xff5a3a, 120, 1); foes(.5 + i * .1, S[k].x, S[k].z, 14, 50, { ...mp, ai: 'guard' }); spawn({ turret: 1 }, S[k].x, S[k].z, 16, 26, 1); nav(k, t, 'VAN', '#ff5a3a'); t.onKill = () => { unnav(k); if (!ms.over) msg(alive(Vn) ? 'VAN DOWN — THE WAKING SLOWS' : 'THE LAST VAN IS DOWN', 3); }; return t; });
       const up = () => U.filter(e => !e.dead && e.up).length;

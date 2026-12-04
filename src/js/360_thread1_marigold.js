@@ -119,7 +119,7 @@ STORY.mar = {
       stTick(() => { if (ms.over || M.dead) return false; if (!ms.v.bog) M.slow = FD.t0.some(e => e.team === 1 && e.kind === 'mech' && stDist(e.pos, M.pos) < 110) ? .55 : 1; return true; });
       /* the toll: a blockhouse, its guns and two machines, all of them neutral until somebody decides otherwise */
       const ta = stAng(S.toll, S.ford), K = [mkStruct('bunker', ...stOff(S.toll, ta + PI / 2, 34), 2, { name: 'SENNET TOLL HOUSE', ry: ta }), ...[-1, 1].map(s => mkTurret(...stOff(S.toll, ta + s * 1.2, 40), 2)), mkTurret(...stOff(S.toll, ta - PI / 2, 44), 2),
-        ...[0, 1].map(i => mkMech(...stOff(S.toll, ta + PI / 2 + (i ? .5 : -.5), 52), { ...PRESETS[i ? 1 : 4], paint: FAC.kar.paint }, 2, { ai: 'hold', name: 'KARSK RIVER GUARD', skill: 1.1, hpK: 1.2, yaw: ta + PI }))]; fieldWho(kc, K[0]);
+        ...[0, 1].map(i => mkMech(...stOff(S.toll, ta + PI / 2 + (i ? .5 : -.5), 52), { ...PRESETS[i ? 1 : 4], paint: FAC.kar.paint }, 2, { ai: 'hold', name: 'KARSK RIVER GUARD', minor: true, skill: 1.1, hpK: 1.2, yaw: ta + PI }))]; fieldWho(kc, K[0]);
       const sl = mkStruct('gen', S.weir.x, S.weir.z, 2, { name: 'SENNET WEIR SLUICE', hpK: 9 }); sl.inv = true;
       nav('m', M, 'MARIGOLD', '#ffc94a'); setObj('m', () => `Escort Marigold to Bell Hill — ${togo()} m to run`); nav('g', S.high, 'BELL HILL', '#8dff6a');
       await after(3); await tell(ma, 'Morning, mercenary. It is raining sideways and the river is up, so we are doing this today. Bell Hill is thirteen hundred metres of mud that way.');

@@ -155,7 +155,7 @@ const MISSIONS = {
   async headhunt(ms) {
     const c = ms.c, A = ms.A, E = FAC[c.emp].short, ace = mkChar(c.seed + 41, FAC[c.foe].short + ' ACE', FAC[c.foe].col, 'Capt.'), call = NAMES.call[c.seed % NAMES.call.length], tier = c.diff > 3 ? 2 : c.diff > 1 ? 1 : 0;
     const mk = (x, z, o) => mkMech(x, z, { ...pick([[PRESETS[5], PRESETS[0]], [PRESETS[1], PRESETS[3]], [PRESETS[2], PRESETS[4]]][tier]), paint: ms.foePaint }, 1, fopt({ name: `"${call}" ${ace.last}`.toUpperCase(), ai: 'guard', hpK: 1.5 + c.diff * .15, skill: 1.35, ...o }));
-    let tg = mk(A.x, A.z, c.plot === 'decoy' ? { hpK: .6 } : {}); const G = foes(.6, A.x, A.z, 20, 60, { ai: 'guard' });
+    let tg = mk(A.x, A.z, c.plot === 'decoy' ? { hpK: .6, minor: true } : {}); const G = foes(.6, A.x, A.z, 20, 60, { ai: 'guard' });
     setObj('m', `Eliminate ${ace.name}, callsign "${call}"`); nav('a', tg, 'PRIMARY', '#ff5a1f');
     say(ms.hnd, `Target is ${ace.name} — "${call}". Last seen with a small escort at ${c.site}. I want that pilot off the board.`);
     if (c.plot === 'duel') {
