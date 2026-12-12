@@ -33,9 +33,18 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .slot button{padding:4px 0;text-align:center}
 .slot .sn{border:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.35);padding:4px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slot .sn small{display:block;color:#8b8474;font-size:9px;overflow:hidden;text-overflow:ellipsis}
-#paints{display:flex;gap:6px;margin-top:4px}
-#paints button{flex:1;height:22px;padding:0;border-width:2px}
-#paints button.on{border-color:#fff}
+#paintDock{margin-top:10px}
+@media(max-height:860px){
+ #panelL{scroll-padding-bottom:100px;max-height:calc(100vh - 122px)}
+ #paintDock{position:sticky;bottom:-12px;background:#101113;margin:6px -14px -12px;padding:10px 14px 12px;border-top:1px solid var(--ln)}
+ #panelL .slot{margin-bottom:3px;row-gap:1px}
+ #panelL .bay{padding:3px 8px}
+}
+.samples{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:4px}
+.samples button{height:22px;padding:0;border:2px solid #43464b}
+.samples button:hover{border-color:var(--am)}
+.samples button.on{border-color:#fff;box-shadow:0 0 0 1px #121212 inset}
+#paintName{color:#dbd7c6}
 .st{display:grid;grid-template-columns:78px 1fr 46px;gap:6px;align-items:center;margin-bottom:5px;font-size:10px;letter-spacing:.1em}
 .st i{height:7px;background:rgba(255,255,255,.07);display:block;position:relative}
 .st b{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--hot),var(--am));transition:width .5s}
@@ -224,7 +233,22 @@ select:focus,input:focus{border-color:var(--am)}
 @media(max-width:1000px){#stGrid.mkg{grid-template-columns:1fr}}
 .mk{display:grid;grid-template-columns:120px 1fr auto;gap:12px;align-items:center;border:1px solid rgba(255,255,255,.09);border-left:3px solid var(--c);background:rgba(0,0,0,.35);padding:7px 10px 7px 7px}
 .mk:hover{border-color:var(--c)}.mk.lot{background:color-mix(in srgb,var(--c) 9%,rgba(0,0,0,.35))}
-.mk img{display:block;width:120px;height:132px;object-fit:cover;border:1px solid color-mix(in srgb,var(--c) 38%,transparent)}
+.mk [data-look]{padding:0;font-size:10px;letter-spacing:.2em;line-height:19px;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 38%,transparent);background:#0c1014}
+.mk [data-look]:hover{border-color:var(--c);background:var(--c);color:#111}
+.mk img{display:block;width:100%;height:auto}
+body.inspecting>*:not(#gl):not(#dealView){visibility:hidden!important}
+#dealView{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;background:transparent;color:inherit;border:0;touch-action:none;cursor:grab}
+#dealView::backdrop{background:transparent}
+#dealView:active{cursor:grabbing}
+#dealHeading{position:fixed;left:18px;top:14px;pointer-events:none}
+#dealHeading i{display:block;height:5px;margin-top:7px;background:repeating-linear-gradient(-45deg,var(--am) 0 7px,#111 7px 14px)}
+#dealHeading span{font-size:10px;color:#c5c9cc;letter-spacing:.16em}
+#dealHeading b{display:block;font-size:clamp(18px,3.6vw,56px);letter-spacing:.12em;color:#fff;text-shadow:0 2px 8px #000}
+#dealClose{position:fixed;top:18px;right:18px;padding:9px 14px}
+#dealControls,#dealFinish{bottom:18px;cursor:default}
+#dealControls{right:18px}#dealControls h2{font-size:10px;color:#ccc;letter-spacing:.1em}
+#dealFinish{left:18px;width:260px}#dealFinish small{color:#ddd}
+@media(max-width:620px){#dealFinish{bottom:100px;left:8px;width:220px}#dealControls{left:8px;right:auto}#dealClose{right:8px;font-size:10px}}
 .mk .ib{min-width:0}.mk .ib>b{color:#fff;font-weight:400;letter-spacing:.14em;font-size:14px}
 .mk .ib>u{text-decoration:none;color:var(--ok);font-size:8px;letter-spacing:.14em;margin-left:8px;border:1px solid;padding:0 4px;vertical-align:2px;white-space:nowrap}.mk .ib>u.ord{color:#8b8474}
 .mk .ib small{display:block;color:#8b8474;font-size:9.5px;letter-spacing:.1em;margin:2px 0 5px}
@@ -482,8 +506,10 @@ button.wnew::after{content:"NEW";position:absolute;top:-7px;right:5px;font-size:
   <div id="bays"></div>
   <h2>COMPONENT FITTING <small>FROM STORES</small></h2>
   <div id="slots"></div>
-  <h2 style="margin-top:10px">PAINT SHOP <small id="paintName"></small></h2>
-  <div id="paints"></div>
+  <div id="paintDock">
+   <h2>PAINT SHOP <small id="paintName"></small></h2>
+   <div id="paints" class="samples"></div>
+  </div>
  </div>
  <div id="panelR" class="pn">
   <h2>UNIT READOUT <small id="ovw"></small></h2>
@@ -601,6 +627,21 @@ button.wnew::after{content:"NEW";position:absolute;top:-7px;right:5px;font-size:
  <div class="foot"><span id="stInfo"></span><button id="stRem" class="hid">REMOVE FITTED PART — BACK TO STORES</button><button id="stClose">CLOSE</button></div>
 </div></div>
 
+<dialog id="dealView" aria-labelledby="dealName">
+ <div id="dealHeading"><span id="dealIndex"></span><b id="dealName"></b><span id="dealClass"></span><i></i></div>
+ <button id="dealClose" autofocus>BACK TO DEALER ×</button>
+ <div class="pn" id="dealFinish">
+  <h2>PREVIEW <small id="dealPaint"></small></h2>
+  <div id="dealSamples" class="samples"></div>
+ </div>
+ <div class="pn" id="dealControls">
+  <h2>DRAG TO ORBIT · WHEEL TO ZOOM</h2>
+  <button id="dealPrev" aria-label="Previous machine">←</button>
+  <button id="dealSpin">ROTATE</button>
+  <button id="dealWalk">IN MOTION</button>
+  <button id="dealNext" aria-label="Next machine">→</button>
+ </div>
+</dialog>
 <div id="setUI" class="ovl hid"><div class="pn win" id="setWin">
  <h2><span id="setTitle">SETTINGS</span><small id="setSub"></small></h2>
  <div id="setTabs"></div>
@@ -964,26 +1005,34 @@ const M = {
 
 /* paint schemes — every mech owns its own material set so paint can change live */
 const PAINTS = [
-  { n: 'OLIVE DRAB', pri: 0x5d6b3e, sec: 0x30362a, acc: 0xd9a21b, glow: 0xffa826 },
-  { n: 'DESERT RAT', pri: 0xb89b68, sec: 0x5a4a35, acc: 0x7a2e1c, glow: 0xff7a2a },
-  { n: 'ARCTIC', pri: 0xd5dadd, sec: 0x56626e, acc: 0x1f7fd1, glow: 0x59c8ff },
-  { n: 'CRIMSON GUARD', pri: 0x8e1f1f, sec: 0x2a2224, acc: 0xd8d2c2, glow: 0xff4433 },
-  { n: 'HAZARD', pri: 0xe0a514, sec: 0x25262a, acc: 0x111111, glow: 0xfff06a },
-  { n: 'NIGHT OPS', pri: 0x2d3540, sec: 0x15181c, acc: 0x35d0c0, glow: 0x45ffe0 },
+  { n: 'OLIVE DRAB', pri: 0x879257, sec: 0x394036, acc: 0xffb421, glow: 0xffb32e, pattern: 'wood', patch: 0x58643d, ink: 0x34382c },
+  { n: 'DESERT RAT', pri: 0xe2bf87, sec: 0x655346, acc: 0xba4723, glow: 0xff8627, pattern: 'dune', patch: 0xb3865d, ink: 0x765746 },
+  { n: 'ARCTIC', pri: 0xf2f6f8, sec: 0x536478, acc: 0x2589ef, glow: 0x59c8ff, pattern: 'ice', patch: 0xb8cfe1, ink: 0x869fba },
+  { n: 'CRIMSON GUARD', pri: 0xd42b24, sec: 0x452329, acc: 0xffe3b4, glow: 0xff4433, pattern: 'stripe', patch: 0x7c1717 },
+  { n: 'HAZARD', pri: 0xffbd14, sec: 0x34363c, acc: 0x161821, glow: 0xfff06a, pattern: 'tiger', patch: 0x2e2a27, ink: 0xc46c0b },
+  { n: 'NIGHT OPS', pri: 0x434e63, sec: 0x212938, acc: 0x35d0c0, glow: 0x45ffe0, pattern: 'shard', ink: 0x657890 },
+  { n: 'GULF RUNNER', pri: 0x52bfdf, sec: 0x203853, acc: 0xff6225, glow: 0xffab32, pattern: 'rally', patch: 0xf4efe2 },
+  { n: 'BLACK FLAG', pri: 0x343741, sec: 0x17191e, acc: 0xff4023, glow: 0xff5522, pattern: 'check', patch: 0xeee6ce },
+  { n: 'PORCELAIN', pri: 0xfff5db, sec: 0x1e364c, acc: 0xe6aa48, glow: 0x48e5ff, pattern: 'v', patch: 0x356894 },
+  { n: 'FIRE WATCH', pri: 0xff5819, sec: 0x382e2d, acc: 0xffeebc, glow: 0x78edff, pattern: 'rally' },
+  { n: 'MANTIS', pri: 0x136761, sec: 0x162e38, acc: 0xc2e848, glow: 0xbcff5a, pattern: 'shard', patch: 0x289388 },
+  { n: 'SUPERNOVA', pri: 0x6c42a2, sec: 0x33204f, acc: 0xff6a91, glow: 0xff73ec, pattern: 'tiger', ink: 0xc1488a },
 ];
 function makeMats(pi) {
-  const p = pi && typeof pi === 'object' ? pi : PAINTS[pi] || PAINTS[0];
-  return {
-    pri: std({ color: p.pri, map: TX.panel, metalness: .5, roughness: .6 }),
-    sec: std({ color: p.sec, map: TX.panel, metalness: .6, roughness: .55 }),
-    acc: std({ color: p.acc, metalness: .4, roughness: .5 }),
-    joint: std({ color: 0x2b2e33, metalness: .9, roughness: .35 }),
+  const m = {
+    pri: std({ map: MECH_PLATE }), sec: std({ map: MECH_PLATE }), acc: std({ metalness: .4, roughness: .5 }),
+    joint: std({ color: 0x353e48, metalness: .75, roughness: .4 }),
     blk: std({ color: 0x121315, metalness: .6, roughness: .7 }),
-    glass: std({ color: 0x16303a, metalness: 1, roughness: .07, emissive: p.glow, emissiveIntensity: .22, envMapIntensity: 1.3 }),
-    glow: glowMat(p.glow, 2.4),
+    glass: std({ color: 0x16303a, metalness: .85, roughness: .13, emissiveIntensity: .16, envMapIntensity: 1.3 }),
+    glow: glowMat(0xffffff, 2.1),
   };
+  m.alloy = mechAlloy(m); applyPaint(m, pi); return m;
 }
-function applyPaint(m, pi) { const p = pi && typeof pi === 'object' ? pi : PAINTS[pi] || PAINTS[0]; m.pri.color.set(p.pri); m.sec.color.set(p.sec); m.acc.color.set(p.acc); m.glass.emissive.set(p.glow); m.glow.emissive.set(p.glow); }
+function applyPaint(m, pi) {
+  const p = pi && typeof pi === 'object' ? pi : PAINTS[pi] || PAINTS[0], ink = m.alloy.ink;
+  m.pri.color.set(p.pri); m.sec.color.set(p.sec); m.acc.color.set(p.acc); m.glass.emissive.set(p.glow); m.glow.emissive.set(p.glow);
+  ink.patchCoat.value.set(p.patch ?? p.sec); ink.markCoat.value.set(p.ink ?? p.acc); ink.wrapMap.value = mechInk(p);
+}
 
 /* ============ GEOMETRY HELPERS (parent first, cached geometry) ============ */
 const geoC = {}, UB = new THREE.BoxGeometry(1, 1, 1);
@@ -1072,6 +1121,11 @@ const scoreFor = biome => CFG.track ? CFG.track - 1 : Math.max(0, SCORES.findInd
    read): whatsFresh() is what is newer than that, and it is what puts the NEW marker on every SETTINGS button and the chip at the top of the page (425_feedback.js draws both).
    Somebody opening the game for the first time has nothing to catch up on; somebody with a company from before any of this was kept is shown the newest entry. */
 const WHATS = [
+  { n: 19, d: '12 DEC 2026', t: 'NEW STEEL, FRESH PAINT', l: [
+    'The bay has rebuilt the catalogue. Look for the Kestrel’s twin tails, the moving rams on a walker’s knees and your own company badge on the chassis.',
+    'Twelve finishes in the paint shop. Rest the pointer on a sample to try it on. Click to keep it.',
+    'Choose INSPECT at the mech dealer to walk around any machine, see it in motion and try the paint before you buy.',
+    'Two new machines at the dealer. VESPER spreads her vanes as she picks up speed. DREDGER carries a wrecking maul and a cab under a roll cage. Their hulls and the Lynx cockpit fit the other machines too.' ] },
   { n: 18, d: '12 DEC 2026', t: 'EVERYBODY ELSE, REWRITTEN', l: [
     'The rest of the talk has been written again to match the briefings, some sixteen hundred lines of it: what is said in the field, on the deck, in the bar and in the debriefing room, the offers on the board and the wire.',
     'The facts are what they were: every count, every key to press, every choice and what comes of it. The way people talk is new.',
@@ -2047,17 +2101,324 @@ const music = (() => {
   };
 })();
 
+/* ============ THE PAINT SHOP: ONE WRAP PER RIGID ASSEMBLY, ONE WEAR MAP PER PLATE ============ */
+/* Red is the second colour and green the marking colour. The same cutting patterns draw the samples in the shop. */
+function mechPattern(kind, colours) {
+  const g = txCan(512, colours[0]), R = mulberry(7213);
+  const poly = (i, ...pts) => { g.fillStyle = colours[i]; g.beginPath(); for (let j = 0; j < pts.length; j += 2) g.lineTo(pts[j], pts[j + 1]); g.closePath(); g.fill(); };
+  const band = (x, w, i, offset = -256) => poly(i, x, 0, x + w, 0, x + w + offset, 512, x + offset, 512);
+  if (kind === 'wood' || kind === 'dune' || kind === 'ice') {
+    const n = hfNoise(512, 4, 5, 971, .48), step = kind === 'ice' ? 16 : 2;
+    for (let y = 0; y < 512; y += step) for (let x = 0; x < 512; x += step) {
+      const f = n[y * 512 + x], v = kind === 'dune' ? Math.sin(y * TAU * 4 / 512 + x * TAU / 512 + f * 8) : f;
+      if (v < (kind === 'dune' ? .43 : .53)) continue;
+      g.fillStyle = colours[v > (kind === 'dune' ? .94 : .64) ? 2 : 1]; g.fillRect(x, y, step, step);
+    }
+  } else if (kind === 'tiger') {
+    for (let j = 0; j < 5; j++) {
+      const y = j * 102, x = R() * 80;
+      poly(1, 0, y, 100 + x, y + 21, 185 + x, y + 22, 290 + x, y + 60, 124, y + 40, 0, y + 57);
+      poly(2, 512, y + 30, 420, y + 58, 370 - x, y + 56, 200 - x, y + 99, 395, y + 78, 512, y + 93);
+    }
+  } else if (kind === 'shard') {
+    for (let i = 0; i < 26; i++) {
+      const x = R() * 512, y = R() * 512, s = 30 + R() * 160, c = i % 4 ? 1 : 2;
+      for (const u of [x, x + 512]) for (const v of [y, y - 512]) poly(c, u, v, u - .26 * s, v + .76 * s, u - 1.6 * s, v + 1.1 * s, u - .75 * s, v + .4 * s);
+    }
+  } else if (kind === 'check') {
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2) { g.fillStyle = colours[1]; g.fillRect(i * 64, 160 + j * 64, 64, 64); }
+    for (const y of [132, 364]) { g.fillStyle = colours[2]; g.fillRect(0, y, 512, 14); }
+  } else if (kind === 'v') {
+    for (const y of [-256, 0, 256]) for (const [i, t, w] of [[1, 0, 88], [2, 104, 20]]) {
+      const h = y + t; poly(i, 0, h, 256, h + 120, 512, h, 512, h + w, 256, h + w + 120, 0, h + w);
+    }
+  } else {
+    for (let j = -1; j < 3; j++) {
+      const x = 512 * j;
+      if (kind === 'rally') { band(x + 100, 182, 1, 512); band(x + 214, 58, 2, 512); band(x + 300, 15, 2, 512); }
+      else { band(x + 210, 116, 1, -512); band(x + 345, 23, 2, -512); band(x + 380, 12, 2, -512); }
+    }
+  }
+  return g.canvas;
+}
+const MECH_PATTERN = new Map();
+function mechInk(p) {
+  const k = p.pattern || 'stripe';
+  if (!MECH_PATTERN.has(k)) MECH_PATTERN.set(k, txOf(mechPattern(k, ['#000', '#f00', '#0f0'])));
+  return MECH_PATTERN.get(k);
+}
+function mechSwatch(p) {
+  const hex = c => '#' + c.toString(16).padStart(6, '0'), g = txCan(96);
+  g.drawImage(mechPattern(p.pattern, [p.pri, p.patch ?? p.sec, p.ink ?? p.acc].map(hex)), 0, 0, 96, 96);
+  g.fillStyle = hex(p.acc); g.beginPath(); g.moveTo(36, 96); g.lineTo(96, 36); g.lineTo(96, 96); g.fill();
+  return g.canvas.toDataURL();
+}
+
+/* Shared lacquer, bare steel and cavities. Red in the wear map records flaked paint.
+   Keep the big insignia and ductwork off this tile: a hatch the size of a bolt gives away the scale. */
+function mechLacquer() {
+  const N = 512, a = txCan(N, '#ececec'), h = txCan(N, '#808080'), w = txCan(N, '#00ffcc'), R = mulberry(486);
+  const line = (g, c, width, x, y, X, Y) => { g.strokeStyle = c; g.lineWidth = width; g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); };
+  for (const [g, dark, light] of [[a, '#47423a', '#fff'], [h, '#464646', '#aaa'], [w, '#00ff42', '#9a92ff']]) {
+    g.lineWidth = 3; g.strokeStyle = dark; g.strokeRect(4, 4, 504, 504);
+    g.lineWidth = 2; g.strokeStyle = light; g.strokeRect(8, 8, 496, 496);
+    for (const x of [27, 485]) for (const y of [27, 485]) {
+      g.fillStyle = dark; g.beginPath(); g.arc(x, y, 8, 0, TAU); g.fill();
+      g.fillStyle = light; g.beginPath(); g.arc(x, y, 5, 0, TAU); g.fill();
+      line(g, dark, 2, x - 3, y, x + 3, y);
+    }
+  }
+  for (let i = 0; i < 180; i++) {
+    const x = R() * N, y = R() * N, l = R() ** 3 * 90, X = x + l * (R() - .5), Y = y + l, k = .35 + R() * 1.4;
+    line(a, '#473e3955', k, x, y, X, Y); line(h, '#676767', k, x, y, X, Y); line(w, '#9486ff', k, x, y, X, Y);
+  }
+  const wear = hfNoise(N, 9, 6, 81, .62), grain = hfNoise(N, 90, 3, 25);
+  const id = a.getImageData(0, 0, N, N), wd = w.getImageData(0, 0, N, N), hf = hfOf(h, N);
+  for (let i = 0; i < wear.length; i++) {
+    const x = i % N, y = i >> 9, d = Math.min(x, y, 511 - x, 511 - y), j = i * 4;
+    const q = wear[i] * .72 + grain[i] * .28, grit = R() - .5, chip = q + grit * .22 + Math.max(0, 1 - d / 29) * .43 > .84;
+    const k = .69 + q * .49 + grit * .11 - .16 * (y / N) ** 4 - Math.max(0, 1 - d / 40) * .23;
+    for (let b = 0; b < 3; b++) id.data[j + b] = chip ? 218 : id.data[j + b] * k;
+    hf[i] += .022 * grain[i] + .01 * grit - (chip ? .073 : 0);
+    if (chip) { wd.data[j] = 255; wd.data[j + 1] = 139; wd.data[j + 2] = 255; }
+    else wd.data[j + 1] *= .74 + .36 * q;
+  }
+  a.putImageData(id, 0, 0); w.putImageData(wd, 0, 0);
+  return txMate(txOf(a.canvas, 1, 1, true), hfNormal(hfBlur(hf, N), N, 6), txOf(w.canvas));
+}
+const MECH_PLATE = mechLacquer();
+
+/* A batch stores the finish number at each vertex. Project the pattern in the joint's own space
+   so it wraps the corners, follows the animation and never repeats once on every little face. */
+function mechAlloy(m) {
+  const mt = std({ map: MECH_PLATE, metalness: .34, roughness: .63, envMapIntensity: .64 });
+  mt.normalScale.setScalar(.7);
+  const ink = mt.ink = { wrapMap: { value: null }, baseCoat: { value: m.pri.color }, underCoat: { value: m.sec.color }, trimCoat: { value: m.acc.color }, patchCoat: { value: new THREE.Color() }, markCoat: { value: new THREE.Color() } };
+  mt.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, ink);
+    sh.vertexShader = 'attribute float finishId; varying vec3 vDress;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      vDress = vec3((position.xy + position.z * vec2(.68, -.73)) * .265, finishId);`);
+    sh.fragmentShader = `varying vec3 vDress;
+      uniform sampler2D wrapMap;
+      uniform vec3 baseCoat, underCoat, trimCoat, patchCoat, markCoat;
+    ` + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      vec2 ink = texture2D(wrapMap, vDress.xy).rg;
+      float kind = vDress.z;
+      vec3 paint = baseCoat * (1. - ink.r - ink.g) + patchCoat * ink.r + markCoat * ink.g;
+      if(kind > .5) paint = underCoat;
+      if(kind > 1.5) paint = trimCoat;
+      if(kind > 2.5) paint = vec3(.104,.128,.16);
+      if(kind > 3.5) paint = vec3(.018,.022,.029);
+      if(kind > 4.5) paint = vec3(.72,.78,.85);
+      if(kind > 5.5) paint = vec3(.67,.304,.096);
+      float bare = texture2D(roughnessMap, vRoughnessMapUv).r;
+      if(kind > 2.5) { bare *= .38; diffuseColor.rgb = mix(diffuseColor.rgb, diffuse, .68); }
+      diffuseColor.rgb *= mix(paint, vec3(.49,.5,.51), bare);`)
+      .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
+      metalnessFactor = mix(kind > 2.5 ? .74 : metalnessFactor, .86, bare);
+      if(kind > 4.5) roughnessFactor *= .52;
+      else if(kind > 2.5) roughnessFactor *= .87;`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      reflectedLight.directSpecular /= 1. + 1.45 * reflectedLight.directSpecular;`);
+  };
+  return mt;
+}
+/* ============ PRESSED ARMOUR, HARDWARE AND RIGID MESHES ============ */
+/* A pressing has clipped corners, two bevels and an independently tapered and swept crown.
+   Each facet has its own normals. The two broad faces take a whole wear tile. */
+function mechPlate(p, mt, w, h, d, x, y, z, tx = .86, tz = .83, dx = 0, dz = 0, cut = .22) {
+  const key = ['press', w, h, d, tx, tz, dx, dz, cut].join(',');
+  let geo = geoC[key];
+  if (!geo) {
+    const pos = [], uv = [], ix = [], bevel = Math.min(w, h, d, w * tx, d * tz) * .105;
+    const ring = (t, inset) => {
+      const X = w * .5 * lerp(1, tx, t) - inset, D = d * .5 * lerp(1, tz, t) - inset;
+      return [[-1 + cut * 2, 1], [1 - cut * 2, 1], [1, 1 - cut * 2], [1, -1 + cut * 2],
+        [1 - cut * 2, -1], [-1 + cut * 2, -1], [-1, -1 + cut * 2], [-1, 1 - cut * 2]]
+        .map(([a, b]) => [X * a + dx * t, (t - .5) * h, D * b + dz * t]);
+    };
+    const rings = [ring(0, bevel), ring(bevel / h, 0), ring(1 - bevel / h, 0), ring(1, bevel)];
+    for (let k = 0; k < 3; k++) for (let i = 0; i < 8; i++) {
+      const j = (i + 1) % 8, n = pos.length / 3, a = rings[k], b = rings[k + 1];
+      pos.push(...a[i], ...a[j], ...b[j], ...b[i]); ix.push(n, n + 1, n + 2, n, n + 2, n + 3);
+      const v = k === 1 ? 1 : .05, u = i % 2 ? .25 : 1; uv.push(0, 0, u, 0, u, v, 0, v);
+    }
+    for (const k of [0, 3]) {
+      const n = pos.length / 3;
+      for (const pt of rings[k]) { pos.push(...pt); uv.push(.5 + (pt[0] - (k ? dx : 0)) / (k ? w * tx : w), .5 - (pt[2] - (k ? dz : 0)) / (k ? d * tz : d)); }
+      for (let j = 1; j < 7; j++) ix.push(n, n + j + (k ? 0 : 1), n + j + (k ? 1 : 0));
+    }
+    geo = geoC[key] = new THREE.BufferGeometry(); geo.setIndex(ix);
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.computeVertexNormals();
+  }
+  return fin(p, new THREE.Mesh(geo, mt), x, y, z, 0, 0, 0);
+}
+const MECH_BRASS = std({ color: 0xc88849, metalness: .7, roughness: .45 });
+function mechPipe(p, mt, r, ...points) {
+  const k = 'pipe,' + r + ',' + points.join(',');
+  const geo = geoC[k] || (geoC[k] = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(v => V3(...v))), points.length * 2, r, 6, false));
+  return fin(p, new THREE.Mesh(geo, mt), 0, 0, 0, 0, 0, 0);
+}
+/* A collared bearing looking along +Z */
+function mechDisc(p, m, x, y, z, r, yaw = 0, hub = m.acc) {
+  /* Lay the rings straight into the parent batch. A walker has a dozen of these. */
+  const dx = Math.sin(yaw) * r, dz = Math.cos(yaw) * r;
+  const ring = (mt, top, base, depth, offset, n) => cyl(p, mt, r * top, r * base, r * depth, x + dx * offset, y, z + dz * offset, Z, 0, -yaw, n);
+  ring(m.blk, 1, 1, .32, 0, 12);
+  ring(m.joint, .78, .89, .2, .21, 12);
+  ring(hub, .51, .57, .12, .36, 8);
+  ring(m.blk, .24, .24, .06, .44, 6);
+}
+function mechGrille(p, m, w, h, x, y, z, n = 5, tilt = 0, yaw = 0) {
+  const b = grp(p, x, y, z, tilt, yaw);
+  mechPlate(b, m.joint, w * 1.16, h * 1.13, .26, 0, 0, -.06, .96, 1);
+  box(b, m.blk, w, h, .14, 0, 0, .018);
+  for (let j = 0; j < n; j++) box(b, j ? m.sec : m.acc, w * .94, h * .42 / n, .14, 0, ((j + .5) / n - .5) * h, .117, -.35);
+  return b;
+}
+/* A stamped works number on a black enamel plate. Shared between every copy of the model. */
+const mechStamp = new Map();
+function mechMark(p, label, w, x, y, z, yaw = 0, tilt = 0) {
+  if (!mechStamp.has(label)) {
+    const map = ctex(256, 128, g => {
+      g.fillStyle = '#191e21'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#f4ecda'; g.font = '900 108px Helvetica, sans-serif'; g.fillText(label, 10, 100, 146);
+      g.fillStyle = '#ffac23'; for (const x of [168, 195, 222]) { g.beginPath(); g.moveTo(x, 58); g.lineTo(x + 17, 58); g.lineTo(x + 29, 18); g.lineTo(x + 12, 18); g.fill(); }
+      g.fillStyle = '#d8d1bf'; g.font = 'bold 16px Menlo,monospace'; g.fillText('HOLD', 170, 80); g.fillText('CLEAR', 170, 99); g.fillRect(12, 109, 227, 3);
+      speckle(g, 256, 128, 1300, .24);
+    });
+    mechStamp.set(label, std({ map, roughness: .66, metalness: .17 }));
+  }
+  box(p, mechStamp.get(label), w, w * .5, .04, x, y, z, tilt, yaw);
+}
+
+/* Weld only siblings that move as one. Keep the pivots, animated meshes, lamps and glass.
+   All copies of a part, in any paint, share the same buffers. */
+function mechBatch(items, palette) {
+  const pos = [], norm = [], uv = [], ids = [], idx = [], v = V3(), nm = new THREE.Matrix3();
+  for (const o of items) {
+    const geo = o.geometry, a = geo.attributes, start = ids.length, kind = palette.indexOf(o.material);
+    o.updateMatrix(); nm.getNormalMatrix(o.matrix);
+    for (let i = 0; i < a.position.count; i++) {
+      v.fromBufferAttribute(a.position, i).applyMatrix4(o.matrix); pos.push(v.x, v.y, v.z);
+      v.fromBufferAttribute(a.normal, i).applyNormalMatrix(nm); norm.push(v.x, v.y, v.z);
+      uv.push(a.uv.getX(i), a.uv.getY(i)); ids.push(kind);
+    }
+    const ix = geo.index;
+    for (let j = 0; j < (ix ? ix.count : a.position.count); j++) idx.push(start + (ix ? ix.getX(j) : j));
+  }
+  const geo = new THREE.BufferGeometry(); geo.setIndex(idx);
+  for (const [key, data, count] of [['position', pos, 3], ['normal', norm, 3], ['uv', uv, 2], ['finishId', ids, 1]]) geo.setAttribute(key, new THREE.Float32BufferAttribute(data, count));
+  return geo;
+}
+function mechFit(cat, id, m, side) {
+  const g = PARTS[cat][id].build(m, side);
+  if (cat === 'back') packTrim(g, m, id);
+  if (cat === 'arm') armTrim(g, m, id, side);
+  const palette = [m.pri, m.sec, m.acc, m.joint, m.blk, M.chrome, MECH_BRASS];
+  const weld = (parent, k) => {
+    const parts = [];
+    parent.children.forEach((o, i) => {
+      if (o.isGroup) weld(o, k + '/' + i);
+      else if (o.isMesh && !o.userData.tick && !o.userData.moving && palette.includes(o.material)) parts.push(o);
+    });
+    if (!parts.length) return;
+    const geo = geoC[k] || (geoC[k] = mechBatch(parts, palette));
+    parent.remove(...parts); fin(parent, new THREE.Mesh(geo, m.alloy), 0, 0, 0, 0, 0, 0);
+  };
+  weld(g, 'weld/' + cat + '/' + id + '/' + (side || 0)); return g;
+}
+/* The original taper and mounting angles, with a folded perimeter. */
+function mechPress(p, mt, w, h, d, tx, tz, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
+  const o = mechPlate(p, mt, w, h, d, x, y, z, tx, tz, 0, 0, .16);
+  o.rotation.set(rx, ry, rz); return o;
+}
+/* ============ THE RUNNING GEAR ============ */
+/* A knee ram in the thigh frame. One pin is on the thigh, the other on the moving shin.
+   The barrel and its gland point down the line of the two pins. The rod slides out of the gland. */
+function mechRam(hip, knee, m, o, s) {
+  const w = o.w, x = s * .79 * w, y = -o.L1 * .53, z = (o.rev ? 1 : -1) * w * .29;
+  const ram = grp(hip, x, y, z), shaft = grp(ram);
+  cyl(ram, m.blk, .142 * w, .14 * w, .36 * o.L1, 0, -.18 * o.L1);
+  for (const d of [.04, .27, .34]) cyl(ram, d === .27 ? m.acc : MECH_BRASS, .168 * w, .168 * w, .065 * w, 0, -d * o.L1);
+  cyl(shaft, M.chrome, .087 * w, .087 * w, 1, 0, -.5);
+  for (const [p, v] of [[hip, y], [knee, -o.L2 * .32]]) {
+    cyl(p, m.joint, .185 * w, .185 * w, .5 * w, s * .65 * w, v, z, 0, 0, Z, 8);
+    cyl(p, MECH_BRASS, .097 * w, .097 * w, .08 * w, s * .91 * w, v, z, 0, 0, Z, 6);
+  }
+  ram.userData.tick = () => {
+    const a = knee.rotation.x, c = Math.cos(a), q = Math.sin(a), v = -.32 * o.L2;
+    const dy = -o.L1 + c * v - q * z - y, dz = v * q + c * z - z;
+    ram.rotation.x = Math.atan2(-dz, -dy); shaft.scale.y = Math.hypot(dy, dz);
+  };
+  ram.userData.tick();
+}
+function legTrim(m, o, thigh, shin, foot) {
+  const s = o.side || Math.sign(o.x), w = o.w, l = o.L2, f = o.footH, heavy = w > 1.25;
+  mechDisc(thigh, m, s * .79 * w, 0, 0, .53 * w, s * Z);
+  mechDisc(shin, m, s * .7 * w, 0, 0, .54 * w, s * Z, MECH_BRASS);
+  if (o.radial) {
+    /* Armoured carapace, a needle below it and a splayed three-pad foot. */
+    mechPlate(shin, m.pri, 1.62 * w, l * .48, 1.6 * w, 0, -l * .13, .16, .59, .58, 0, .46).rotation.x = PI;
+    mechPlate(shin, m.acc, 1.68 * w, .14, 1.65 * w, 0, -l * .02, .26, 1, 1);
+    mechPlate(shin, m.sec, .74 * w, l * .58, .88 * w, 0, -l * .23, .58, .42, .24, 0, .18).rotation.x = PI;
+    mechPipe(thigh, m.blk, .103, [0, -.32, .3], [0, -.85, .93], [0, -o.L1 * .84, .82], [0, -o.L1, .16]);
+    for (const a of [0, TAU / 3, -TAU / 3]) mechPlate(foot, m.sec, .42, .45, 1.03, Math.sin(a) * .63, -.062, Math.cos(a) * .63, .65, .49, 0, -.17).rotation.y = a;
+    return;
+  }
+  mechRam(thigh, shin, m, o, s);
+  mechDisc(shin, m, -s * .67 * w, 0, 0, .45 * w, -s * Z, m.sec);
+  mechDisc(foot, m, s * .63 * w, 0, 0, .37 * w, s * Z);
+  mechDisc(foot, m, -s * .65 * w, 0, 0, .34 * w, -s * Z, MECH_BRASS);
+  /* Thigh harness, braided oil line and fasteners on the outer cheek. */
+  mechPipe(thigh, m.blk, .082 * w, [s * .38 * w, -.15, -.28 * w], [s * .55 * w, -.41, -.89 * w], [s * .55 * w, -o.L1 * .65, -.76 * w], [s * .39 * w, -o.L1 * .83, -.18 * w]);
+  mechPlate(thigh, m.sec, .78 * w, .52 * o.L1, .4 * w, 0, -.38 * o.L1, w * .69, 1.22, 1, 0, .1);
+  for (const v of [.32, .47]) box(thigh, m.joint, .56 * w, .09, .1, 0, -v * o.L1, w * .97);
+  if (o.rev) {
+    /* A long hock guard, swept aft above the joint. Long split talons over sprung black pads. */
+    mechPlate(shin, m.pri, 1.08, 2.35, 1.05, 0, -.52, -.09, .76, .68, 0, -.38);
+    mechPlate(shin, m.acc, 1.06, .16, 1.04, 0, -.67, -.12, 1, 1);
+    mechPlate(shin, m.sec, .32, 1.65, .91, s * .52, -.66, -.12, .72, .5, 0, -.36);
+    mechPlate(shin, m.pri, .76, 1.85, .52, 0, -1.75, .4, .62, .6, 0, -.07).rotation.x = PI;
+    box(shin, m.acc, .39, .18, .09, 0, -1.15, .66);
+    mechPlate(foot, m.pri, 1.04, 1.1, .96, 0, -.49, .25, .75, .73, 0, -.25);
+    for (const a of [-.38, .38]) {
+      const j = grp(foot, Math.sin(a) * w * 1.2, -f, w * 1.6, 0, a);
+      mechPlate(j, m.blk, w * .59, .19, w * 2.52, 0, .08, 0, 1, .92);
+      mechPlate(j, m.joint, .42, .42, .74, 0, .24, .73, .94, .61, 0, -.11);
+      box(j, m.acc, .375, .1, .42, 0, .37, .55, .28);
+    }
+  } else {
+    /* Knee shields above deep greaves, with the foot free to pivot underneath. */
+    mechPlate(shin, m.pri, w * 1.29, 1.41 * w, .78 * w, 0, -.02 * w, .71 * w, .79, .79, 0, .16);
+    mechPlate(shin, m.sec, w * .89, .68 * w, .27 * w, 0, .03 * w, 1.08 * w, .73, 1);
+    box(shin, m.acc, .71 * w, .13 * w, .105 * w, 0, .08 * w, 1.22 * w);
+    mechPlate(shin, m.pri, w * 1.51, l * .54, w * 1.67, 0, -l * .62, 0, .82, .77, 0, .06);
+    mechPlate(shin, m.sec, .4 * w, l * .62, 1.59 * w, s * .71 * w, -l * .61, -.06, .65, .62, 0, -.14);
+    mechPlate(shin, m.pri, 1.02 * w, l * .34, .3 * w, 0, -l * .69, .82 * w, .75, .76, 0, -.06);
+    for (let j = 0; j < 3; j++) box(shin, j === 0 ? m.acc : m.blk, .42 * w, .085, .14, 0, -l * .75 + .15 * j, .94 * w);
+    const toe = w < 1 ? 1.44 : heavy ? w * 1.42 : 1.83;
+    for (const a of [-1, 1]) {
+      mechPlate(foot, m.pri, .72 * w, .71 * f, w * 1.25, a * .39 * w, -f * .54, toe, .75, .64, -.035 * a, -.18);
+      mechPlate(foot, m.blk, .73 * w, .24 * f, w * 1.3, a * .39 * w, -f * .88, toe, .96, .95);
+      box(foot, m.joint, w * .44, .115, .18, a * .38 * w, -f * .65, toe + w * .55);
+    }
+    if (heavy) {
+      for (let i = 0; i < 3; i++) mechPlate(shin, i === 1 ? m.acc : m.pri, .37, .32, 1.7, s * w * .84, -l * .81 + i * .36, -.2, 1, .84, -.08 * s, -.1);
+      mechGrille(shin, m, .68 * w, .63 * w, 0, -l * .63, -.8 * w, 4, 0, PI);
+    }
+  }
+}
 /* ============ MECH PARTS: LEGS (2-bone IK gait) ============ */
 const PARTS = { legs: {}, torso: {}, head: {}, arm: {}, back: {} };
 
 /* armoured limb segment hanging along -Y from the parent pivot */
 function limb(p, m, len, w, o = {}) {
   box(p, m.joint, w * .5, len, w * .55, 0, -len / 2, 0);
-  tbox(p, o.mat || m.pri, w * 1.15, len * .8, w * 1.3, o.tx ?? .72, o.tz ?? .78, 0, -len * .47, o.fz ?? w * .1, o.up ? 0 : PI, 0, 0);
+  mechPress(p, o.mat || m.pri, w * 1.15, len * .8, w * 1.3, o.tx ?? .72, o.tz ?? .78, 0, -len * .47, o.fz ?? w * .1, o.up ? 0 : PI, 0, 0);
   cyl(p, M.chrome, w * .08, w * .08, len * .72, 0, -len * .5, -w * .62);
   cyl(p, m.blk, w * .15, w * .15, len * .36, 0, -len * .3, -w * .62);
   if (o.stripe) box(p, m.acc, w * 1.19, len * .06, w * 1.34, 0, -len * .16, o.fz ?? w * .1);
-  if (o.plate) tbox(p, m.sec, w * 1.35, len * .55, w * .3, .8, 1, 0, -len * .35, w * .82, PI);
+  if (o.plate) mechPress(p, m.sec, w * 1.35, len * .55, w * .3, .8, 1, 0, -len * .35, w * .82, PI);
 }
 function mkLeg(parent, m, o) {
   const root = grp(parent, o.x, o.y || 0, o.z || 0, 0, o.yaw || 0, 0), yawP = grp(root), hipP = grp(yawP);
@@ -2068,7 +2429,7 @@ function mkLeg(parent, m, o) {
   cyl(kneeP, m.joint, o.w * .6, o.w * .6, o.w * 1.36, 0, 0, 0, 0, 0, PI / 2);
   o.shin(kneeP, o.side);
   const ankP = grp(kneeP, 0, -o.L2, 0);
-  o.foot(ankP, o.side);
+  o.foot(ankP, o.side); legTrim(m, o, hipP, kneeP, ankP);
   return { root, yawP, hipP, kneeP, ankP, L1: o.L1, L2: o.L2, rev: !!o.rev, radial: !!o.radial, phase: o.phase || 0, yaw: o.yaw || 0, down: true };
 }
 /* target is in leg-root local space (y<0 is down, +z forward/outward) */
@@ -2087,8 +2448,8 @@ function gaitFoot(p, duty, S, lift) {
 }
 function footFlat(p, m, w, h, len) {
   cyl(p, m.joint, w * .45, w * .45, w * 1.2, 0, 0, 0, 0, 0, PI / 2);
-  tbox(p, m.sec, w * 1.5, h, len, .8, .7, 0, -h / 2, len * .18);
-  tbox(p, m.pri, w * 1.3, h * .8, len * .45, .7, .6, 0, -h * .3, len * .52);
+  mechPress(p, m.sec, w * 1.5, h, len, .8, .7, 0, -h / 2, len * .18);
+  mechPress(p, m.pri, w * 1.3, h * .8, len * .45, .7, .6, 0, -h * .3, len * .52);
   box(p, m.blk, w * 1.55, h * .25, len * 1.02, 0, -h + h * .125, len * .18);
   box(p, m.joint, w * .6, h * .7, len * .3, 0, -h * .55, -len * .42);
 }
@@ -2096,23 +2457,35 @@ function footClaw(p, m, w, h) {
   cyl(p, m.joint, w * .5, w * .5, w * 1.3, 0, 0, 0, 0, 0, PI / 2);
   box(p, m.sec, w * .8, h * 1.1, w * .7, 0, -h * .5, w * .3, -.5);
   box(p, m.joint, w * 1.3, .35, w * 1.3, 0, -h + .2, w * .7);
-  for (const a of [-.38, .38]) tbox(p, m.pri, w * .55, .5, w * 2.4, .6, .5, Math.sin(a) * w * 1.2, -h + .25, w * 1.6, 0, a, 0);
-  tbox(p, m.pri, w * .5, .45, w * 1.5, .6, .5, 0, -h + .22, -w * .7, 0, PI, 0);
+  for (const a of [-.38, .38]) mechPress(p, m.pri, w * .55, .5, w * 2.4, .6, .5, Math.sin(a) * w * 1.2, -h + .25, w * 1.6, 0, a, 0);
+  mechPress(p, m.pri, w * .5, .45, w * 1.5, .6, .5, 0, -h + .22, -w * .7, 0, PI, 0);
 }
 /* generic two-legged walker; o describes proportions + draw callbacks */
 function walker(m, o) {
   const g = new THREE.Group(), pel = grp(g, 0, o.hipY, 0), legs = [];
   o.pelvis(pel);
+  for (const s of [-1, 1]) {
+    const w = o.w;
+    mechPlate(pel, m.pri, w, w * 1.41, w * 1.38, s * o.sx, .17, w * .38, .71, .71, s * w * .28, -.21).rotation.z = -.17 * s;
+    mechPlate(pel, m.sec, .68 * w, 1.35 * w, .34 * w, s * o.sx * .81, -.12, w * 1.01, .86, .7, -.16 * s, .11);
+    box(pel, m.acc, .47 * w, .13 * w, .1, s * o.sx * .81, -.39, 1.2 * w);
+  }
   for (const s of [-1, 1]) legs.push(mkLeg(pel, m, { ...o, x: s * o.sx, side: s, phase: s < 0 ? 0 : .5 }));
   const hip = grp(pel, 0, o.waistY, 0), u = g.userData;
   Object.assign(u, { hip, legs, stride: o.stride, duty: o.duty, footR: o.sx + o.w });
   u.anim = gs => {
     const A = Math.abs(gs.eff), S = o.stride * (gs.sk || 1) * gs.eff, lift = o.lift * Math.min(1, A * 2.5);
     pel.position.y = o.hipY - Math.cos(gs.phase * 2 * TAU) * o.bob * A - (1 - Math.cos(gs.t * 1.5)) * .03 - (gs.sag || 0) * o.hipY * .34;
-    pel.position.x = Math.sin(gs.phase * TAU) * o.sway * A; pel.rotation.z = -Math.sin(gs.phase * TAU) * .03 * A + (gs.sag || 0) * .09; pel.rotation.x = .04 * gs.eff;
+    pel.position.x = -Math.sin(gs.phase * TAU) * o.sway * A; pel.rotation.z = -Math.sin(gs.phase * TAU) * .03 * A + (gs.sag || 0) * .09; pel.rotation.x = .04 * gs.eff;
     for (const L of legs) {
       const p = (gs.phase + L.phase) % 1, [fz, fy] = gaitFoot(p, o.duty, S, lift);
-      solveLeg(L, 0, -(pel.position.y - o.footH) + fy, fz + (o.restZ || 0));
+      /* Transfer weight onto the planted side. Roll the toe under on takeoff and lift it for heel strike. */
+      const roll = pel.rotation.z, y = o.footH - pel.position.y + fy - Math.sin(roll) * L.root.position.x;
+      const z = fz + (o.restZ || 0), c = Math.cos(pel.rotation.x), q = Math.sin(pel.rotation.x);
+      solveLeg(L, 0, y * c + z * q, z * c - y * q);
+      const swing = Math.max(0, (p - o.duty) / (1 - o.duty));
+      L.ankP.rotation.x += -.04 * gs.eff + Math.sin(swing * TAU) * gs.eff * (o.rev ? .29 : .19);
+      L.ankP.rotation.z = -roll;
       const dn = p < o.duty; if (dn && !L.down && A > .05 && u.onStep) u.onStep(L); L.down = dn;
     }
   };
@@ -2124,9 +2497,9 @@ PARTS.legs.bip = {
   name: 'STRIDER M2', desc: 'Humanoid biped · balanced', tons: 14, armor: 60, speed: 9, cap: 60, turn: 1.5, twist: 2.1,
   build: m => walker(m, {
     hipY: 5.6, waistY: 1.05, sx: 1.55, L1: 2.7, L2: 2.8, w: 1, footH: .75, stride: 4.2, lift: .9, duty: .6, bob: .12, sway: .2, cadence: .95,
-    pelvis: p => { tbox(p, m.sec, 2.7, 1.3, 2, .8, .85, 0, .3, 0); box(p, m.joint, 3.5, .5, .6); cyl(p, m.joint, .95, 1.05, .5, 0, 1.0, 0); tbox(p, m.pri, 1.1, 1.1, .45, .7, 1, 0, .05, 1.1, PI - .15); box(p, m.blk, 1.6, .5, .5, 0, .2, -1.1); },
+    pelvis: p => { mechPress(p, m.sec, 2.7, 1.3, 2, .8, .85, 0, .3, 0); box(p, m.joint, 3.5, .5, .6); cyl(p, m.joint, .95, 1.05, .5, 0, 1.0, 0); mechPress(p, m.pri, 1.1, 1.1, .45, .7, 1, 0, .05, 1.1, PI - .15); box(p, m.blk, 1.6, .5, .5, 0, .2, -1.1); },
     thigh: p => limb(p, m, 2.7, 1, { stripe: 1 }),
-    shin: p => { limb(p, m, 2.8, .9, { plate: 1, tx: .8 }); tbox(p, m.pri, 1.1, .9, .5, .7, .6, 0, .1, .55); },
+    shin: p => { limb(p, m, 2.8, .9, { plate: 1, tx: .8 }); mechPress(p, m.pri, 1.1, .9, .5, .7, .6, 0, .1, .55); },
     foot: p => footFlat(p, m, 1, .75, 2.9),
   })
 };
@@ -2134,8 +2507,8 @@ PARTS.legs.rap = {
   name: 'RAPTOR RJ-7', desc: 'Reverse-joint · fast scout', tons: 10, armor: 42, speed: 13, cap: 45, turn: 1.9, twist: 1.9,
   build: m => walker(m, {
     hipY: 5.9, waistY: .9, sx: 1.7, L1: 2.9, L2: 3.1, w: .85, footH: 1.5, rev: true, restZ: .5, stride: 5.0, lift: 1.3, duty: .55, bob: .2, sway: .14, cadence: 1.15,
-    pelvis: p => { tbox(p, m.sec, 2.4, 1.1, 2.6, .75, .7, 0, .2, .1); box(p, m.joint, 3.8, .45, .55); cyl(p, m.joint, .8, .9, .5, 0, .85, 0); cyl(p, M.chrome, .12, .12, 3, 0, -.2, -.9, 0, 0, PI / 2); },
-    thigh: p => { limb(p, m, 2.9, 1.15, { tx: .5, tz: .55, stripe: 1 }); tbox(p, m.sec, .35, 1.6, 1.5, 1, .6, .55, -.9, 0, PI); },
+    pelvis: p => { mechPress(p, m.sec, 2.4, 1.1, 2.6, .75, .7, 0, .2, .1); box(p, m.joint, 3.8, .45, .55); cyl(p, m.joint, .8, .9, .5, 0, .85, 0); cyl(p, M.chrome, .12, .12, 3, 0, -.2, -.9, 0, 0, PI / 2); },
+    thigh: (p, s) => { limb(p, m, 2.9, 1.15, { tx: .5, tz: .55, stripe: 1 }); mechPress(p, m.sec, .35, 1.6, 1.5, 1, .6, s * .55, -.9, 0, PI); },
     shin: p => { limb(p, m, 3.1, .62, { mat: m.sec, tx: .9 }); cyl(p, M.chrome, .07, .07, 2.4, .3, -1.5, .3); cyl(p, M.chrome, .07, .07, 2.4, -.3, -1.5, .3); },
     foot: p => footClaw(p, m, .85, 1.5),
   })
@@ -2145,13 +2518,13 @@ PARTS.legs.hvy = {
   build: m => walker(m, {
     hipY: 6.0, waistY: 1.25, sx: 2.3, L1: 2.5, L2: 3.0, w: 1.45, footH: .95, stride: 3.0, lift: .7, duty: .66, bob: .16, sway: .3, cadence: .72,
     pelvis: p => {
-      tbox(p, m.sec, 4.2, 1.6, 2.8, .85, .85, 0, .35, 0); box(p, m.joint, 5, .7, .8); cyl(p, m.joint, 1.35, 1.5, .6, 0, 1.2, 0, 0, 0, 0, 10);
-      tbox(p, m.pri, 1.7, 1.5, .5, .75, 1, 0, -.1, 1.5, PI - .12); box(p, m.acc, 1.72, .14, .52, 0, .3, 1.47, -.12);
-      for (const s of [-1, 1]) tbox(p, m.pri, .5, 2.2, 2.4, 1, .7, s * 3.35, -.5, 0, PI, 0, s * .12);   // hip skirts
+      mechPress(p, m.sec, 4.2, 1.6, 2.8, .85, .85, 0, .35, 0); box(p, m.joint, 5, .7, .8); cyl(p, m.joint, 1.35, 1.5, .6, 0, 1.2, 0, 0, 0, 0, 10);
+      mechPress(p, m.pri, 1.7, 1.5, .5, .75, 1, 0, -.1, 1.5, PI - .12); box(p, m.acc, 1.72, .14, .52, 0, .3, 1.47, -.12);
+      for (const s of [-1, 1]) mechPress(p, m.pri, .5, 2.2, 2.4, 1, .7, s * 3.35, -.5, 0, PI, 0, s * .12);   // hip skirts
     },
     thigh: p => limb(p, m, 2.5, 1.45, { tx: .8, stripe: 1 }),
-    shin: p => { limb(p, m, 3.0, 1.5, { tx: 1.15, tz: 1.1, plate: 1 }); tbox(p, m.pri, 1.8, 1.2, .7, .7, .6, 0, .15, .85); box(p, m.glow, .9, .1, .1, 0, -1.7, 1.42); },
-    foot: p => { footFlat(p, m, 1.5, .95, 3.6); for (const s of [-1, 1]) tbox(p, m.sec, .5, .7, 1.2, .6, .5, s * 1.2, -.6, 1.9, 0, s * .3, 0); },
+    shin: p => { limb(p, m, 3.0, 1.5, { tx: 1.15, tz: 1.1, plate: 1 }); mechPress(p, m.pri, 1.8, 1.2, .7, .7, .6, 0, .15, .85); box(p, m.glow, .9, .1, .1, 0, -1.7, 1.42); },
+    foot: p => { footFlat(p, m, 1.5, .95, 3.6); for (const s of [-1, 1]) mechPress(p, m.sec, .5, .7, 1.2, .6, .5, s * 1.2, -.6, 1.9, 0, s * .3, 0); },
   })
 };
 PARTS.legs.quad = {
@@ -2163,7 +2536,7 @@ PARTS.legs.quad = {
     for (const [sx, sz] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) legs.push(mkLeg(pel, m, {
       x: sx * 1.9, z: sz * 1.9, yaw: Math.atan2(sx, sz), L1: 3.6, L2: 5, w: .85, radial: true, phase: sx * sz > 0 ? 0 : .5,
       thigh: p => { limb(p, m, 3.6, .9, { tx: .6, stripe: 1 }); },
-      shin: p => { limb(p, m, 5, .75, { tx: .45, tz: .5, mat: m.pri }); tbox(p, m.sec, 1.1, 1.3, .9, .5, .6, 0, .3, .2); },
+      shin: p => { limb(p, m, 5, .75, { tx: .45, tz: .5, mat: m.pri }); mechPress(p, m.sec, 1.1, 1.3, .9, .5, .6, 0, .3, .2); },
       foot: p => { cyl(p, m.joint, .1, .55, .9, 0, .15, 0, 0, 0, 0, 6); cyl(p, m.blk, .75, .85, .22, 0, -.19, 0, 0, 0, 0, 8); },
     }));
     Object.assign(u, { hip: grp(pel, 0, 1.25, 0), legs, stride: 3.2, duty: .62, footR: 5.5 });
@@ -2185,16 +2558,32 @@ PARTS.legs.trk = {
   name: 'CRAWLER MK-IV', desc: 'Twin tracks · siege platform', tons: 30, armor: 130, speed: 10, cap: 110, turn: 1.2, twist: PI, tracked: true,
   build: m => {
     const g = new THREE.Group(), u = g.userData, wheels = [], tex = [];
-    tbox(g, m.sec, 4.4, 1.5, 6, .8, .8, 0, 1.9, 0); tbox(g, m.pri, 3.6, .9, 2, .85, .5, 0, 1.6, 3.2, 0, 0, 0); cyl(g, m.joint, 1.7, 1.9, .7, 0, 2.95, 0, 0, 0, 0, 12);
+    u.disposables = [];
+    mechPress(g, m.sec, 4.4, 1.5, 6, .8, .8, 0, 1.9, 0); mechPress(g, m.pri, 3.6, .9, 2, .85, .5, 0, 1.6, 3.2, 0, 0, 0); cyl(g, m.joint, 1.7, 1.9, .7, 0, 2.95, 0, 0, 0, 0, 12);
+    for (const s of [-1, 1]) {
+      mechPlate(g, m.pri, 2.02, 1.06, 2.36, s * 3.04, 2.51, 2.72, .86, .71, 0, -.3);
+      mechGrille(g, m, 1.11, .49, s * 3.01, 2.62, 3.59, 3, -.54);
+      for (let i = 0; i < 4; i++) {
+        mechPlate(g, i === 3 ? m.sec : m.pri, .47, 1.21, 1.69, s * 4.07, 1.85, -2.76 + i * 1.79, .71, .91, -.12 * s);
+        box(g, m.joint, .11, .24, .95, 4.32 * s, 1.74, -2.76 + i * 1.79);
+      }
+      for (const z of [-3.6, 3.6]) {
+        mechDisc(g, m, s * 4.02, 1.12, z, .68, s * Z);
+        for (let j = -2; j < 3; j++) box(g, m.joint, 1.56, .26, .14, s * 3.05, 1 - Math.sin(j * .43), z + Math.cos(j * .43) * Math.sign(z), Math.sign(z) * j * .43);
+      }
+    }
+    mechGrille(g, m, 1.31, .62, 0, 1.79, 4.04, 4, -.4);
     for (const s of [-1, 1]) { box(g, m.glow, .5, .22, .1, s * 1.2, 1.75, 4.18); cyl(g, m.blk, .22, .22, 1.6, s * 1.6, 2.6, -2.9, .3); cyl(g, m.joint, .28, .28, .3, s * 1.6, 3.35, -2.66, .3); }
     for (const s of [-1, 1]) {
       const pod = grp(g, s * 3.05, 0, 0), t = TX.tread.clone(); t.needsUpdate = true; t.repeat.set(1, 9); tex.push(t);
       const tm = std({ map: t, color: 0x9a9a9a, metalness: .6, roughness: .75 });
+      u.disposables.push(t, tm);
       box(pod, tm, 1.5, 2, 7.2, 0, 1, 0); for (const z of [-3.6, 3.6]) cyl(pod, m.blk, 1, 1, 1.5, 0, 1, z, 0, 0, PI / 2, 16);
       for (let i = 0; i < 5; i++) wheels.push(cyl(pod, m.joint, .55, .55, .3, s * .8, .62, -2.8 + i * 1.4, 0, 0, PI / 2, 10));
       for (const z of [-3.6, 3.6]) { wheels.push(cyl(pod, m.joint, .75, .75, .34, s * .8, 1.15, z, 0, 0, PI / 2, 8)); cyl(pod, m.acc, .25, .25, .4, s * .8, 1.15, z, 0, 0, PI / 2, 6); }
-      tbox(pod, m.pri, .28, 1.2, 7.4, 1, .86, s * .9, 1.75, 0); box(pod, m.pri, 1.95, .2, 8, 0, 2.2, 0); box(pod, M.hazard, 1.96, .22, .7, 0, 2.2, 3.7); box(pod, m.joint, 1.2, .7, 1.4, -s * 1.1, 1.6, 0);
+      mechPress(pod, m.pri, .28, 1.2, 7.4, 1, .86, s * .9, 1.75, 0); box(pod, m.pri, 1.95, .2, 8, 0, 2.2, 0); box(pod, M.hazard, 1.96, .22, .7, 0, 2.2, 3.7); box(pod, m.joint, 1.2, .7, 1.4, -s * 1.1, 1.6, 0);
     }
+    for (const w of wheels) w.userData.moving = true;
     Object.assign(u, { hip: grp(g, 0, 3.3, 0), legs: [], cadence: 1, footR: 4, tracked: true });
     u.anim = gs => {
       const d = (gs.dt || 0) * 1.5;
@@ -2212,6 +2601,15 @@ function torsoBase(m, r, o) {
   cyl(g, m.joint, r, r * 1.08, .5, 0, .25, 0, 0, 0, 0, 12); cyl(g, m.blk, r * .8, r * .8, .3, 0, .6, 0);
   u.head = grp(g, ...o.head); u.armL = grp(g, -o.arm[0], o.arm[1], o.arm[2] || 0); u.armR = grp(g, o.arm[0], o.arm[1], o.arm[2] || 0); u.back = grp(g, ...o.back);
   for (const s of [-1, 1]) { cyl(g, m.joint, o.sr || .7, o.sr || .7, .7, s * (o.arm[0] - .45), o.arm[1], o.arm[2] || 0, 0, 0, PI / 2); }   // shoulder sockets
+  /* Exposed slew ring, a pair of curved hoses and the locking dogs. */
+  cyl(g, m.sec, r * 1.16, r * 1.13, .14, 0, .14, 0, 0, 0, 0, 16);
+  for (let i = 0; i < 12; i++) {
+    const a = i * TAU / 12;
+    box(g, i % 3 ? m.joint : m.acc, .29 * r, .32, .15, Math.sin(a) * r * 1.047, .32, Math.cos(a) * r * 1.047, 0, a);
+  }
+  for (const s of [-1, 1]) for (const z of [-1, 1]) {
+    mechPipe(g, m.blk, .106 * r, [s * .47 * r, .33, z * .83 * r], [s * .77 * r, .49, z * 1.14 * r], [s * 1.23 * r, .99, z * 1.22 * r], [s * 1.34 * r, o.arm[1] * .81, z * .61 * r]);
+  }
   return g;
 }
 const vents = (g, m, n, w, x, y, z, dy = .22, rx = 0) => { for (let i = 0; i < n; i++) box(g, m.blk, w, .1, .12, x, y + i * dy, z, rx); };
@@ -2219,12 +2617,27 @@ const vents = (g, m, n, w, x, y, z, dy = .22, rx = 0) => { for (let i = 0; i < n
 PARTS.torso.pod = {
   name: 'KITE POD', desc: 'Light recon fuselage', tons: 9, armor: 45, cool: 6,
   build: m => {
-    const g = torsoBase(m, .8, { head: [0, 1.75, 1.5], arm: [2.15, 1.5, .1], back: [0, 1.5, -2.1], sr: .55 });
-    tbox(g, m.pri, 2.7, 1.5, 4.6, .75, .8, 0, 1.6, .2); tbox(g, m.sec, 2.5, .8, 4.2, .7, .75, 0, .75, .2, PI);
-    tbox(g, m.pri, 1.9, 1, 1.6, .5, .4, 0, 1.2, 3, PI / 2);                       // nose
-    box(g, m.acc, 2.74, .12, 3.2, 0, 1.1, .2); box(g, m.glow, .12, .12, 1.8, 1.36, 1.5, .6); box(g, m.glow, .12, .12, 1.8, -1.36, 1.5, .6);
-    for (const s of [-1, 1]) { cyl(g, m.blk, .32, .38, 1.3, s * .9, 1.5, -2.5, PI / 2); cyl(g, m.glow, .2, .2, .05, s * .9, 1.5, -3.16, PI / 2); box(g, m.joint, 1.2, .5, .7, s * 1.5, 1.5, .1); }
-    cyl(g, M.chrome, .04, .04, 2.4, .9, 3.2, -1.4, -.25); cyl(g, m.blk, .3, .3, .5, 0, .5, 2.2, PI / 2); cyl(g, m.glass, .2, .2, .1, 0, .5, 2.47, PI / 2);
+    const g = torsoBase(m, .8, { head: [0, 2.05, 1.36], arm: [2.15, 1.5, .1], back: [0, 1.5, -2.1], sr: .55 });
+    /* A deep keel, an underslung sight, two ram intakes and twin tails. */
+    mechPlate(g, m.sec, 1.78, 1.16, 3.65, 0, .93, .16, 1.5, 1.34, 0, .17);
+    mechPlate(g, m.pri, 2.83, 1.22, 5.25, 0, 1.72, .25, .76, .72, 0, -.05);
+    mechPlate(g, m.joint, 1.41, 1.53, 1.46, 0, 1.53, 2.74, .64, .47, 0, -.13).rotation.x = Z;
+    mechPlate(g, m.pri, 1.57, .77, 2.1, 0, 1.84, 2.32, .84, .66, 0, -.36);
+    mechPlate(g, m.blk, 1.04, .59, .25, 0, 1.42, 3.39, 1, 1);
+    mechMark(g, '07', .81, 0, 1.42, 3.523);
+    mechGrille(g, m, .91, .38, 0, .95, 3.04, 3, .25);
+    for (const s of [-1, 1]) {
+      mechPlate(g, m.pri, .95, 1.14, 3.54, s * 1.26, 1.66, .74, .71, .72, s * .13, .12).rotation.z = s * .18;
+      mechGrille(g, m, .56, .9, s * 1.23, 1.65, 2.45, 5, -.24, s * .26);
+      box(g, m.glow, .48, .09, .1, s * 1.18, 2.23, 2.37, 0, s * .26);
+      mechPipe(g, m.joint, .095, [s * .53, .54, 1], [s * .96, .61, 1.75], [s * 1.19, 1.15, 1.91]);
+      mechPlate(g, m.sec, .65, 2.17, 2.32, s * 1.26, 3.05, -1.08, .37, .41, s * .54, -1.02, .13);
+      mechPlate(g, m.pri, .57, 1.61, 2.05, s * 1.34, 2.94, -.95, .48, .44, s * .42, -.85, .13);
+      mechPlate(g, m.acc, .26, .21, 1.02, s * 1.78, 4.11, -2.06, .95, .87, s * .04, -.08);
+      cyl(g, m.blk, .48, .4, 1.56, s * .85, 1.65, -2.13, Z);
+      cyl(g, m.glow, .23, .29, .058, s * .85, 1.65, -2.93, Z);
+      cyl(g, m.joint, .51, .51, 1.36, s * 1.8, 1.53, .1, 0, 0, Z);
+    }
     return g;
   }
 };
@@ -2232,11 +2645,21 @@ PARTS.torso.bas = {
   name: 'BASTION', desc: 'Medium brawler hull', tons: 16, armor: 85, cool: 8,
   build: m => {
     const g = torsoBase(m, 1.05, { head: [0, 3.55, .35], arm: [3.05, 2.75, 0], back: [0, 2.2, -1.75] });
-    tbox(g, m.sec, 2.6, 1.2, 2.2, 1.35, 1.2, 0, 1.1, 0); tbox(g, m.pri, 4.4, 2.1, 3, .82, .8, 0, 2.6, 0);
-    tbox(g, m.pri, 3.2, 1.5, .7, .8, .6, 0, 2.5, 1.55, -.12); box(g, m.acc, 3.3, .14, .2, 0, 1.95, 1.9);
-    for (const s of [-1, 1]) { tbox(g, m.sec, 1.2, 1.5, .5, .7, .6, s * 1.45, 2.55, 1.72, -.1, s * -.25); vents(g, m, 4, .8, s * 1.45, 2.2, 1.98); tbox(g, m.pri, 1.5, .6, 2.6, .7, .8, s * 2.2, 3.75, 0); }
+    mechPress(g, m.sec, 2.6, 1.2, 2.2, 1.35, 1.2, 0, 1.1, 0); mechPress(g, m.pri, 4.4, 2.1, 3, .82, .8, 0, 2.6, 0);
+    mechPress(g, m.pri, 3.2, 1.5, .7, .8, .6, 0, 2.5, 1.55, -.12); box(g, m.acc, 3.3, .14, .2, 0, 1.95, 1.9);
+    for (const s of [-1, 1]) { mechPress(g, m.sec, 1.2, 1.5, .5, .7, .6, s * 1.45, 2.55, 1.72, -.1, s * -.25); vents(g, m, 4, .8, s * 1.45, 2.2, 1.98); mechPress(g, m.pri, 1.5, .6, 2.6, .7, .8, s * 2.2, 3.75, 0); }
     box(g, m.glow, .5, .5, .1, 0, 2.6, 1.93); box(g, m.joint, 3.4, 1.6, .5, 0, 2.5, -1.6); cyl(g, m.blk, .25, .25, .8, 1.6, 3.9, -1.2); cyl(g, m.blk, .25, .25, .8, -1.6, 3.9, -1.2);
     box(g, M.hazard, .9, .3, .05, -1.4, 3.3, 1.42, -.12);
+    /* Slab breastplate under a split collar. */
+    mechPlate(g, m.pri, 1.81, 1.74, .85, 0, 2.34, 1.99, .62, .86, 0, .17).rotation.x = PI;
+    mechGrille(g, m, .83, .57, 0, 2.07, 2.35, 4);
+    box(g, m.glow, .74, .14, .12, 0, 2.84, 2.41);
+    for (const s of [-1, 1]) {
+      mechPlate(g, m.pri, 2.04, .83, 2.12, s * 1.71, 3.47, 1.09, .79, .81, s * .22, -.23).rotation.z = s * .21;
+      mechGrille(g, m, .93, 1.01, s * 1.61, 2.45, 2.01, 4, -.12, s * .21);
+      mechPipe(g, m.joint, .13, [.71 * s, 1.22, .75], [1.08 * s, 1.32, 1.89], [1.99 * s, 1.7, 1.94], [2.16 * s, 2.55, 1.39]);
+      mechPlate(g, m.sec, .66, 1.32, 1.06, s * 1.62, 3.53, -1.17, .88, .85, s * .11, -.25);
+    }
     return g;
   }
 };
@@ -2244,14 +2667,28 @@ PARTS.torso.jug = {
   name: 'JUGGERNAUT', desc: 'Assault reactor block', tons: 28, armor: 150, cool: 10,
   build: m => {
     const g = torsoBase(m, 1.5, { head: [0, 4.35, .7], arm: [4.0, 3.3, 0], back: [0, 2.9, -2.2], sr: .95 });
-    tbox(g, m.sec, 3.6, 1.4, 3, 1.3, 1.15, 0, 1.2, 0); tbox(g, m.pri, 6, 2.6, 4, .85, .82, 0, 3.2, 0);
+    mechPress(g, m.sec, 3.6, 1.4, 3, 1.3, 1.15, 0, 1.2, 0); mechPress(g, m.pri, 6, 2.6, 4, .85, .82, 0, 3.2, 0);
     cyl(g, m.joint, 1.25, 1.25, .5, 0, 2.9, 1.85, PI / 2, 0, 0, 16); cyl(g, m.glow, .8, .8, .1, 0, 2.9, 2.11, PI / 2, 0, 0, 16);                     // reactor port
     const fan = grp(g, 0, 2.9, 2.2); for (let i = 0; i < 6; i++) box(fan, m.blk, .22, 1.9, .06, 0, 0, 0, 0, 0, i * PI / 6); fan.userData.tick = dt => fan.rotation.z += dt * 2.5;
     for (const s of [-1, 1]) {
-      tbox(g, m.pri, 2.3, 1, 3.6, .7, .75, s * 2.6, 4.95, 0); tbox(g, m.sec, 1.6, 2.2, .6, .8, .7, s * 2.1, 3.1, 2.05, -.1, s * -.2); vents(g, m, 6, 1.1, s * 2.1, 2.5, 2.38);
+      mechPress(g, m.pri, 2.3, 1, 3.6, .7, .75, s * 2.6, 4.95, 0); mechPress(g, m.sec, 1.6, 2.2, .6, .8, .7, s * 2.1, 3.1, 2.05, -.1, s * -.2); vents(g, m, 6, 1.1, s * 2.1, 2.5, 2.38);
       box(g, m.acc, .3, 2.5, 3.2, s * 2.98, 3.2, 0); cyl(g, m.blk, .34, .3, 1.5, s * 1.9, 5, -1.7); box(g, m.glow, .9, .1, .1, s * 2.1, 4.15, 2.3);
     }
-    box(g, m.joint, 4.6, 2.3, .7, 0, 3.1, -2.1); tbox(g, m.sec, 2.2, 1.1, 1.6, .7, .7, 0, 4.9, .3);
+    box(g, m.joint, 4.6, 2.3, .7, 0, 3.1, -2.1); mechPress(g, m.sec, 2.2, 1.1, 1.6, .7, .7, 0, 4.9, .3);
+    /* Armoured turbine bell and shoulder stacks. */
+    cyl(g, m.joint, .46, .54, .32, 0, 2.9, 2.29, Z, 0, 0, 10);
+    cyl(g, m.acc, .24, .29, .06, 0, 2.9, 2.48, Z, 0, 0, 8);
+    for (let i = 0; i < 12; i++) {
+      const a = i * TAU / 12;
+      box(g, i % 3 ? m.pri : m.acc, .54, .25, .38, Math.sin(a) * 1.14, 2.9 + Math.cos(a) * 1.14, 2.19, 0, 0, -a);
+    }
+    for (const s of [-1, 1]) {
+      mechPlate(g, m.pri, 1.69, 2.29, 2.46, s * 2.83, 5.23, -.55, .7, .53, .42 * s, -.81);
+      mechGrille(g, m, 1.17, 1.43, s * 2.22, 3.03, 2.45, 6, -.16, .19 * s);
+      mechPlate(g, m.sec, 2.14, .6, 3.01, s * 2.47, 4.4, .62, 1, .95, 0, -.14);
+      mechMark(g, '09', .86, s * 2.52, 4.42, 2.11, 0, -.32);
+      for (let i = 0; i < 3; i++) box(g, m.joint, .87, .15, .92, s * (3 + .067 * i), 5.56 + i * .22, -.42 - i * .12);
+    }
     return g;
   }
 };
@@ -2259,12 +2696,20 @@ PARTS.torso.sti = {
   name: 'STILETTO', desc: 'Low-profile sniper wedge', tons: 13, armor: 65, cool: 9,
   build: m => {
     const g = torsoBase(m, .95, { head: [0, 2.75, 1.25], arm: [2.6, 2.1, -.2], back: [0, 2.0, -2.1], sr: .6 });
-    tbox(g, m.sec, 2.2, 1, 2.4, 1.2, 1.2, 0, 1.05, 0);
-    const w = tbox(g, m.pri, 3.6, 1.7, 4.8, .7, .55, 0, 2.2, .2); w.rotation.x = .08;
-    tbox(g, m.pri, 3.0, 1.5, 2.2, .3, .1, 0, 1.85, 3.2, PI / 2 + .1);                  // prow blade
-    for (const s of [-1, 1]) { tbox(g, m.sec, .5, 1.3, 4.4, 1, .6, s * 1.9, 2.1, 0, 0, 0, s * -.25); box(g, m.glow, .08, .1, 3, s * 1.62, 2.75, .6, .08); box(g, m.acc, .1, .5, 1.2, s * 2.12, 2.2, 1.2); tbox(g, m.sec, .9, .4, 2.5, .6, .5, s * 1, 3.2, -1.2); }
+    mechPress(g, m.sec, 2.2, 1, 2.4, 1.2, 1.2, 0, 1.05, 0);
+    const w = mechPress(g, m.pri, 3.6, 1.7, 4.8, .7, .55, 0, 2.2, .2); w.rotation.x = .08;
+    mechPress(g, m.pri, 3.0, 1.5, 2.2, .3, .1, 0, 1.85, 3.2, PI / 2 + .1);                  // prow blade
+    for (const s of [-1, 1]) { mechPress(g, m.sec, .5, 1.3, 4.4, 1, .6, s * 1.9, 2.1, 0, 0, 0, s * -.25); box(g, m.glow, .08, .1, 3, s * 1.62, 2.75, .6, .08); box(g, m.acc, .1, .5, 1.2, s * 2.12, 2.2, 1.2); mechPress(g, m.sec, .9, .4, 2.5, .6, .5, s * 1, 3.2, -1.2); }
     box(g, m.joint, 2.6, 1.3, .6, 0, 2.1, -2.2); vents(g, m, 5, 2, 0, 1.7, -2.52);
     cyl(g, M.chrome, .04, .04, 3.2, -1.3, 4.4, -1.6, -.2);
+    /* Swept dorsal vanes and a second, narrower blade under the prow. */
+    mechPlate(g, m.sec, 2.31, 2.84, .51, 0, 1.35, 2.93, .11, .37, 0, .24).rotation.x = Z;
+    for (const s of [-1, 1]) {
+      mechPlate(g, m.pri, .54, 2.61, 3.57, 1.3 * s, 3.91, -1.04, .24, .17, 1.59 * s, -2.27, .14);
+      mechPlate(g, m.acc, .31, 2.2, 1.58, 1.59 * s, 3.8, -.59, .43, .12, s * 1.35, -1.93);
+      mechPlate(g, m.pri, .71, 3.49, .81, s * 1.54, 2.08, 1.51, .32, .48, -.48 * s, -.15).rotation.x = Z;
+      box(g, m.glow, .16, .12, 1.46, s * 1.51, 2.53, 1.71, -.12, -.11 * s);
+    }
     return g;
   }
 };
@@ -2272,13 +2717,20 @@ PARTS.torso.brd = {
   name: 'BROADSIDE', desc: 'Wide weapons carrier', tons: 21, armor: 105, cool: 9,
   build: m => {
     const g = torsoBase(m, 1.3, { head: [0, 2.75, 1.25], arm: [4.25, 1.9, 0], back: [0, 2.4, -1.5] });
-    tbox(g, m.sec, 3, 1, 2.6, 1.3, 1.1, 0, 1, 0); tbox(g, m.pri, 6.6, 1.5, 3.6, .9, .8, 0, 2.05, 0); tbox(g, m.sec, 4.4, .5, 3, .85, .8, 0, 3.0, -.2);
-    tbox(g, m.pri, 2.6, 1.2, 1.4, .7, .4, 0, 1.9, 2.1, PI / 2 - .2);
+    mechPress(g, m.sec, 3, 1, 2.6, 1.3, 1.1, 0, 1, 0); mechPress(g, m.pri, 6.6, 1.5, 3.6, .9, .8, 0, 2.05, 0); mechPress(g, m.sec, 4.4, .5, 3, .85, .8, 0, 3.0, -.2);
+    mechPress(g, m.pri, 2.6, 1.2, 1.4, .7, .4, 0, 1.9, 2.1, PI / 2 - .2);
     for (const s of [-1, 1]) {
-      tbox(g, m.pri, 1.6, 2.2, 3.2, .8, .8, s * 3.0, 2.2, 0); box(g, M.hazard, 1.62, .3, 3.22, s * 3.0, 1.35, 0); vents(g, m, 5, 1.1, s * 3.0, 1.8, 1.62);
+      mechPress(g, m.pri, 1.6, 2.2, 3.2, .8, .8, s * 3.0, 2.2, 0); box(g, M.hazard, 1.62, .3, 3.22, s * 3.0, 1.35, 0); vents(g, m, 5, 1.1, s * 3.0, 1.8, 1.62);
       box(g, m.glow, .6, .12, .1, s * 1.8, 2.5, 1.82); cyl(g, m.blk, .5, .5, .3, s * 3, 3.4, .4); cyl(g, m.joint, .3, .3, .5, s * 3, 3.5, .4);
     }
     box(g, m.joint, 5.2, 1.4, .6, 0, 2, -1.7);
+    for (const s of [-1, 1]) {
+      mechPlate(g, m.pri, 1.79, 1.3, 3.52, s * 2.99, 3.47, -.21, .94, .45, 0, -.83);
+      mechGrille(g, m, 1.12, 1.06, 2.97 * s, 2.2, 1.66);
+      for (let j = 0; j < 3; j++) box(g, m.sec, 1.34, .24, .23, 3 * s, 3.13 + j * .23, 1.12 - j * .32, -.32);
+      mechPipe(g, m.joint, .13, [s * .92, 1, .79], [s * 1.5, 1.15, 1.78], [s * 2.31, 1.59, 1.49]);
+    }
+    mechGrille(g, m, 1.35, .68, 0, 1.98, 2.65, 4, .17);
     return g;
   }
 };
@@ -2288,20 +2740,35 @@ PARTS.head.can = {
   name: 'BUBBLE CANOPY', desc: 'Wide-view cockpit', tons: 2, armor: 12, sensor: 55,
   build: m => {
     const g = new THREE.Group(); cyl(g, m.joint, .75, .9, .3, 0, .15, 0);
-    sph(g, m.glass, 1, 0, .35, .1, .95, .8, 1.25);
-    for (const a of [-.6, 0, .6]) box(g, m.sec, .09, .09, 2.2, Math.sin(a) * .95, .35 + Math.cos(a) * .78, .1);
-    box(g, m.sec, 2, .12, .12, 0, .8, .2, 0, 0, 0); tbox(g, m.pri, 1.7, .6, 1.2, .8, .7, 0, .4, -.95); box(g, m.glow, .1, .1, .1, .5, .85, -1.2);
+    mechPlate(g, m.blk, 2.04, .47, 2.71, 0, .32, .17, .94, .91);
+    sph(g, m.glass, 1, 0, .48, .1, .955, .96, 1.38);
+    mechPlate(g, m.pri, 1.95, 1.17, 1.43, 0, .83, -.85, .76, .68, 0, .02);
+    mechPlate(g, m.sec, 1.67, .23, 1.44, 0, 1.42, -.51, .78, .83);
+    for (const s of [-1, 1]) {
+      mechPipe(g, m.joint, .068, [s * .52, .36, 1.32], [s * .51, .9, 1.12], [s * .49, 1.25, .55], [s * .47, 1.34, -.21]);
+      mechPlate(g, m.pri, .42, .89, 2.04, s * .9, .54, .1, .65, .69, -.05 * s, -.39);
+      cyl(g, m.glow, .08, .08, .09, s * .87, .53, 1, Z);
+    }
+    mechPipe(g, m.blk, .065, [-1, .53, .13], [-.8, 1.09, .13], [0, 1.46, .13], [.8, 1.09, .13], [1, .53, .13]);
+    box(g, m.acc, .7, .092, .12, 0, .42, 1.49);
     return g;
   }
 };
 PARTS.head.vis = {
   name: 'VISOR HELM', desc: 'Armoured slit cockpit', tons: 3, armor: 26, sensor: 45,
   build: m => {
-    const g = new THREE.Group(); cyl(g, m.joint, .6, .7, .4, 0, .2, 0);
-    tbox(g, m.pri, 1.7, 1.2, 1.8, .8, .8, 0, .95, 0); tbox(g, m.sec, 1.8, .5, 1.9, .9, .9, 0, .55, .05, PI);
-    box(g, m.glow, 1.3, .16, .1, 0, 1.05, .82, -.1); box(g, m.blk, 1.5, .34, .12, 0, 1.05, .78, -.1);
-    for (const s of [-1, 1]) { cyl(g, m.joint, .28, .28, .3, s * .95, .95, -.1, 0, 0, PI / 2); cyl(g, M.chrome, .03, .03, 1.5, s * 1.02, 1.8, -.3); }
-    tbox(g, m.acc, .3, .35, 1.4, .6, .8, 0, 1.7, -.1);
+    const g = new THREE.Group(); cyl(g, m.joint, .61, .74, .56, 0, .27, 0);
+    mechPlate(g, m.blk, 1.86, 1.25, 1.9, 0, 1.01, 0, .85, 1);
+    mechPlate(g, m.pri, 2.11, .67, 2.44, 0, 1.66, .03, .68, .7, 0, -.21);
+    mechPlate(g, m.acc, .32, .22, 1.63, 0, 1.99, -.17, .79, .77);
+    mechPlate(g, m.sec, 1.47, .55, 1.15, 0, .56, .61, .84, .94, 0, .09);
+    mechGrille(g, m, .6, .36, 0, .61, 1.24, 3);
+    for (const s of [-1, 1]) {
+      box(g, m.glow, .83, .17, .14, .39 * s, 1.095, .997, 0, s * .16, s * .14);
+      mechPlate(g, m.pri, .45, .88, 1.73, s * .92, .8, .07, .73, .84, -.11 * s, .24);
+      mechDisc(g, m, s * 1.06, 1.08, -.36, .36, s * Z);
+      cyl(g, m.joint, .031, .058, 1.46, s * 1.13, 1.81, -.53, -.27);
+    }
     return g;
   }
 };
@@ -2311,6 +2778,12 @@ PARTS.head.dom = {
     const g = new THREE.Group(); cyl(g, m.sec, 1, 1.1, .55, 0, .28, 0, 0, 0, 0, 12); cyl(g, m.acc, 1.02, 1.02, .1, 0, .5, 0);
     const d = grp(g, 0, .55, 0); sph(d, m.pri, .95, 0, 0, 0, 1, .7, 1); cyl(d, m.blk, .34, .34, .5, 0, .28, .72, PI / 2); cyl(d, m.glow, .24, .24, .08, 0, .28, .98, PI / 2); box(d, m.joint, .3, .3, .9, .6, .45, 0);
     d.userData.tick = (dt, t) => d.rotation.y = Math.sin(t * .7) * 1.1;
+    for (const s of [-1, 1]) {
+      mechPlate(d, m.sec, .57, .91, 1.26, s * .76, .24, -.13, .83, .65, s * .14, -.09);
+      cyl(d, m.joint, .19, .14, .53, s * .55, .29, .65, Z, 0, 0, 8);
+      cyl(d, m.glass, .13, .13, .07, s * .55, .29, .94, Z);
+    }
+    mechPlate(d, m.pri, 1.12, .23, 1.66, 0, .73, .17, .7, .64, 0, -.15);
     return g;
   }
 };
@@ -2318,9 +2791,17 @@ PARTS.head.skl = {
   name: 'WARLORD MASK', desc: 'Command head · twin optics', tons: 4, armor: 34, sensor: 60,
   build: m => {
     const g = new THREE.Group(); cyl(g, m.joint, .7, .85, .4, 0, .2, 0);
-    tbox(g, m.pri, 2, 1.4, 2, .75, .8, 0, 1.1, 0); tbox(g, m.sec, 1.5, .8, .7, .7, .5, 0, .6, .95, PI);          // jaw
-    for (const s of [-1, 1]) { box(g, m.glow, .42, .2, .1, s * .45, 1.25, .93, 0, 0, s * -.25); tbox(g, m.acc, .25, 1.3, .5, .3, .5, s * .95, 2.0, -.3, 0, 0, s * -.3); box(g, m.sec, .3, .9, 1.3, s * 1.08, .95, -.1); }
-    box(g, m.blk, 1.3, .1, .1, 0, .75, 1.02); box(g, m.blk, 1.3, .1, .1, 0, .55, .98); tbox(g, m.sec, .5, .5, 1.8, .6, .7, 0, 1.95, -.1);
+    mechPress(g, m.pri, 2, 1.4, 2, .75, .8, 0, 1.1, 0); mechPress(g, m.sec, 1.5, .8, .7, .7, .5, 0, .6, .95, PI);          // jaw
+    for (const s of [-1, 1]) { box(g, m.glow, .42, .2, .1, s * .45, 1.25, .93, 0, 0, s * -.25); mechPress(g, m.acc, .25, 1.3, .5, .3, .5, s * .95, 2.0, -.3, 0, 0, s * -.3); box(g, m.sec, .3, .9, 1.3, s * 1.08, .95, -.1); }
+    box(g, m.blk, 1.3, .1, .1, 0, .75, 1.02); box(g, m.blk, 1.3, .1, .1, 0, .55, .98); mechPress(g, m.sec, .5, .5, 1.8, .6, .7, 0, 1.95, -.1);
+    for (const s of [-1, 1]) {
+      mechPlate(g, m.sec, 1.06, .32, 1.11, s * .49, 1.58, .71, .86, .93, 0, -.12).rotation.z = s * .21;
+      mechPlate(g, m.pri, .48, 1.37, 1.9, s * 1.07, .92, .08, .82, .7, .06 * s, -.23).rotation.z = s * .21;
+      mechPipe(g, m.joint, .11, [s * .99, .61, -.37], [s * 1.14, .39, .63], [s * .74, .39, 1.07], [s * .53, .56, 1.15]);
+      mechPlate(g, m.acc, .36, 1.76, .55, s * 1.27, 1.86, -.5, .31, .45, s * .31, -.61);
+    }
+    mechGrille(g, m, .77, .59, 0, .68, 1.32, 4);
+    mechPlate(g, m.pri, .45, 1.05, .52, 0, 1.37, 1, .46, .54, 0, -.26);
     return g;
   }
 };
@@ -2328,10 +2809,13 @@ PARTS.head.arr = {
   name: 'ARGUS ARRAY', desc: 'Multi-lens spotter rig', tons: 2, armor: 10, sensor: 100,
   build: m => {
     const g = new THREE.Group(); cyl(g, m.joint, .5, .6, .5, 0, .25, 0);
-    tbox(g, m.sec, 2.6, .7, 1.3, .9, .8, 0, .8, 0);
+    mechPress(g, m.sec, 2.6, .7, 1.3, .9, .8, 0, .8, 0);
     for (const [x, r] of [[-.85, .26], [-.25, .18], [.35, .32], [.95, .16]]) { cyl(g, m.blk, r + .06, r + .06, .4, x, .8, .7, PI / 2); cyl(g, m.glow, r, r, .06, x, .8, .91, PI / 2); }
     cyl(g, M.chrome, .035, .035, 2.6, -1.1, 2.3, -.4); cyl(g, M.chrome, .035, .035, 1.7, 1.1, 1.9, -.4); box(g, M.redGlow, .1, .1, .1, -1.1, 3.6, -.4);
     const r = grp(g, .5, 1.3, -.3); cyl(r, m.joint, .08, .08, .4, 0, 0, 0); box(r, m.pri, 1.1, .5, .08, 0, .4, 0, -.2); r.userData.tick = dt => r.rotation.y += dt * 3;
+    mechPlate(g, m.pri, 2.88, .41, 1.97, 0, 1.2, .04, .82, .67, 0, -.19);
+    for (const s of [-1, 1]) mechDisc(g, m, s * 1.23, .86, -.13, .36, s * Z);
+    mechPipe(g, m.blk, .088, [-1.13, .75, -.23], [-1.04, .27, .51], [0, .17, .57], [1.04, .27, .51], [1.13, .75, -.23]);
     return g;
   }
 };
@@ -2340,12 +2824,35 @@ PARTS.head.arr = {
 PARTS.back.jet = {
   name: 'JUMP JETS', desc: 'SPACE to boost', tons: 4, armor: 5, fx: 'jets',
   build: m => {
-    const g = new THREE.Group(), fl = []; box(g, m.sec, 3, 1.5, .8, 0, 0, -.4); box(g, m.acc, 3.04, .14, .84, 0, .4, -.4);
+    const g = new THREE.Group(), fl = [], pods = [];
+    mechPlate(g, m.joint, 3.08, 1.78, .98, 0, 0, -.46, .92, .86);
+    mechPlate(g, m.pri, 1.12, 1.97, 1.16, 0, .03, -.64, .83, .76);
+    mechGrille(g, m, .65, 1, 0, .05, -1.17, 6, 0, PI);
     for (const s of [-1, 1]) {
-      const n = grp(g, s * 1.15, -.2, -1, .35); cyl(n, m.pri, .55, .6, 1.5, 0, 0, 0); cyl(n, m.blk, .62, .42, .7, 0, -1, 0); cyl(n, m.joint, .64, .64, .12, 0, .3, 0);
-      const f = cyl(n, M.cyan, .34, .02, 2.6, 0, -2.5, 0); f.castShadow = false; f.visible = false; fl.push(f);
+      const n = grp(g, s * 1.22, -.12, -1, .35); pods.push(n);
+      cyl(n, m.joint, .57, .66, 1.94, 0, 0, 0);
+      mechPlate(n, m.pri, 1.41, 1.27, 1.47, 0, .29, -.03, .86, .82, .1 * s, .06);
+      mechGrille(n, m, .63, .72, 0, .36, -.73, 4, 0, PI);
+      mechPipe(n, m.blk, .092, [0, .58, .41], [s * .74, .71, .12], [s * .77, -.37, -.14], [s * .47, -.63, -.27]);
+      for (const y of [-.36, -.63, -.81]) cyl(n, y === -.63 ? m.acc : m.blk, .71, .71, .115, 0, y, 0);
+      cyl(n, m.joint, .59, .74, .65, 0, -1.21, 0);
+      cyl(n, m.blk, .66, .66, .09, 0, -1.51, 0);
+      cyl(n, m.glow, .37, .43, .1, 0, -1.53, 0);
+      for (let j = 0; j < 10; j++) {
+        const a = j * TAU / 10;
+        box(n, m.sec, .36, .56, .15, .675 * Math.sin(a), -1.25, .675 * Math.cos(a)).rotation.set(-.22, a, 0, 'YXZ');
+      }
+      const f = grp(n, 0, -1.54, 0); noShadow(cyl(f, M.cyan, .43, .01, 2.6, 0, -1.29, 0)); f.visible = false; fl.push(f);
     }
-    g.userData.flames = fl; g.userData.tick = (dt, t) => { for (const f of fl) if (f.visible) f.scale.set(1 + rand(-.15, .15), rand(.7, 1.15), 1); };
+    g.userData.flames = fl;
+    g.userData.tick = (dt, t, mech) => {
+      for (let j = 0; j < 2; j++) {
+        const f = fl[j], n = pods[j], s = j ? 1 : -1;
+        n.rotation.x = damp(n.rotation.x, f.visible ? .17 : .47 + .16 * mech.gait.eff, 7, dt);
+        n.rotation.z = s * (f.visible ? .16 : .075) - .1 * mech.gait.turn;
+        if (f.visible) f.scale.set(1 + .1 * Math.sin(t * 65 + j), 1 + .2 * Math.sin(t * 47 - j), 1);
+      }
+    };
     return g;
   }
 };
@@ -2355,7 +2862,7 @@ PARTS.back.rak = {
   build: m => {
     const g = new THREE.Group(), mz = []; box(g, m.joint, 3.6, .6, .7, 0, .3, -.4);
     for (const s of [-1, 1]) {
-      const b = grp(g, s * 1.5, 1.2, -.3, -.3); tbox(b, m.pri, 1.5, 1.4, 2.4, .9, .95, 0, 0, 0); box(b, m.blk, 1.3, 1.2, .1, 0, 0, 1.2); box(b, M.hazard, 1.52, .2, 2.42, 0, -.55, 0);
+      const b = grp(g, s * 1.5, 1.2, -.3, -.3); mechPress(b, m.pri, 1.5, 1.4, 2.4, .9, .95, 0, 0, 0); box(b, m.blk, 1.3, 1.2, .1, 0, 0, 1.2); box(b, M.hazard, 1.52, .2, 2.42, 0, -.55, 0);
       for (let i = 0; i < 4; i++) cyl(b, M.redGlow, .2, .2, .06, (i % 2 - .5) * .6, (i > 1 ? .28 : -.28), 1.26, PI / 2);
       mz.push(grp(b, 0, 0, 1.4));
     }
@@ -2377,14 +2884,22 @@ PARTS.back.snk = {
   build: m => {
     const g = new THREE.Group(); box(g, m.joint, 3.2, 2, .5, 0, .2, -.3);
     for (const s of [-1, 1]) { for (let i = 0; i < 7; i++) box(g, m.sec, 1.3, .08, 1.1, s * .85, -.6 + i * .27, -1); box(g, m.glow, .12, 1.8, .12, s * .85, .2, -.75); cyl(g, m.blk, .3, .3, 2.2, s * 1.75, .2, -.7); }
+    for (const s of [-1, 1]) {
+      mechPlate(g, m.pri, .67, 2.85, 1.62, 1.68 * s, .2, -.81, .72, .72, .19 * s, -.18);
+      mechPipe(g, MECH_BRASS, .098, [s * 1.64, -.71, -1], [s * 1.39, -1.13, -1.53], [s * .72, -1.08, -1.71], [s * .45, -.64, -1.38]);
+      const fan = grp(g, .83 * s, .21, -1.69);
+      for (let i = 0; i < 4; i++) box(fan, m.joint, .14, 1.24, .1, 0, 0, 0, 0, 0, i * PI / 4);
+      cyl(fan, m.acc, .19, .23, .23, 0, 0, 0, Z, 0, 0, 8);
+      fan.userData.tick = (dt, t, mech) => fan.rotation.z += s * dt * (2.7 + 5 * Math.abs(mech.gait.eff));
+    }
     return g;
   }
 };
 PARTS.back.plt = {
   name: 'REACTIVE PLATE', desc: 'Armor +35%', tons: 8, armor: 70, fx: 'plate',
   build: m => {
-    const g = new THREE.Group(); tbox(g, m.pri, 3.6, 2.4, .7, .85, .7, 0, .2, -.5); box(g, M.hazard, 3.1, .3, .1, 0, -.5, -.88);
-    for (const s of [-1, 1]) { tbox(g, m.sec, 1.5, 1.5, .6, .8, .7, s * 2.2, .9, -.2, 0, s * .5); for (let i = 0; i < 3; i++) cyl(g, m.blk, .13, .13, .7, s * (.5 + i * .42), 1.7, -.5, -.5); }
+    const g = new THREE.Group(); mechPress(g, m.pri, 3.6, 2.4, .7, .85, .7, 0, .2, -.5); box(g, M.hazard, 3.1, .3, .1, 0, -.5, -.88);
+    for (const s of [-1, 1]) { mechPress(g, m.sec, 1.5, 1.5, .6, .8, .7, s * 2.2, .9, -.2, 0, s * .5); for (let i = 0; i < 3; i++) cyl(g, m.blk, .13, .13, .7, s * (.5 + i * .42), 1.7, -.5, -.5); }
     for (let i = 0; i < 6; i++) box(g, m.joint, .4, .4, .12, -1.25 + (i % 3) * 1.25, .7 - Math.floor(i / 3) * .7, -.88);
     return g;
   }
@@ -2395,7 +2910,7 @@ function armBase(m, s, w = 1) {
   const g = new THREE.Group(), u = g.userData;
   sph(g, m.joint, .62 * w, s * .35 * w, 0, 0);
   const p = u.pitch = grp(g, s * 1.2 * w, 0, 0);
-  tbox(p, m.pri, 1.6 * w, .9 * w, 2.2 * w, .7, .7, s * .1, .8 * w, 0); box(p, m.acc, 1.62 * w, .1, 1.7 * w, s * .1, .42 * w, 0);
+  u.size = w;
   Object.assign(u, { side: s, recoil: 0, fireT: 0, spin: 0 });
   return g;
 }
@@ -2430,7 +2945,7 @@ PARTS.arm.mis = {
   weapon: { type: 'missile', name: 'HORNET POD', dmg: 12, cd: 2.4, heat: 12, speed: 75, salvo: 4, spread: .06 },
   build: (m, s) => {
     const g = armBase(m, s), u = g.userData, p = u.pitch;
-    tbox(p, m.pri, 2, 2, 3, .92, .95, 0, -.7, .5); box(p, m.blk, 1.8, 1.8, .1, 0, -.7, 2.01); box(p, M.hazard, 2.02, .25, 3.02, 0, -1.5, .5); box(p, m.sec, 1.2, 1.2, 1, 0, -.7, -1.3);
+    mechPress(p, m.pri, 2, 2, 3, .92, .95, 0, -.7, .5); box(p, m.blk, 1.8, 1.8, .1, 0, -.7, 2.01); box(p, M.hazard, 2.02, .25, 3.02, 0, -1.5, .5); box(p, m.sec, 1.2, 1.2, 1, 0, -.7, -1.3);
     for (let i = 0; i < 9; i++) { const x = (i % 3 - 1) * .55, y = -.7 + (Math.floor(i / 3) - 1) * .55; cyl(p, m.joint, .22, .22, .12, x, y, 2.05, Z, 0, 0, 8); cyl(p, M.redGlow, .13, .13, .06, x, y, 2.12, Z, 0, 0, 8); }
     box(p, m.sec, 2.1, .12, 1, 0, .34, 1.6, .5);                                  // raised cover
     u.muzzle = grp(p, 0, -.7, 2.3); return g;
@@ -2443,7 +2958,7 @@ PARTS.arm.pls = {
     const g = armBase(m, s, 1.05), u = g.userData, p = u.pitch;
     cyl(p, m.sec, .8, .9, 2.6, 0, -.6, .3, Z, 0, 0, 12); cyl(p, m.pri, .95, .95, .9, 0, -.6, -.4, Z, 0, 0, 12); cyl(p, m.joint, .55, .7, 1.6, 0, -.6, 2.3, Z);
     for (let i = 0; i < 3; i++) cyl(p, m.glow, .74 - i * .07, .74 - i * .07, .12, 0, -.6, 1.75 + i * .5, Z);
-    for (let i = 0; i < 3; i++) { const a = i * TAU / 3 + PI / 2; tbox(p, m.pri, .22, 1.6, .35, .4, .6, Math.cos(a) * .62, -.6 + Math.sin(a) * .62, 3.2, Z); }
+    for (let i = 0; i < 3; i++) { const a = i * TAU / 3 + PI / 2; mechPress(p, m.pri, .22, 1.6, .35, .4, .6, Math.cos(a) * .62, -.6 + Math.sin(a) * .62, 3.2, Z); }
     const orb = sph(p, m.glow, .34, 0, -.6, 3.25); orb.userData.tick = (dt, t) => orb.scale.setScalar(1 - Math.min(1, u.fireT * 2) * .7 + Math.sin(t * 9) * .08);
     cyl(p, m.blk, .18, .18, 2, s * .85, -.1, 0, Z); cyl(p, m.blk, .18, .18, 2, s * .85, -1.1, 0, Z);
     u.muzzle = grp(p, 0, -.6, 3.6); return g;
@@ -2454,10 +2969,10 @@ PARTS.arm.gau = {
   weapon: { type: 'rail', name: 'LONGBOW RAIL', dmg: 38, cd: 2.6, heat: 5, range: 420 },
   build: (m, s) => {
     const g = armBase(m, s), u = g.userData, p = u.pitch;
-    box(p, m.sec, 1.3, 1.6, 3, 0, -.6, -.2); tbox(p, m.pri, 1.4, .6, 2.6, .7, .7, 0, -1.55, -.2, PI);
+    box(p, m.sec, 1.3, 1.6, 3, 0, -.6, -.2); mechPress(p, m.pri, 1.4, .6, 2.6, .7, .7, 0, -1.55, -.2, PI);
     for (const y of [-.25, -.95]) box(p, m.joint, .34, .22, 5.6, 0, y, 3.6); box(p, m.glow, .1, .3, 5.2, 0, -.6, 3.5);
     for (let i = 0; i < 5; i++) { box(p, m.pri, .7, 1.1, .2, 0, -.6, 1.6 + i * 1.05); }
-    box(p, m.acc, .72, 1.12, .22, 0, -.6, 6.2); tbox(p, m.sec, .2, 1.4, 1.6, 1, .4, 0, .2, -1.6); cyl(p, m.blk, .3, .3, 1.4, s * .7, -.6, -.8, Z);
+    box(p, m.acc, .72, 1.12, .22, 0, -.6, 6.2); mechPress(p, m.sec, .2, 1.4, 1.6, 1, .4, 0, .2, -1.6); cyl(p, m.blk, .3, .3, 1.4, s * .7, -.6, -.8, Z);
     u.muzzle = grp(p, 0, -.6, 6.5); return g;
   }
 };
@@ -2468,7 +2983,7 @@ PARTS.arm.claw = {
     const g = armBase(m, s), u = g.userData, p = u.pitch, fingers = [];
     limb(p, m, 2.3, .95, { stripe: 1 }); const el = grp(p, 0, -2.3, 0); cyl(el, m.joint, .6, .6, 1.3, 0, 0, 0, 0, 0, Z);
     const fa = grp(el, 0, 0, 0, -Z + .25); limb(fa, m, 2.4, .9, { tx: 1.1, mat: m.sec }); const wr = grp(fa, 0, -2.5, 0); cyl(wr, m.joint, .55, .45, .5, 0, .1, 0);
-    for (let i = 0; i < 3; i++) { const f = grp(wr, Math.cos(i * TAU / 3) * .38, -.1, Math.sin(i * TAU / 3) * .38, 0, -i * TAU / 3, 0); const k = grp(f); tbox(k, m.pri, .28, 1.1, .4, .5, .5, .1, -.55, 0, PI); tbox(k, m.acc, .2, .7, .3, .2, .3, -.08, -1.3, 0, PI, 0, -.5); fingers.push(k); }
+    for (let i = 0; i < 3; i++) { const f = grp(wr, Math.cos(i * TAU / 3) * .38, -.1, Math.sin(i * TAU / 3) * .38, 0, -i * TAU / 3, 0); const k = grp(f); mechPress(k, m.pri, .28, 1.1, .4, .5, .5, .1, -.55, 0, PI); mechPress(k, m.acc, .2, .7, .3, .2, .3, -.08, -1.3, 0, PI, 0, -.5); fingers.push(k); }
     wr.userData.tick = (dt, t) => { const o = .25 + Math.sin(t * 1.3) * .2 + u.recoil * .5; for (const k of fingers) k.rotation.z = o; };
     cyl(fa, m.blk, .2, .24, 1.6, 0, -2, .62); cyl(fa, m.joint, .28, .28, .3, 0, -2.7, .62);
     u.muzzle = grp(fa, 0, -3, .62, Z); return g;
@@ -2480,10 +2995,10 @@ PARTS.legs.lgt = {
   name: 'SPRINTER LT', desc: 'Ultralight biped · the fastest thing on two legs', tons: 7, armor: 30, speed: 14.5, cap: 38, turn: 2.1, twist: 2.0,
   build: m => walker(m, {
     hipY: 4.6, waistY: .8, sx: 1.2, L1: 2.2, L2: 2.4, w: .7, footH: .6, stride: 4.4, lift: 1, duty: .52, bob: .16, sway: .12, cadence: 1.3,
-    pelvis: p => { tbox(p, m.sec, 1.9, .9, 1.6, .75, .8, 0, .2, 0); box(p, m.joint, 2.7, .4, .5); cyl(p, m.joint, .65, .75, .45, 0, .75, 0); box(p, m.acc, 1.2, .12, .1, 0, .3, .82); },
+    pelvis: p => { mechPress(p, m.sec, 1.9, .9, 1.6, .75, .8, 0, .2, 0); box(p, m.joint, 2.7, .4, .5); cyl(p, m.joint, .65, .75, .45, 0, .75, 0); box(p, m.acc, 1.2, .12, .1, 0, .3, .82); },
     thigh: p => limb(p, m, 2.2, .7, { tx: .6, tz: .7 }),
     shin: p => { limb(p, m, 2.4, .55, { mat: m.sec, tx: .8, stripe: 1 }); cyl(p, M.chrome, .05, .05, 1.8, 0, -1.2, -.34); },
-    foot: p => { cyl(p, m.joint, .32, .32, .85, 0, 0, 0, 0, 0, PI / 2); tbox(p, m.pri, .9, .5, 2.1, .7, .5, 0, -.32, .5); box(p, m.blk, .95, .14, 2.15, 0, -.53, .5); },
+    foot: p => { cyl(p, m.joint, .32, .32, .85, 0, 0, 0, 0, 0, PI / 2); mechPress(p, m.pri, .9, .5, 2.1, .7, .5, 0, -.32, .5); box(p, m.blk, .95, .14, 2.15, 0, -.53, .5); },
   })
 };
 PARTS.legs.sup = {
@@ -2491,25 +3006,25 @@ PARTS.legs.sup = {
   build: m => walker(m, {
     hipY: 6.6, waistY: 1.4, sx: 2.7, L1: 2.8, L2: 3.2, w: 1.75, footH: 1.05, stride: 2.8, lift: .6, duty: .68, bob: .14, sway: .34, cadence: .62,
     pelvis: p => {
-      tbox(p, m.sec, 5, 1.9, 3.4, .85, .85, 0, .4, 0); box(p, m.joint, 6, .8, 1); cyl(p, m.joint, 1.6, 1.8, .7, 0, 1.4, 0, 0, 0, 0, 12);
-      tbox(p, m.pri, 2.2, 1.9, .6, .75, 1, 0, -.2, 1.85, PI - .1); box(p, M.hazard, 2.24, .3, .62, 0, .5, 1.82, -.1);
-      for (const s of [-1, 1]) { tbox(p, m.pri, .7, 2.8, 3, 1, .7, s * 4, -.7, 0, PI, 0, s * .1); box(p, m.glow, .1, .2, 1.6, s * 4.36, 0, .3); }
+      mechPress(p, m.sec, 5, 1.9, 3.4, .85, .85, 0, .4, 0); box(p, m.joint, 6, .8, 1); cyl(p, m.joint, 1.6, 1.8, .7, 0, 1.4, 0, 0, 0, 0, 12);
+      mechPress(p, m.pri, 2.2, 1.9, .6, .75, 1, 0, -.2, 1.85, PI - .1); box(p, M.hazard, 2.24, .3, .62, 0, .5, 1.82, -.1);
+      for (const s of [-1, 1]) { mechPress(p, m.pri, .7, 2.8, 3, 1, .7, s * 4, -.7, 0, PI, 0, s * .1); box(p, m.glow, .1, .2, 1.6, s * 4.36, 0, .3); }
     },
-    thigh: p => { limb(p, m, 2.8, 1.75, { tx: .85, stripe: 1 }); tbox(p, m.sec, 2.3, 1.1, 2.6, .8, .8, 0, -.4, 0); },
-    shin: p => { limb(p, m, 3.2, 1.8, { tx: 1.2, tz: 1.15, plate: 1 }); tbox(p, m.pri, 2.2, 1.5, .9, .7, .6, 0, .2, 1.05); box(p, m.glow, 1.1, .12, .1, 0, -1.9, 1.7); },
-    foot: p => { footFlat(p, m, 1.8, 1.05, 4.2); for (const s of [-1, 1]) { tbox(p, m.sec, .6, .8, 1.5, .6, .5, s * 1.45, -.65, 2.2, 0, s * .3, 0); tbox(p, m.sec, .6, .7, 1.2, .6, .5, s * 1.3, -.7, -1.6, 0, PI - s * .3, 0); } },
+    thigh: p => { limb(p, m, 2.8, 1.75, { tx: .85, stripe: 1 }); mechPress(p, m.sec, 2.3, 1.1, 2.6, .8, .8, 0, -.4, 0); },
+    shin: p => { limb(p, m, 3.2, 1.8, { tx: 1.2, tz: 1.15, plate: 1 }); mechPress(p, m.pri, 2.2, 1.5, .9, .7, .6, 0, .2, 1.05); box(p, m.glow, 1.1, .12, .1, 0, -1.9, 1.7); },
+    foot: p => { footFlat(p, m, 1.8, 1.05, 4.2); for (const s of [-1, 1]) { mechPress(p, m.sec, .6, .8, 1.5, .6, .5, s * 1.45, -.65, 2.2, 0, s * .3, 0); mechPress(p, m.sec, .6, .7, 1.2, .6, .5, s * 1.3, -.7, -1.6, 0, PI - s * .3, 0); } },
   })
 };
 PARTS.legs.hex = {
   name: 'SCARAB HX', desc: 'Six-leg walker · sure-footed gun deck', tons: 26, armor: 105, speed: 9, cap: 95, turn: 1.5, twist: PI,
   build: m => {
     const g = new THREE.Group(), H = 3.8, R = 4.0, fH = .3, pel = grp(g, 0, H, 0), legs = [], u = g.userData;
-    tbox(pel, m.sec, 4.2, 1.3, 7.4, .8, .85, 0, 0, 0); tbox(pel, m.blk, 3.4, .7, 6.6, .8, .85, 0, -.9, 0, PI); cyl(pel, m.joint, 1.6, 1.7, .7, 0, .9, 0); tbox(pel, m.pri, 3, 1, 2, .7, .5, 0, .1, 4.1, PI / 2 - .2);
+    mechPress(pel, m.sec, 4.2, 1.3, 7.4, .8, .85, 0, 0, 0); mechPress(pel, m.blk, 3.4, .7, 6.6, .8, .85, 0, -.9, 0, PI); cyl(pel, m.joint, 1.6, 1.7, .7, 0, .9, 0); mechPress(pel, m.pri, 3, 1, 2, .7, .5, 0, .1, 4.1, PI / 2 - .2);
     box(pel, m.acc, 4.24, .14, 5, 0, .2, 0); for (const s of [-1, 1]) { box(pel, m.glow, .5, .16, .1, s * 1, .1, 4.75); cyl(pel, m.blk, .2, .2, 1.4, s * 1.3, .9, -3.3, .3); }
     [[1, 1], [-1, 1], [1, 0], [-1, 0], [1, -1], [-1, -1]].forEach(([sx, sz], i) => legs.push(mkLeg(pel, m, {
       x: sx * 2.1, z: sz * 2.9, yaw: Math.atan2(sx, sz * .8), L1: 3.2, L2: 4.6, w: .75, radial: true, phase: (i === 0 || i === 3 || i === 4) ? 0 : .5,
       thigh: p => limb(p, m, 3.2, .8, { tx: .6, stripe: 1 }),
-      shin: p => { limb(p, m, 4.6, .65, { tx: .4, tz: .5, mat: m.pri }); tbox(p, m.sec, 1, 1.1, .8, .5, .6, 0, .3, .2); },
+      shin: p => { limb(p, m, 4.6, .65, { tx: .4, tz: .5, mat: m.pri }); mechPress(p, m.sec, 1, 1.1, .8, .5, .6, 0, .3, .2); },
       foot: p => { cyl(p, m.joint, .1, .5, .8, 0, .15, 0, 0, 0, 0, 6); cyl(p, m.blk, .65, .75, .22, 0, -.19, 0, 0, 0, 0, 8); },
     })));
     Object.assign(u, { hip: grp(pel, 0, 1.25, 0), legs, stride: 3, duty: .6, footR: 5.6 });
@@ -2536,7 +3051,13 @@ PARTS.legs.hov = {
       cyl(body, m.joint, 1.05, 1.05, .5, x, 1.25, z, 0, 0, 0, 12); const f = grp(body, x, 1.52, z); for (let i = 0; i < 3; i++) box(f, m.blk, 1.8, .05, .22, 0, 0, 0, 0, i * PI / 3, 0); fans.push(f);
       noShadow(cyl(body, m.glow, .9, .9, .06, x, -.68, z, 0, 0, 0, 12));
     }
-    for (const s of [-1, 1]) { tbox(body, m.pri, .5, 1.3, 2.2, 1, .5, s * 2.2, 1.9, -2.9, .2); box(body, m.glow, .5, .16, .1, s * 1.1, .8, 3.56); }
+    for (const s of [-1, 1]) { mechPress(body, m.pri, .5, 1.3, 2.2, 1, .5, s * 2.2, 1.9, -2.9, .2); box(body, m.glow, .5, .16, .1, s * 1.1, .8, 3.56); }
+    for (let i = 0; i < 8; i++) {
+      const a = i * PI / 4, pod = grp(body, Math.sin(a) * 3.58, .16, Math.cos(a) * 3.58, 0, a);
+      mechPlate(pod, i % 2 ? m.sec : m.pri, 2.87, 1.22, .77, 0, .04, 0, .89, .96, 0, -.25);
+      mechGrille(pod, m, 1.56, .63, 0, .11, .22, 4, -.22);
+      box(pod, m.glow, 1.91, .064, .1, 0, -.39, .37);
+    }
     Object.assign(u, { hip: grp(body, 0, 2.45, 0), legs: [], cadence: 1, footR: 4, tracked: true });
     u.anim = gs => { const d = gs.dt || 0, sag = gs.sag || 0; for (const f of fans) f.rotation.y += d * (14 + Math.abs(gs.eff) * 22) * (1 - sag); body.position.y = 1.6 + Math.sin(gs.t * 2.1) * .14 * (1 - sag) - sag * 1.2; body.rotation.x = gs.eff * .07; body.rotation.z = -(gs.turn || 0) * .06 + sag * .12; };
     return g;
@@ -2547,10 +3068,20 @@ PARTS.torso.wsp = {
   name: 'WASP CAB', desc: 'Ultralight strike cab', tons: 6, armor: 32, cool: 5, sinks: 2,
   build: m => {
     const g = torsoBase(m, .7, { head: [0, 1.95, .8], arm: [1.8, 1.35, 0], back: [0, 1.4, -1.5], sr: .45 });
-    tbox(g, m.pri, 2.2, 1.3, 2.8, .7, .75, 0, 1.45, .1); tbox(g, m.sec, 1.9, .7, 2.4, .75, .8, 0, .75, .1, PI);
-    tbox(g, m.pri, 1.5, .9, 1.2, .45, .4, 0, 1.25, 1.9, PI / 2);
-    for (const s of [-1, 1]) { box(g, m.acc, .1, .5, 1.6, s * 1.12, 1.5, .1); box(g, m.glow, .08, .1, 1.1, s * 1.0, 1.95, .3); cyl(g, m.blk, .22, .26, .9, s * .55, 1.5, -1.6, PI / 2); box(g, m.joint, .9, .4, .6, s * 1.25, 1.35, 0); tbox(g, m.sec, 1.6, .12, 1.3, .3, .6, s * 1.5, 2, -.9, 0, 0, s * .5); }
+    mechPress(g, m.pri, 2.2, 1.3, 2.8, .7, .75, 0, 1.45, .1); mechPress(g, m.sec, 1.9, .7, 2.4, .75, .8, 0, .75, .1, PI);
+    mechPress(g, m.pri, 1.5, .9, 1.2, .45, .4, 0, 1.25, 1.9, PI / 2);
+    for (const s of [-1, 1]) { box(g, m.acc, .1, .5, 1.6, s * 1.12, 1.5, .1); box(g, m.glow, .08, .1, 1.1, s * 1.0, 1.95, .3); cyl(g, m.blk, .22, .26, .9, s * .55, 1.5, -1.6, PI / 2); box(g, m.joint, .9, .4, .6, s * 1.25, 1.35, 0); mechPress(g, m.sec, 1.6, .12, 1.3, .3, .6, s * 1.5, 2, -.9, 0, 0, s * .5); }
     vents(g, m, 3, 1.2, 0, 1.1, -1.32);
+    for (const s of [-1, 1]) {
+      /* Split, canted wings resembling the elytra of a beetle. */
+      for (let i = 0; i < 2; i++) {
+        const b = grp(g, s * .91, 1.93, -1.22 - .6 * i, -.45, 0, -s * (.77 + .29 * i));
+        mechPlate(b, i ? m.sec : m.pri, .47, 2.9, 1.38, 0, 1.26, 0, .38, .19, 0, -.85);
+        mechPlate(b, m.acc, .43, .2, .64, 0, 1.89, -.605, .84, .76, 0, -.06);
+      }
+      mechPipe(g, m.joint, .09, [s * .72, .65, 0], [s * 1.1, .89, .87], [s * .93, 1.43, 1.5], [s * .42, 1.57, 1.6]);
+    }
+    mechGrille(g, m, .67, .37, 0, 1.24, 2.33, 3);
     return g;
   }
 };
@@ -2558,10 +3089,17 @@ PARTS.torso.cen = {
   name: 'CENTURION', desc: 'Medium line hull · barrel chest', tons: 18, armor: 95, cool: 8, sinks: 4,
   build: m => {
     const g = torsoBase(m, 1.1, { head: [0, 4.0, .2], arm: [3.2, 2.9, 0], back: [0, 2.3, -1.9] });
-    tbox(g, m.sec, 2.4, 1.3, 2.2, 1.3, 1.15, 0, 1.15, 0); cyl(g, m.pri, 2.15, 1.75, 2.3, 0, 2.75, 0, 0, PI / 8, 0, 8);
-    tbox(g, m.pri, 2.6, 1.6, .7, .8, .7, 0, 2.7, 1.75, -.1); box(g, m.acc, 2.7, .16, .2, 0, 2.05, 2.05); box(g, m.glow, .5, .4, .1, 0, 2.9, 2.1);
-    for (const s of [-1, 1]) { tbox(g, m.pri, 1.9, .9, 2.8, .7, .8, s * 2.5, 3.95, 0, 0, 0, s * -.12); box(g, m.acc, 1.95, .12, 2.85, s * 2.5, 3.52, 0, 0, 0, s * -.12); vents(g, m, 3, .7, s * 1.25, 2.3, 2.02); cyl(g, m.blk, .22, .22, .9, s * 1.2, 4.1, -1.3); }
+    mechPress(g, m.sec, 2.4, 1.3, 2.2, 1.3, 1.15, 0, 1.15, 0); cyl(g, m.pri, 2.15, 1.75, 2.3, 0, 2.75, 0, 0, PI / 8, 0, 8);
+    mechPress(g, m.pri, 2.6, 1.6, .7, .8, .7, 0, 2.7, 1.75, -.1); box(g, m.acc, 2.7, .16, .2, 0, 2.05, 2.05); box(g, m.glow, .5, .4, .1, 0, 2.9, 2.1);
+    for (const s of [-1, 1]) { mechPress(g, m.pri, 1.9, .9, 2.8, .7, .8, s * 2.5, 3.95, 0, 0, 0, s * -.12); box(g, m.acc, 1.95, .12, 2.85, s * 2.5, 3.52, 0, 0, 0, s * -.12); vents(g, m, 3, .7, s * 1.25, 2.3, 2.02); cyl(g, m.blk, .22, .22, .9, s * 1.2, 4.1, -1.3); }
     cyl(g, m.joint, 1.0, 1.25, .5, 0, 3.75, .1, 0, 0, 0, 10); box(g, m.joint, 3, 1.7, .6, 0, 2.6, -1.75); box(g, M.hazard, 1, .3, .05, 1.1, 3.35, 1.86, -.1);
+    /* Paired, overlapping cuirass plates, angled up to the collarbone. */
+    for (const s of [-1, 1]) {
+      for (let i = 0; i < 3; i++) mechPlate(g, i === 1 ? m.sec : m.pri, 1.94 + .18 * i, .73, 1.2, (1.21 + .19 * i) * s, 1.99 + .7 * i, 1.5 + i * .08, .84, .87, -.2 * s, -.11).rotation.set(-.12, .33 * s, s * .24);
+      mechPlate(g, m.pri, .52, 1.38, 2.26, s * 1.52, 4.08, .27, .57, .72, s * .41, -.17);
+      box(g, m.glow, .65, .11, .15, s * .95, 3.3, 2.59, 0, .32 * s, s * .24);
+    }
+    mechPlate(g, m.acc, 1.08, 1.37, .41, 0, 2.75, 2.23, .22, .71, 0, .11).rotation.x = PI;
     return g;
   }
 };
@@ -2569,11 +3107,19 @@ PARTS.torso.rhn = {
   name: 'RHINO', desc: 'Heavy ram hull · sloped prow', tons: 24, armor: 130, cool: 9, sinks: 4,
   build: m => {
     const g = torsoBase(m, 1.35, { head: [0, 4.15, 1.2], arm: [3.75, 2.6, -.2], back: [0, 2.7, -2.75], sr: .85 });
-    tbox(g, m.sec, 3.2, 1.3, 2.8, 1.25, 1.15, 0, 1.15, 0);
-    const w = tbox(g, m.pri, 5.2, 2.4, 5, .8, .7, 0, 2.9, 0); w.rotation.x = .12;
-    tbox(g, m.pri, 4.2, 2.2, 2.4, .35, .2, 0, 2.2, 3.3, PI / 2 + .12); box(g, m.acc, 4.3, .2, .3, 0, 1.75, 3.5); tbox(g, m.sec, 3.4, .9, 3, .8, .7, 0, 4.35, -.9);
-    for (const s of [-1, 1]) { tbox(g, m.sec, .7, 2.2, 4.4, 1, .7, s * 2.85, 2.8, -.2, 0, 0, s * -.15); box(g, m.glow, .1, .14, 2.4, s * 2.14, 4.06, 1); vents(g, m, 4, 1, s * 1.5, 2.3, -2.72); box(g, M.hazard, .72, .3, 1.6, s * 2.9, 1.9, .8); cyl(g, m.blk, .3, .26, 1.3, s * 1.4, 5, -1.9); }
+    mechPress(g, m.sec, 3.2, 1.3, 2.8, 1.25, 1.15, 0, 1.15, 0);
+    const w = mechPress(g, m.pri, 5.2, 2.4, 5, .8, .7, 0, 2.9, 0); w.rotation.x = .12;
+    mechPress(g, m.pri, 4.2, 2.2, 2.4, .35, .2, 0, 2.2, 3.3, PI / 2 + .12); box(g, m.acc, 4.3, .2, .3, 0, 1.75, 3.5); mechPress(g, m.sec, 3.4, .9, 3, .8, .7, 0, 4.35, -.9);
+    for (const s of [-1, 1]) { mechPress(g, m.sec, .7, 2.2, 4.4, 1, .7, s * 2.85, 2.8, -.2, 0, 0, s * -.15); box(g, m.glow, .1, .14, 2.4, s * 2.14, 4.06, 1); vents(g, m, 4, 1, s * 1.5, 2.3, -2.72); box(g, M.hazard, .72, .3, 1.6, s * 2.9, 1.9, .8); cyl(g, m.blk, .3, .26, 1.3, s * 1.4, 5, -1.9); }
     box(g, m.joint, 4.2, 2.1, .7, 0, 2.6, -2.4);
+    /* Twin towing tusks, angled cheek plates and a notched ram. */
+    for (const s of [-1, 1]) {
+      mechPlate(g, m.pri, 1.42, 1.73, 3.14, s * 2.08, 2.52, 1.46, .88, .66, s * .48, -.33).rotation.y = .4 * s;
+      mechPlate(g, m.sec, .84, 3.66, .97, s * 1.82, 1.83, 3.13, .24, .38, -.2 * s, -.64).rotation.x = Z;
+      mechGrille(g, m, .94, .97, s * 2.42, 2.88, 2.64, 4, -.37, .4 * s);
+      box(g, m.glow, .66, .11, .15, s * 1.51, 3.21, 3.02, 0, s * .65);
+    }
+    for (let i = 0; i < 4; i++) box(g, m.joint, 1.17 + i * .39, .11, .24, 0, 2.16 + .29 * i, 4.54 - i * .28, -.64);
     return g;
   }
 };
@@ -2586,6 +3132,18 @@ PARTS.torso.orb = {
     cyl(g, m.blk, .8, .8, .3, 0, 2.5, 2.2, PI / 2, 0, 0, 14); noShadow(cyl(g, m.glow, .6, .6, .1, 0, 2.5, 2.34, PI / 2, 0, 0, 14));
     for (const s of [-1, 1]) { box(g, m.joint, 1.3, .6, .8, s * 2.4, 2.5, 0); for (let i = 0; i < 3; i++) box(g, m.glow, .08, .5, .1, s * (1.0 + i * .35), 3.55 - i * .22, 1.62 - i * .3, -.6, s * .4, 0); cyl(g, m.blk, .28, .28, 1.1, s * 1.1, 4.4, -.9, -.3); }
     cyl(g, m.sec, .9, 1.1, .5, 0, 4.5, .2); box(g, m.joint, 2, 1.4, .7, 0, 2.5, -2.1); vents(g, m, 4, 1.4, 0, 2, -2.47);
+    /* Rib cage around the spherical vessel and a rotating aperture. */
+    const rotor = grp(g, 0, 2.5, 2.48);
+    for (let i = 0; i < 8; i++) { const a = i * PI / 4; box(rotor, m.joint, .28, .54, .11, .55 * Math.sin(a), .55 * Math.cos(a), 0, 0, 0, .45 - a); }
+    rotor.userData.tick = (dt, t, mech) => rotor.rotation.z -= dt * (1 + Math.abs(mech.gait.eff) * 4);
+    for (const s of [-1, 1]) {
+      for (let j = 0; j < 2; j++) {
+        const x = s * (.8 + j * .65);
+        mechPipe(g, j ? m.sec : m.joint, .16, [x * .55, 4.54, -.26], [x, 4.02 - .32 * j, 1.48], [x, 2.52, 2.23 - .34 * j], [x, 1.18 + j * .19, 1.82 - .37 * j], [x * .67, .65, .61]);
+      }
+      mechPlate(g, m.pri, .97, 2.71, 2.46, s * 1.96, 2.7, -.21, .62, .66, -.38 * s, -.34);
+      cyl(g, m.sec, .39, .54, 2.48, s * 1.74, 3.7, -1.25, -.31, 0, -.36 * s);
+    }
     return g;
   }
 };
@@ -2593,11 +3151,26 @@ PARTS.torso.ctd = {
   name: 'CITADEL', desc: 'Superheavy gun tower', tons: 34, armor: 185, cool: 11, sinks: 6,
   build: m => {
     const g = torsoBase(m, 1.65, { head: [0, 6.5, .9], arm: [4.6, 3.6, 0], back: [0, 3.2, -2.9], sr: 1.05 });
-    tbox(g, m.sec, 4, 1.5, 3.4, 1.25, 1.1, 0, 1.25, 0); box(g, m.pri, 6.6, 3.2, 4.4, 0, 3.6, 0); tbox(g, m.pri, 5.2, 1.3, 3.8, .8, .8, 0, 5.85, 0);
-    tbox(g, m.sec, 5, 2.6, .8, .9, .6, 0, 3.4, 2.4, -.08); for (let i = 0; i < 4; i++) box(g, m.blk, 3.8, .16, .2, 0, 2.6 + i * .55, 2.86 - i * .04, -.08);
+    mechPress(g, m.sec, 4, 1.5, 3.4, 1.25, 1.1, 0, 1.25, 0); box(g, m.pri, 6.6, 3.2, 4.4, 0, 3.6, 0); mechPress(g, m.pri, 5.2, 1.3, 3.8, .8, .8, 0, 5.85, 0);
+    mechPress(g, m.sec, 5, 2.6, .8, .9, .6, 0, 3.4, 2.4, -.08); for (let i = 0; i < 4; i++) box(g, m.blk, 3.8, .16, .2, 0, 2.6 + i * .55, 2.86 - i * .04, -.08);
     box(g, m.acc, 6.7, .22, 4.5, 0, 2.2, 0); box(g, m.acc, 6.7, .22, 4.5, 0, 5.0, 0);
-    for (const s of [-1, 1]) { tbox(g, m.pri, 2.6, 1.3, 4.2, .75, .8, s * 3.2, 5.9, 0); box(g, M.hazard, 2.62, .3, 4.22, s * 3.2, 5.35, 0); noShadow(cyl(g, m.glow, .35, .35, .1, s * 2.7, 4.3, 2.26, PI / 2)); cyl(g, m.blk, .4, .34, 1.8, s * 2.2, 6.9, -1.6); box(g, m.sec, .5, 3, 3.6, s * 3.5, 3.6, 0); }
+    for (const s of [-1, 1]) { mechPress(g, m.pri, 2.6, 1.3, 4.2, .75, .8, s * 3.2, 5.9, 0); box(g, M.hazard, 2.62, .3, 4.22, s * 3.2, 5.35, 0); noShadow(cyl(g, m.glow, .35, .35, .1, s * 2.7, 4.3, 2.26, PI / 2)); cyl(g, m.blk, .4, .34, 1.8, s * 2.2, 6.9, -1.6); box(g, m.sec, .5, 3, 3.6, s * 3.5, 3.6, 0); }
     box(g, m.joint, 5, 2.8, .8, 0, 3.6, -2.5); cyl(g, M.chrome, .05, .05, 3.6, -2.6, 8, -1.4);
+    for (const s of [-1, 1]) {
+      /* Corner bastions, heat shutters and cathedral stacks. */
+      mechPlate(g, m.pri, 1.62, 4.13, 1.98, s * 2.95, 3.82, 1.48, .73, .92, .27 * s, -.23);
+      for (let i = 0; i < 4; i++) mechPlate(g, i % 2 ? m.sec : m.pri, 1.5, .66, .63, s * (2.76 + i * .06), 2.59 + i * .73, 2.38, .84, .72, 0, -.15);
+      mechPlate(g, m.sec, 1.23, 2.79, 1.7, s * 3.46, 6.83, -.87, .82, .71, .27 * s, -.36);
+      mechGrille(g, m, 1.36, 1.04, s * 3.16, 5.97, 1.92, 5, -.21);
+      for (let j = 0; j < 2; j++) {
+        const x = s * (2.56 + j * 1.06), y = 7.16 + .41 * j;
+        cyl(g, m.joint, .34, .47, 2.61, x, y, -1.41, -.15, 0, 0, 9);
+        cyl(g, MECH_BRASS, .41, .41, .26, x, y + .98, -1.56, -.15, 0, 0, 9);
+        cyl(g, m.blk, .29, .29, .11, x, y + 1.26, -1.6, -.15);
+      }
+    }
+    mechGrille(g, m, 3.56, 2.32, 0, 3.5, 2.89, 6, -.08);
+    mechPlate(g, m.pri, .57, 2.84, .53, 0, 3.59, 3.04, 1.6, 1, 0, -.13);
     return g;
   }
 };
@@ -2606,9 +3179,16 @@ PARTS.head.mon = {
   name: 'CYCLOPS', desc: 'Single great optic', tons: 2.5, armor: 20, sensor: 70,
   build: m => {
     const g = new THREE.Group(); cyl(g, m.joint, .6, .75, .4, 0, .2, 0);
-    cyl(g, m.pri, .95, 1.05, 1.5, 0, 1.1, 0, 0, 0, 0, 10); tbox(g, m.sec, 2, .5, 2, .8, .8, 0, 1.95, 0);
+    cyl(g, m.pri, .95, 1.05, 1.5, 0, 1.1, 0, 0, 0, 0, 10); mechPress(g, m.sec, 2, .5, 2, .8, .8, 0, 1.95, 0);
     cyl(g, m.blk, .62, .62, .3, 0, 1.1, .9, Z, 0, 0, 14); noShadow(cyl(g, m.glow, .46, .46, .1, 0, 1.1, 1.04, Z, 0, 0, 14)); cyl(g, m.blk, .2, .2, .12, 0, 1.1, 1.08, Z);
     for (const s of [-1, 1]) box(g, m.acc, .16, 1.1, .9, s * 1.02, 1.05, -.1); cyl(g, M.chrome, .03, .03, 1.6, -.7, 2.9, -.5);
+    for (const s of [-1, 1]) {
+      mechPlate(g, m.pri, .6, 1.42, 1.56, s * .93, .95, 0, .91, 1, -.16 * s, .19);
+      mechDisc(g, m, s * 1.15, .96, -.14, .42, s * Z);
+    }
+    const lens = grp(g, 0, 1.1, 1.16);
+    for (let j = 0; j < 3; j++) { const a = j * TAU / 3; box(lens, m.joint, .21, .34, .12, Math.sin(a) * .46, Math.cos(a) * .46, 0, 0, 0, -a); }
+    lens.userData.tick = (dt, t) => lens.rotation.z = Math.sin(t * 1.45) * .78;
     return g;
   }
 };
@@ -2616,10 +3196,16 @@ PARTS.head.kab = {
   name: 'KABUTO', desc: 'Horned war helm', tons: 3.5, armor: 30, sensor: 50,
   build: m => {
     const g = new THREE.Group(); cyl(g, m.joint, .65, .8, .4, 0, .2, 0);
-    tbox(g, m.pri, 1.9, 1.3, 2.1, .7, .75, 0, 1.05, 0); tbox(g, m.sec, 2.3, .4, 2.5, .8, .8, 0, .55, -.1, PI);
-    box(g, m.blk, 1.5, .3, .12, 0, 1.0, .98); noShadow(box(g, m.glow, 1.2, .12, .1, 0, 1.0, 1.02));
-    for (const s of [-1, 1]) { tbox(g, m.acc, .22, 1.9, .5, .2, .4, s * 1, 2.35, .45, -.25, 0, s * -.5); tbox(g, m.sec, .5, .9, 1.8, .7, .7, s * 1.15, .7, -.2, 0, 0, s * -.35); }
-    tbox(g, m.acc, .5, .7, .3, .3, .5, 0, 1.95, .95, -.2); tbox(g, m.sec, .5, .4, 1.9, .6, .7, 0, 1.85, -.2);
+    mechPress(g, m.pri, 1.9, 1.3, 2.1, .7, .75, 0, 1.05, 0); mechPress(g, m.sec, 2.3, .4, 2.5, .8, .8, 0, .55, -.1, PI);
+    box(g, m.blk, 1.5, .3, .19, 0, 1.06, 1.01); noShadow(box(g, m.glow, 1.3, .12, .1, 0, 1.06, 1.11));
+    for (const s of [-1, 1]) { mechPress(g, m.acc, .22, 1.9, .5, .2, .4, s * 1, 2.35, .45, -.25, 0, s * -.5); mechPress(g, m.sec, .5, .9, 1.8, .7, .7, s * 1.15, .7, -.2, 0, 0, s * -.35); }
+    mechPress(g, m.acc, .5, .7, .3, .3, .5, 0, 1.95, .95, -.2); mechPress(g, m.sec, .5, .4, 1.9, .6, .7, 0, 1.85, -.2);
+    for (const s of [-1, 1]) {
+      for (let i = 0; i < 3; i++) mechPlate(g, i === 1 ? m.sec : m.pri, .59, .49, 1.75, s * (1.19 - i * .12), .41 + i * .41, -.13, .68, .86, -.12 * s);
+      mechPlate(g, m.acc, .35, 1.64, .31, s * .46, 1.98, 1.02, .18, .3, s * 1.18, -.26).rotation.z = -.27 * s;
+      box(g, m.blk, .67, .15, .48, s * .43, 1.23, .97, -.06, 0, .21 * s);
+    }
+    mechPlate(g, m.sec, .72, .59, .36, 0, .67, 1.13, .31, 1, 0, -.08).rotation.x = PI;
     return g;
   }
 };
@@ -2627,18 +3213,29 @@ PARTS.head.bnk = {
   name: 'PILLBOX', desc: 'Armoured bunker cockpit', tons: 5, armor: 46, sensor: 35,
   build: m => {
     const g = new THREE.Group(); cyl(g, m.joint, .9, 1.05, .35, 0, .18, 0, 0, 0, 0, 10);
-    tbox(g, m.pri, 2.6, 1.3, 2.6, .78, .78, 0, 1, 0); box(g, m.sec, 2.7, .3, 2.7, 0, .5, 0); box(g, m.blk, 2, .22, .14, 0, 1.15, 1.2, -.14); noShadow(box(g, m.glow, 1.7, .08, .1, 0, 1.15, 1.25, -.14));
+    mechPress(g, m.pri, 2.6, 1.3, 2.6, .78, .78, 0, 1, 0); box(g, m.sec, 2.7, .3, 2.7, 0, .5, 0); box(g, m.blk, 2, .22, .14, 0, 1.15, 1.2, -.14); noShadow(box(g, m.glow, 1.7, .08, .1, 0, 1.15, 1.25, -.14));
     for (const s of [-1, 1]) { box(g, m.blk, .14, .22, 1.2, s * 1.2, 1.15, .3, 0, 0, s * .14); for (let i = 0; i < 2; i++) cyl(g, m.joint, .14, .14, .12, s * .8, 1.7, -.5 + i, 0, 0, 0, 6); }
     cyl(g, m.sec, .5, .6, .3, 0, 1.8, -.2, 0, 0, 0, 8); cyl(g, m.blk, .1, .1, .5, 0, 2.1, -.2);
+    mechPlate(g, m.pri, 2.86, .38, 2.9, 0, 1.52, .08, .83, .79, 0, -.12);
+    for (const s of [-1, 1]) {
+      mechPlate(g, m.sec, .58, .97, 2.1, s * 1.29, .67, -.19, .77, .85);
+      for (let i = 0; i < 2; i++) cyl(g, m.joint, .17, .15, .44, s * (.8 + i * .38), .62, 1.26, Z, 0, 0, 8);
+    }
+    mechGrille(g, m, 1, .39, 0, .62, 1.34, 3);
     return g;
   }
 };
 PARTS.head.fly = {
   name: 'DRAGONFLY', desc: 'Twin-bubble scout optics', tons: 1.5, armor: 8, sensor: 90,
   build: m => {
-    const g = new THREE.Group(); cyl(g, m.joint, .45, .55, .4, 0, .2, 0); tbox(g, m.sec, 1.3, .6, 1.5, .8, .8, 0, .7, -.1);
+    const g = new THREE.Group(); cyl(g, m.joint, .45, .55, .4, 0, .2, 0); mechPress(g, m.sec, 1.3, .6, 1.5, .8, .8, 0, .7, -.1);
     for (const s of [-1, 1]) { sph(g, m.glass, .62, s * .55, .95, .5, 1, .9, 1.15); cyl(g, m.joint, .64, .64, .08, s * .55, .95, .2, Z, 0, 0, 12); cyl(g, M.chrome, .025, .025, 1.6, s * .5, 1.9, -.6, -.5, 0, s * -.3); }
-    noShadow(box(g, m.glow, .12, .12, .5, 0, 1.05, .9)); tbox(g, m.pri, .9, .4, 1.2, .6, .6, 0, 1.2, -.5);
+    noShadow(box(g, m.glow, .12, .12, .5, 0, 1.05, .9)); mechPress(g, m.pri, .9, .4, 1.2, .6, .6, 0, 1.2, -.5);
+    for (const s of [-1, 1]) {
+      mechPipe(g, m.joint, .07, [s * 1.15, .96, .33], [s * .96, .91, 1.08], [s * .49, .9, 1.23], [s * .07, .9, .97]);
+      mechPlate(g, m.pri, .78, .32, 1.31, s * .59, 1.46, -.04, .61, .57, s * .09, -.14);
+      cyl(g, m.glow, .085, .11, .11, s * .57, 1.12, 1.19, Z);
+    }
     return g;
   }
 };
@@ -2648,7 +3245,7 @@ PARTS.back.lrk = {
   weapon: { type: 'missile', name: 'ARBALEST LRM-20', dmg: 6, cd: 6.5, heat: 24, speed: 85, salvo: 20, spread: .1, turn: 4, life: 8, loft: .5, reach: 600, snd: 'missile' },
   build: m => {
     const g = new THREE.Group(), mz = []; box(g, m.joint, 3.4, .7, .8, 0, .2, -.4);
-    const b = grp(g, 0, 1.6, -.5, -.5); tbox(b, m.pri, 3.6, 1.7, 2.6, .95, .95, 0, 0, 0); box(b, m.blk, 3.3, 1.4, .1, 0, 0, 1.3); box(b, M.hazard, 3.62, .2, 2.62, 0, -.7, 0);
+    const b = grp(g, 0, 1.6, -.5, -.5); mechPress(b, m.pri, 3.6, 1.7, 2.6, .95, .95, 0, 0, 0); box(b, m.blk, 3.3, 1.4, .1, 0, 0, 1.3); box(b, M.hazard, 3.62, .2, 2.62, 0, -.7, 0);
     for (let i = 0; i < 10; i++) cyl(b, M.redGlow, .16, .16, .06, -1.3 + (i % 5) * .65, (i > 4 ? .32 : -.32), 1.36, PI / 2);
     for (const s of [-1, 1]) mz.push(grp(b, s * .8, 0, 1.5)); g.userData.muzzles = mz; return g;
   }
@@ -2668,7 +3265,7 @@ PARTS.back.shd = {
   build: m => {
     const g = new THREE.Group(); box(g, m.sec, 2.8, 1.6, .8, 0, .2, -.4); cyl(g, m.joint, .5, .6, .8, 0, 1.3, -.5, 0, 0, 0, 10);
     const r = grp(g, 0, 2.1, -.5, -.5); cyl(r, m.pri, 1.5, 1.5, .16, 0, 0, 0, 0, 0, 0, 20); noShadow(cyl(r, m.glow, 1.3, 1.3, .2, 0, 0, 0, 0, 0, 0, 20)); cyl(r, m.blk, 1.1, 1.1, .24, 0, 0, 0, 0, 0, 0, 20); box(r, m.acc, 3.2, .1, .2); r.userData.tick = dt => r.rotation.y += dt * 1.2;
-    for (const s of [-1, 1]) { tbox(g, m.pri, .5, 1.9, .7, .4, .5, s * 1.5, 1.1, -.5, 0, 0, s * -.4); box(g, m.glow, .1, .8, .1, s * 1.1, .2, -.82); }
+    for (const s of [-1, 1]) { mechPress(g, m.pri, .5, 1.9, .7, .4, .5, s * 1.5, 1.1, -.5, 0, 0, s * -.4); box(g, m.glow, .1, .8, .1, s * 1.1, .2, -.82); }
     return g;
   }
 };
@@ -2730,21 +3327,21 @@ const armAc = L => (m, s) => {
 };
 const armSg = L => (m, s) => {
   const g = armBase(m, s, .9), u = g.userData, p = u.pitch, n = L + 1;
-  box(p, m.sec, 1.2, 1.3, 2.4, 0, -.6, 0); tbox(p, m.pri, 1.3, .9, 1.2, .8, .7, 0, -.6, -1.3, -Z);
+  box(p, m.sec, 1.2, 1.3, 2.4, 0, -.6, 0); mechPress(p, m.pri, 1.3, .9, 1.2, .8, .7, 0, -.6, -1.3, -Z);
   for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * .5; cyl(p, m.blk, .24, .26, 2.2, x, -.6, 2.2, Z, 0, 0, 10); cyl(p, m.joint, .29, .29, .22, x, -.6, 3.25, Z, 0, 0, 10); }
   box(p, m.joint, n * .5 + .3, .25, .5, 0, -.6, 2.4); box(p, m.acc, 1.22, .12, .5, 0, -.6, .7); cyl(p, m.blk, .2, .2, 1.6, 0, -1.25, 1.3, Z);
   u.muzzle = grp(p, 0, -.6, 3.4); return g;
 };
 const armSr = L => (m, s) => {
   const g = armBase(m, s, .85), u = g.userData, p = u.pitch, h = .5 + L * .55;
-  tbox(p, m.pri, 1.5, h, 2.2, .95, .95, 0, -.3 - h / 2, .5); box(p, m.blk, 1.34, h - .16, .1, 0, -.3 - h / 2, 1.61); box(p, m.sec, 1, .8, .8, 0, -.7, -.9); box(p, M.hazard, 1.52, .16, 2.22, 0, -.3 - h + .1, .5);
+  mechPress(p, m.pri, 1.5, h, 2.2, .95, .95, 0, -.3 - h / 2, .5); box(p, m.blk, 1.34, h - .16, .1, 0, -.3 - h / 2, 1.61); box(p, m.sec, 1, .8, .8, 0, -.7, -.9); box(p, M.hazard, 1.52, .16, 2.22, 0, -.3 - h + .1, .5);
   for (let i = 0; i < L * 2; i++) { const x = (i % 2 - .5) * .62, y = -.58 - Math.floor(i / 2) * .55; cyl(p, m.joint, .2, .2, .12, x, y, 1.66, Z, 0, 0, 8); cyl(p, M.redGlow, .12, .12, .06, x, y, 1.72, Z, 0, 0, 8); }
   u.muzzle = grp(p, 0, -.3 - h / 2, 1.9); return g;
 };
 const armLr = L => (m, s) => {
   const g = armBase(m, s, .95), u = g.userData, p = u.pitch, w = L * .46 + .5, b = grp(p, 0, -.7, .2, -.32);
   box(p, m.sec, 1.1, 1, 1.4, 0, -.7, -.9);
-  tbox(b, m.pri, w, 2.5, 2.6, .96, .96, 0, 0, .4); box(b, m.blk, w - .14, 2.3, .1, 0, 0, 1.71); box(b, M.hazard, w + .02, .18, 2.62, 0, -1.15, .4); box(b, m.acc, w + .02, .1, 2.62, 0, 1.2, .4);
+  mechPress(b, m.pri, w, 2.5, 2.6, .96, .96, 0, 0, .4); box(b, m.blk, w - .14, 2.3, .1, 0, 0, 1.71); box(b, M.hazard, w + .02, .18, 2.62, 0, -1.15, .4); box(b, m.acc, w + .02, .1, 2.62, 0, 1.2, .4);
   for (let i = 0; i < L * 5; i++) cyl(b, M.redGlow, .13, .13, .06, (i % L - (L - 1) / 2) * .46, (Math.floor(i / L) - 2) * .46, 1.77, Z, 0, 0, 6);
   u.muzzle = grp(b, 0, 0, 2); return g;
 };
@@ -2765,7 +3362,7 @@ const armPr = L => (m, s) => {
 };
 const armGs = L => (m, s) => {
   const k = .85 + L * .1, g = armBase(m, s, k), u = g.userData, p = u.pitch, len = 3.6 + L * .9;
-  box(p, m.sec, 1.3 * k, 1.5 * k, 2.6, 0, -.6, -.3); tbox(p, m.pri, 1.4 * k, .5, 2.2, .7, .7, 0, -.6 - .95 * k, -.3, PI);
+  box(p, m.sec, 1.3 * k, 1.5 * k, 2.6, 0, -.6, -.3); mechPress(p, m.pri, 1.4 * k, .5, 2.2, .7, .7, 0, -.6 - .95 * k, -.3, PI);
   cyl(p, m.joint, .2 + L * .04, .2 + L * .04, len, 0, -.6, 1 + len / 2, Z, 0, 0, 10);
   for (let i = 0; i < 3 + L; i++) { const z = 1.5 + i * (len - .8) / (2 + L); cyl(p, m.pri, .46 + L * .06, .46 + L * .06, .34, 0, -.6, z, Z, 0, 0, 12); cyl(p, m.glow, .48 + L * .06, .48 + L * .06, .07, 0, -.6, z, Z, 0, 0, 12); }
   cyl(p, m.acc, .34 + L * .05, .3 + L * .05, .4, 0, -.6, 1 + len, Z, 0, 0, 10); sph(p, m.blk, .55 * k, s * .5 * k, -.3, -1.3); cyl(p, m.blk, .16, .16, 1.8, -s * .6 * k, -1, -.2, Z);
@@ -2796,7 +3393,7 @@ function armMelee(m, s, k, rest = .3) {
 }
 const armFs = L => (m, s) => {
   const k = .9 + L * .14, { g, u, wr } = armMelee(m, s, k);
-  tbox(wr, m.pri, 1.5 * k, 1.5 * k, 1.5 * k, .85, .85, 0, -.9 * k, 0, PI); box(wr, m.acc, 1.54 * k, .16, 1.54 * k, 0, -.5 * k, 0);
+  mechPress(wr, m.pri, 1.5 * k, 1.5 * k, 1.5 * k, .85, .85, 0, -.9 * k, 0, PI); box(wr, m.acc, 1.54 * k, .16, 1.54 * k, 0, -.5 * k, 0);
   for (let i = 0; i < 4; i++) box(wr, m.joint, .3 * k, .5 * k, .34 * k, (i - 1.5) * .37 * k, -1.75 * k, .2 * k);
   box(wr, M.hazard, 1.52 * k, .3, 1.52 * k, 0, -1.3 * k, 0); cyl(wr, M.chrome, .09, .09, 1.6 * k, s * .5 * k, .6, -.5 * k);
   u.muzzle = grp(wr, 0, -1.9 * k, 0); u.swingK = 2.4; return g;
@@ -2807,13 +3404,14 @@ const armSw = L => (m, s) => {
   const d = grp(wr, 0, -1.5 * k - r * .6, 0); cyl(d, M.steel, r, r, .12, 0, 0, 0, 0, 0, Z, 20); cyl(d, m.blk, r * .35, r * .35, .3, 0, 0, 0, 0, 0, Z, 10);
   for (let i = 0; i < 12; i++) { const a = i * TAU / 12; box(d, M.chrome, .1, .34, .2, 0, Math.cos(a) * r, Math.sin(a) * r, a); }
   d.userData.tick = dt => { u.spin = damp(u.spin, u.fireT > 0 ? 34 : 3, 5, dt); d.rotation.x += u.spin * dt; };
-  tbox(wr, m.pri, .5 * k, r * 1.1, r * 1.3, .9, .5, -s * .5, -1.3 * k - r * .3, -r * .35);
+  mechPress(wr, m.pri, .5 * k, r * 1.1, r * 1.3, .9, .5, -s * .5, -1.3 * k - r * .3, -r * .35);
   u.muzzle = grp(wr, 0, -1.5 * k - r * 1.3, 0); u.grind = true; return g;
 };
 const armTb = L => (m, s) => {
   const k = .86 + L * .12, { g, u, wr } = armMelee(m, s, k, .2), len = 4.2 + L * 1.2, edge = glowMat(0xff6a1a, 2.2);
+  u.disposables = [edge];
   box(wr, m.sec, .8 * k, 1.2 * k, .9 * k, 0, -.5 * k, 0); box(wr, m.acc, 1.5 * k, .22, .5, 0, -1.15 * k, 0);
-  tbox(wr, M.steel, .16, len, .9 * k, 1, .12, 0, -1.2 * k - len / 2, 0, PI); noShadow(box(wr, edge, .06, len * .94, .12, 0, -1.2 * k - len / 2, .42 * k));
+  mechPress(wr, M.steel, .16, len, .9 * k, 1, .12, 0, -1.2 * k - len / 2, 0, PI); noShadow(box(wr, edge, .06, len * .94, .12, 0, -1.2 * k - len / 2, .42 * k));
   cyl(wr, M.chrome, .07, .07, 1.4, -s * .3, .2, -.4 * k);
   wr.userData.tick = dt => { edge.emissiveIntensity = damp(edge.emissiveIntensity, u.swing > 0 ? 7 : 2.2, 6, dt); };
   u.muzzle = grp(wr, 0, -1.2 * k - len * .7, 0); u.swingK = 2; return g;
@@ -2821,8 +3419,8 @@ const armTb = L => (m, s) => {
 const armMaul = (m, s) => {
   const { g, u, wr } = armMelee(m, s, 1.15, .1);
   box(wr, m.sec, .9, 1.3, .9, 0, -.5, 0); cyl(wr, m.joint, .22, .22, 3.6, 0, -2.2, 0, 0, 0, 0, 8);
-  const hd = grp(wr, 0, -4.2, 0); tbox(hd, m.pri, 2, 1.7, 3.2, .85, .9, 0, 0, 0); box(hd, M.hazard, 2.02, .3, 3.22, 0, -.5, 0);
-  for (const z of [-1, 1]) { box(hd, m.joint, 1.7, 1.4, .4, 0, 0, z * 1.7); for (let i = 0; i < 4; i++) tbox(hd, M.steel, .3, .5, .3, .2, .2, (i % 2 - .5) * .8, (i > 1 ? .35 : -.35), z * 2.1, z * Z); }
+  const hd = grp(wr, 0, -4.2, 0); mechPress(hd, m.pri, 2, 1.7, 3.2, .85, .9, 0, 0, 0); box(hd, M.hazard, 2.02, .3, 3.22, 0, -.5, 0);
+  for (const z of [-1, 1]) { box(hd, m.joint, 1.7, 1.4, .4, 0, 0, z * 1.7); for (let i = 0; i < 4; i++) mechPress(hd, M.steel, .3, .5, .3, .2, .2, (i % 2 - .5) * .8, (i > 1 ? .35 : -.35), z * 2.1, z * Z); }
   u.muzzle = grp(hd, 0, 0, 0); u.swingK = 1.5; return g;
 };
 const armMt = L => (m, s) => {
@@ -2897,6 +3495,209 @@ const ARM_FAM = [
 ];
 for (const [id, lv, fam, name, desc, tons, armor, , , weapon, build] of ARM_FAM) PARTS.arm[id] = { name, desc, tons, armor, lv, fam, weapon: { name, ...weapon }, build };
 
+/* ============ FAIRINGS, HARNESSES AND COOLING ============ */
+/* The shoulder travels with the pitch cradle. The fairing and its service panel
+   identify the family even from behind, where a pilot sees most of the machine. */
+function armTrim(g, m, id, s) {
+  const u = g.userData, p = u.pitch, w = u.size, part = PARTS.arm[id], type = part.weapon.type;
+  const melee = u.melee || id === 'claw', rack = type === 'missile' || type === 'lob';
+  const hot = ['laser', 'beam', 'plasma', 'ion', 'arc'].includes(type);
+  const b = grp(p); b.scale.setScalar(w);
+  cyl(b, m.joint, .59, .59, 1.75, -.36 * s, 0, 0, 0, 0, Z, 12);
+  mechPipe(b, m.blk, .115, [-s, .24, -.32], [-.68 * s, .82, -.92], [.48 * s, .71, -1.42], [.69 * s, -.52, -1.04]);
+  mechPipe(b, MECH_BRASS, .057, [-1.14 * s, .22, -.44], [-.67 * s, .61, -1.12], [.34 * s, .44, -1.53], [.46 * s, -.5, -1.12]);
+  if (melee) {
+    /* A high, asymmetric shoulder shield with three overlapping leaves. */
+    mechPlate(b, m.pri, 2.45, 1.61, 2.86, s * .24, .87, 0, .69, .71, s * .36, -.34);
+    for (let i = 0; i < 3; i++) mechPlate(b, i === 1 ? m.sec : m.pri, .68, .72, 2.67 - i * .34, s * (1.22 - .08 * i), .19 - i * .52, 0, .66, .82, -.23 * s);
+    box(b, m.acc, 1.26, .17, .3, s * .28, .37, 1.33);
+    mechDisc(b, m, 1.29 * s, 1, -.18, .52, s * Z);
+    mechMark(b, '18', .88, .43 * s, .99, 1.16, 0, -.43);
+    mechDisc(b, m, .64 * s, -2.3, 0, .46, s * Z);
+    mechDisc(b, m, -.65 * s, -2.3, 0, .43, -s * Z, MECH_BRASS);
+    const wrist = u.melee ? u.muzzle.parent : null;
+    if (part.fam === 'mau') {
+      for (const d of [-1, 1]) {
+        mechPlate(wrist, m.sec, 1.52, .21, 2.4, 0, .83 * d, 0, .88, .87);
+        box(wrist, M.hazard, 1.03, .04, .52, 0, .95 * d, 0);
+      }
+    }
+  } else if (rack) {
+    mechPlate(b, m.sec, 2.07, .67, 2.6, 0, .51, .1, .91, .92, .07 * s, -.24);
+    for (const a of [-1, 1]) mechPlate(b, m.pri, .68, .46, 3, a * .7, .86, .01, .77, .8, 0, -.2);
+    for (let j = 0; j < 4; j++) box(b, m.joint, .97, .16, .19, 0, .91, .78 - j * .51);
+    mechPlate(b, m.acc, .16, 1.55, 1.12, s * 1.015, -.56, -.14, 1, .81);
+    mechGrille(b, m, .86, 1.07, s * 1.07, -.58, -.15, 5, 0, s * Z);
+  } else if (hot || type === 'rail') {
+    /* A duct with a swept heat shield outboard of it. */
+    mechPlate(b, m.pri, 1.84, 1.06, 3.46, s * .07, .8, .16, .65, .63, .36 * s, -.54);
+    mechPlate(b, m.sec, .54, 1.87, 2.95, s * .85, .54, .03, .71, .61, .28 * s, -.82);
+    mechPlate(b, m.pri, .31, 1.63, 2.6, s * 1.14, .33, -.05, .59, .43, .32 * s, -.78);
+    mechPlate(b, m.acc, .27, .28, 1.26, s * 1.44, 1.17, -.78, .84, .78, .05 * s, -.2);
+    mechGrille(b, m, .94, .49, s * .2, .82, 1.38, 3, -.68);
+    mechDisc(b, m, 1.24 * s, .15, .22, .41, s * Z, MECH_BRASS);
+    for (const side of [-1, 1]) mechPlate(b, m.sec, .23, .74, 2.6, side * .58, -.49, 1.37, .78, .72, 0, -.32);
+    box(b, m.glow, .65, .074, .11, .35 * s, .93, -1.65);
+    if (id === 'las' || part.fam === 'lp') {
+      const z = u.muzzle.position.z;
+      for (const a of [-1, 1]) box(p, m.joint, .17, .17, z - 1.53, 0, -.5 + a * .39, z / 2 + .69);
+      cyl(p, m.joint, .4, .48, .39, 0, -.5, z - .35, Z, 0, 0, 10);
+      cyl(p, m.acc, .47, .47, .09, 0, -.5, z - .48, Z, 0, 0, 10);
+    }
+  } else {
+    mechPlate(b, m.joint, 2.04, .56, 2.76, 0, .4, 0, .91, .95);
+    mechPlate(b, m.pri, 2.24, 1.05, 2.86, s * .11, 1, -.12, .77, .79, s * .13, -.21, .14);
+    mechPlate(b, m.pri, .44, 1.63, 2.14, s * 1.02, .01, -.01, .75, .92, -.09 * s);
+    mechDisc(b, m, s * 1.25, -.07, -.28, .59, s * Z);
+    mechMark(b, id === 'acn' ? '06' : '32', 1.03, .19 * s, 1, 1.12, 0, -.44);
+    for (const t of [-1, 1]) box(b, m.acc, .1, .11, 1.91, s * (.84 + t * .105), 1.5, -.27);
+    mechGrille(b, m, 1.02, .55, .18 * s, .95, -1.52, 3, 0, PI);
+    if (part.fam === 'sg') {
+      mechPlate(p, m.pri, .56 + part.lv * .5, .53, 1.69, 0, -.18, 1.79, .92, .82, 0, -.12);
+      for (let j = 0; j <= part.lv; j++) {
+        const x = (j - part.lv / 2) * .5;
+        cyl(p, m.blk, .2, .2, .034, x, -.6, 3.37, Z, 0, 0, 10);
+        box(p, m.joint, .24, .09, .63, x, .08, 1.8);
+      }
+    }
+    if (part.fam === 'ac') {
+      const z = u.muzzle.position.z;
+      cyl(p, m.blk, .2 + .075 * part.lv, .2 + .075 * part.lv, .052, 0, -.65, z - .08, Z, 0, 0, 10);
+      mechPlate(p, m.pri, 1.36, .51, 2.8, 0, -.11, 1.27, .74, .82, 0, -.21);
+      for (const v of [2.25, 2.56]) cyl(p, m.acc, .42 * w, .42 * w, .1, 0, -.65, v, Z);
+    }
+    if (id === 'acn') {
+      mechPlate(p, m.pri, 1.33, .53, 2.55, 0, -.046, 1.38, .62, .82, 0, -.19);
+      for (const a of [-1, 1]) {
+        cyl(p, m.joint, .12, .145, 1.78, a * .51, -.3, 1.87, Z, 0, 0, 8);
+        cyl(p, MECH_BRASS, .136, .136, .22, a * .51, -.3, 2.42, Z, 0, 0, 8);
+      }
+      for (let j = 0; j < 3; j++) box(p, m.blk, .16, .21, .58, s * .67, .76 + .24 * j, .94 - .1 * j);
+      for (const z of [1.91, 3.87]) cyl(p, m.joint, .49, .49, .16, 0, -.6, z, Z, 0, 0, 12);
+      cyl(p, m.acc, .495, .495, .067, 0, -.6, 3.81, Z);
+    }
+  }
+  /* Bundled supply lines and a recessed marker on the aft face. */
+  mechPlate(b, m.sec, 1.26, .78, .64, 0, -.27, -1.26, .82, .86);
+  for (const a of [-1, 1]) mechPipe(b, a > 0 ? m.joint : m.blk, .089, [s * .81, .1, -.55], [s * 1.02, -.59, -1.24 + a * .18], [s * .61, -1.01, -1.65 + a * .12], [.19 * s, -.49, -1.52]);
+  box(b, m.glow, .43, .094, .07, .07 * s, -.21, -1.59);
+}
+
+function packTrim(g, m, id) {
+  if (id === 'jet' || id === 'snk') return;
+  if (id === 'bst') {
+    for (const s of [-1, 1]) {
+      for (let i = 0; i < 10; i++) {
+        const a = i * TAU / 10;
+        box(g, i % 2 ? m.joint : m.sec, .25, .27, 1.06, s * .9 + Math.sin(a) * .71, .3 + Math.cos(a) * .71, -1.82, 0, 0, -a);
+      }
+      mechDisc(g, m, s * .9, .3, -2.58, .31, PI);
+      mechPlate(g, m.pri, .51, 1.69, 1.91, s * 1.6, .79, -1.14, .64, .53, .32 * s, -.61);
+    }
+  } else if (id === 'plt') {
+    for (let j = 0; j < 2; j++) for (let i = -2; i <= 2; i++) mechPlate(g, i % 2 ? m.pri : m.sec, .67, .81, .42, i * .66, .26 + .84 * j, -1.06, .9, .84, 0, .16);
+    mechMark(g, '54', .51, 0, 1.1, -1.22, PI, -.25);
+  } else {
+    mechPlate(g, m.pri, 2.66, 1.46, 1.19, 0, .11, -.51, .82, .9);
+    mechGrille(g, m, 1.23, .68, 0, .06, -1.09, 4, 0, PI);
+    for (const s of [-1, 1]) {
+      mechPipe(g, m.joint, .094, [s * .87, .61, -.49], [s * 1.19, .5, -1.14], [s * 1.12, -.49, -1.27], [s * .57, -.48, -.86]);
+      box(g, m.glow, .12, .41, .1, .88 * s, .09, -1.13);
+      if (id === 'rad' || id === 'ecm' || id === 'shd') mechPlate(g, m.sec, .47, 1.13, .84, s * .9, .89, -.47, .61, .58, -.19 * s, -.03);
+    }
+    if (id === 'art') {
+      const b = g.userData.muzzles[0].parent;
+      cyl(b, m.blk, .38, .38, .052, 0, 0, 7.4, Z, 0, 0, 10);
+      for (const z of [2.41, 2.73, 6.36]) cyl(b, m.acc, .47, .47, .13, 0, 0, z, Z);
+      for (const s of [-1, 1]) mechPlate(b, m.pri, .27, .84, 2.11, s * .68, .16, .35, .73, .78, 0, -.37);
+    } else if (id === 'rak' || id === 'lrk') {
+      const housings = new Set(g.userData.muzzles.map(mz => mz.parent));
+      for (const b of housings) {
+        const z = id === 'rak' ? -1.2 : -1.3;
+        mechGrille(b, m, id === 'rak' ? .92 : 2.42, .72, 0, .06, z, 4, 0, PI);
+      }
+    }
+  }
+}
+/* ============ SPECIALIST HULLS: VESPER AND DREDGER ============ */
+PARTS.torso.vex = {
+  name: 'SWITCHBLADE', desc: 'Interceptor · folding vanes', tons: 11, armor: 53, cool: 7, sinks: 3,
+  build: m => {
+    const g = torsoBase(m, .89, { head: [0, 2.87, .81], arm: [2.53, 2.18, .15], back: [0, 2, -1.84], sr: .59 });
+    mechPlate(g, m.sec, 1.62, 1.58, 2.26, 0, 1.13, 0, 1.49, 1.5, 0, .11);
+    mechPlate(g, m.joint, 3.73, 1.38, 3.76, 0, 2.16, 0, .89, .87);
+    mechPlate(g, m.pri, 2.31, 2.32, 1.91, 0, 1.91, 2.01, .22, .32, 0, .46).rotation.x = Z;
+    mechPlate(g, m.acc, .46, 1.93, .32, 0, 2.68, 1.96, .26, .64, 0, .79).rotation.x = Z;
+    for (const s of [-1, 1]) {
+      mechPlate(g, m.pri, 1.19, 2.13, 2.69, 1.16 * s, 2.06, .94, .65, .86, .98 * s, -.88).rotation.z = s * -.19;
+      mechPlate(g, m.sec, .48, 1.97, 2.26, 1.91 * s, 2.43, .77, .49, .44, .53 * s, -.63);
+      for (let i = 0; i < 3; i++) box(g, i === 1 ? m.glow : m.blk, 1.29 - .15 * i, .123, .27, (1.04 + .17 * i) * s, 2.07 + .24 * i, 2.01 - .16 * i, 0, .39 * s, .42 * s);
+      mechDisc(g, m, 1.89 * s, 2.35, -1.16, .66, s * Z);
+      /* The trailing pair opens under power. Keep both pivots behind the arm sockets. */
+      for (const j of [0, 1]) {
+        const root = grp(g, s * 1.46, 2.49, -1.19 - .47 * j, -.26, 0, -.74 * s);
+        const length = j ? 3.94 : 5.44, d = j ? 1.41 : 2.31;
+        mechPlate(root, j ? m.sec : m.pri, .87, length, d, 0, length * .45, 0, .21, .23, 0, -1.47, .13);
+        mechPlate(root, m.joint, .64, length * .84, d * .4, 0, length * .46, -.74, .23, .32, 0, -.81);
+        mechPlate(root, m.acc, .28, length * .85, .32, 0, length * .48, .42, .39, .49, 0, -1.34);
+        for (let i = 0; i < 4; i++) box(root, i === 0 ? m.glow : m.joint, .46, .13, .27, 0, .32 + .22 * i, d * .39 - i * .11, -.39);
+        root.userData.tick = (dt, t, mech) => {
+          const power = Math.min(1, Math.abs(mech.gait.eff));
+          root.rotation.z = damp(root.rotation.z, -s * (.55 + j * .45 + power * .34 + .032 * Math.sin(t * 1.8)), 4, dt);
+        };
+        root.rotation.z = -s * (.55 + j * .45);
+      }
+    }
+    return g;
+  }
+};
+PARTS.head.lyn = {
+  name: 'LYNX', desc: 'Split tracking visor', tons: 2.5, armor: 18, sensor: 74,
+  build: m => {
+    const g = new THREE.Group();
+    cyl(g, m.joint, .59, .64, .54, 0, .27, 0);
+    mechPlate(g, m.blk, 1.19, 1.17, 1.89, 0, .94, .18, 1.56, 1.09);
+    mechPlate(g, m.pri, 1.92, .63, 2.44, 0, 1.47, .01, .49, .76, 0, -.17);
+    mechPlate(g, m.sec, .47, .87, 1.27, 0, .79, .93, .3, .46, 0, .19).rotation.x = PI;
+    for (const s of [-1, 1]) {
+      box(g, m.glow, .74, .14, .21, s * .42, .97, 1.19, 0, .23 * s, .36 * s);
+      mechPlate(g, m.pri, .43, 1.04, 1.86, s * .62, .71, .34, .74, .58, s * .43, -.27);
+      mechPlate(g, m.acc, .27, 1.43, .73, s * .95, 1.65, -.42, .21, .18, s * .39, -.75);
+      mechDisc(g, m, s * .95, .95, -.33, .31, s * Z);
+    }
+    return g;
+  }
+};
+PARTS.torso.drg = {
+  name: 'FOUNDRY', desc: 'Salvage tug · armoured gantry', tons: 26, armor: 142, cool: 8, sinks: 4,
+  build: m => {
+    const g = torsoBase(m, 1.52, { head: [0, 3.23, 1.92], arm: [4.18, 2.45, -.19], back: [0, 2.3, -2.54], sr: .96 });
+    mechPlate(g, m.sec, 3.48, 1.56, 3.93, 0, 1.18, .12, 1.53, 1.21);
+    mechPlate(g, m.pri, 6.61, 2.13, 4.86, 0, 2.54, -.15, .86, .86);
+    mechPlate(g, m.joint, 3.71, 1.88, 3.03, 0, 2.36, 1.71, .93, .96);
+    mechGrille(g, m, 2.67, 1.14, 0, 2.44, 3.23, 6);
+    for (const s of [-1, 1]) {
+      mechPlate(g, m.pri, 2.61, 3.27, 4.49, s * 2.56, 3.71, -.47, .75, .77, -.27 * s, -.73);
+      mechPlate(g, m.joint, 1.71, 2.12, 2.33, s * 2.69, 4.02, .93, .91, .53, 0, -.21);
+      mechGrille(g, m, 1.47, 1.66, s * 2.62, 3.95, 1.79, 6, -.36, s * .16);
+      mechPlate(g, m.pri, 1.07, 2.61, 2.13, s * 1.91, 2.11, 2.31, .85, .81, .07 * s, -.27);
+      box(g, M.hazard, .78, .41, .09, s * 1.91, 1.57, 3.22, -.18);
+      for (let j = 0; j < 2; j++) {
+        const x = s * (1.86 + j * .77);
+        cyl(g, m.joint, .35, .39, 2.01, x, 5.23, -1.85 + j * .88);
+        cyl(g, m.blk, .46, .46, .27, x, 6.15, -1.85 + j * .88);
+        cyl(g, MECH_BRASS, .43, .43, .16, x, 5.83, -1.85 + j * .88);
+      }
+      mechPipe(g, m.blk, .18, [s * 3.12, 2.1, .81], [s * 2.97, 1.4, 1.71], [s * 2.72, .99, 2.64], [s * 2, 1.37, 2.67]);
+      mechPipe(g, m.acc, .137, [s * 1.58, 3.05, 2.59], [s * 1.58, 5.27, 2.29], [s * 1.41, 5.62, 1.88], [s * 1.31, 5.62, -.51], [s * 1.4, 4, -1.09]);
+      box(g, M.white, .43, .22, .19, s * 1.93, 2.89, 3.05);
+    }
+    mechPlate(g, m.sec, 3.42, .55, 2.91, 0, 5.59, .74, .89, .87);
+    mechMark(g, '24', .84, 0, 5.57, 2.23);
+    box(g, M.hazard, 2.64, .32, .31, 0, 1.52, 3.19);
+    return g;
+  }
+};
 /* ============ CATALOG / PRESETS / STATS ============ */
 const SLOTS = ['legs', 'torso', 'head', 'armL', 'armR', 'back'];
 const CAT = { legs: 'legs', torso: 'torso', head: 'head', armL: 'arm', armR: 'arm', back: 'back' };
@@ -2909,20 +3710,22 @@ const PRESETS = [
   { name: 'BULWARK', role: 'SIEGE CRAWLER', legs: 'trk', torso: 'jug', head: 'vis', armL: 'acn', armR: 'mis', back: 'plt', paint: 4 },
   { name: 'SPECTER', role: 'SNIPER', legs: 'bip', torso: 'sti', head: 'arr', armL: 'gau', armR: 'las', back: 'rad', paint: 1 },
 ];
-/* twelve more machines, light to assault. The order is fixed: pilots, wingmen and the story name the first six by number */
+/* More machines, light to assault. The order is fixed: pilots, wingmen and the story name the first six by number */
 PRESETS.push(
-  { name: 'GNAT', role: 'SCOUT', legs: 'lgt', torso: 'wsp', head: 'fly', armL: 'mg1', armR: 'lp1', back: 'ecm', paint: 2 },
+  { name: 'GNAT', role: 'SCOUT', legs: 'lgt', torso: 'wsp', head: 'fly', armL: 'mg1', armR: 'lp1', back: 'ecm', paint: 6 },
   { name: 'FERRET', role: 'SKIRMISHER', legs: 'hov', torso: 'pod', head: 'mon', armL: 'sr1', armR: 'lp2', back: 'bst', paint: 1 },
-  { name: 'JACKAL', role: 'PUNCHER', legs: 'rap', torso: 'wsp', head: 'kab', armL: 'fs1', armR: 'sg1', back: 'jet', paint: 4 },
+  { name: 'JACKAL', role: 'PUNCHER', legs: 'rap', torso: 'wsp', head: 'kab', armL: 'fs1', armR: 'sg1', back: 'jet', paint: 7 },
   { name: 'LEGIONARY', role: 'TROOPER', legs: 'bip', torso: 'cen', head: 'vis', armL: 'ac2', armR: 'lp2', back: 'snk', paint: 0 },
   { name: 'HOPLITE', role: 'DUELIST', legs: 'bip', torso: 'cen', head: 'kab', armL: 'tb1', armR: 'pr2', back: 'jet', paint: 3 },
   { name: 'FIREDRAKE', role: 'INCINERATOR', legs: 'bip', torso: 'orb', head: 'mon', armL: 'fl2', armR: 'fl2', back: 'snk', paint: 4 },
-  { name: 'STORMCROW', role: 'DISRUPTOR', legs: 'bip', torso: 'orb', head: 'arr', armL: 'ar1', armR: 'io1', back: 'rad', paint: 5 },
+  { name: 'STORMCROW', role: 'DISRUPTOR', legs: 'bip', torso: 'orb', head: 'arr', armL: 'ar1', armR: 'io1', back: 'rad', paint: 11 },
   { name: 'ARBITER', role: 'MISSILE BOAT', legs: 'quad', torso: 'bas', head: 'dom', armL: 'lr2', armR: 'lr2', back: 'lrk', paint: 2 },
   { name: 'AUROCHS', role: 'CHARGER', legs: 'hvy', torso: 'rhn', head: 'kab', armL: 'fs2', armR: 'sg3', back: 'plt', paint: 1 },
-  { name: 'CATAPHRACT', role: 'WALKING BATTERY', legs: 'hex', torso: 'brd', head: 'dom', armL: 'ac2', armR: 'ac2', back: 'art', paint: 0 },
+  { name: 'CATAPHRACT', role: 'WALKING BATTERY', legs: 'hex', torso: 'brd', head: 'dom', armL: 'ac2', armR: 'ac2', back: 'art', paint: 10 },
   { name: 'OGRE', role: 'BREACHER', legs: 'hvy', torso: 'rhn', head: 'bnk', armL: 'sw2', armR: 'sg3', back: 'shd', paint: 3 },
   { name: 'GOLIATH', role: 'DREADNOUGHT', legs: 'sup', torso: 'ctd', head: 'skl', armL: 'gs3', armR: 'pr3', back: 'snk', paint: 5 },
+  { name: 'VESPER', role: 'INTERCEPTOR', legs: 'rap', torso: 'vex', head: 'lyn', armL: 'tb1', armR: 'lp2', back: 'jet', paint: 8 },
+  { name: 'DREDGER', role: 'WRECKER', legs: 'hvy', torso: 'drg', head: 'bnk', armL: 'mau', armR: 'sg3', back: 'plt', paint: 9 },
 );
 /* the catalogue by weight class, for whoever has to pick a machine to match a contract */
 const PRESET_CLS = { LIGHT: [], MEDIUM: [], HEAVY: [], ASSAULT: [] };
@@ -2959,8 +3762,8 @@ const WCLASS = { laser: 'ENERGY', plasma: 'ENERGY', beam: 'ENERGY', arc: 'ENERGY
 const wepReach = w => w.reach || w.range || Math.min(600, Math.round(w.speed * (w.type === 'missile' ? 6 : w.type === 'flak' ? .9 : 3)));
 const wepHps = w => w ? w.heat / w.cd : 0, wepDps = w => w ? w.dmg * (w.salvo || 1) / w.cd : 0;
 Object.assign(YARD_VAL.legs, { lgt: [60, 1], hov: [110, 2], hex: [150, 2], sup: [210, 2] });
-Object.assign(YARD_VAL.torso, { wsp: [45, 1], orb: [120, 2], cen: [110, 1], rhn: [160, 2], ctd: [230, 2] });
-Object.assign(YARD_VAL.head, { fly: [38, 1], mon: [34, 0], kab: [40, 1], bnk: [52, 1] });
+Object.assign(YARD_VAL.torso, { wsp: [45, 1], orb: [120, 2], cen: [110, 1], rhn: [160, 2], ctd: [230, 2], vex: [88, 2], drg: [173, 2] });
+Object.assign(YARD_VAL.head, { fly: [38, 1], mon: [34, 0], kab: [40, 1], bnk: [52, 1], lyn: [44, 1] });
 Object.assign(YARD_VAL.back, { lrk: [58, 1], art: [74, 2], shd: [66, 2], ecm: [34, 1], bst: [40, 1] });
 for (const [id, , , , , , , val, rare] of ARM_FAM) YARD_VAL.arm[id] = [val, rare];
 for (const p of PRESETS) PRESET_CLS[mechStats(p).cls].push(p);
@@ -3411,6 +4214,9 @@ const GLYPH = {
   warn: '<path class="h" d="M24 5l20 36H4z"/><path d="M24 5l20 36H4z"/><path class="f" d="M22 18h4v12h-4zM22 33h4v4h-4z"/>',
 };
 Object.assign(GLYPH, {
+  'torso.vex': '<path class="h" d="M3 5l14 12h14L45 5l-6 21-15 16L9 26z"/><path d="M3 5l14 12h14L45 5l-6 21-15 16L9 26zM10 13l7 14M38 13l-7 14"/><path class="f" d="M20 21h8l-4 12z"/>',
+  'head.lyn': '<path d="M6 6l12 7h12l12-7-5 19-13 17-13-17zM11 19l11 5M37 19l-11 5"/><path class="f" d="M21 27h6l-3 9z"/>',
+  'torso.drg': '<path class="h" d="M5 15h38v22H5z"/><path d="M5 15h38v22H5zM13 37V15M35 37V15M8 13V7h6v6M34 13V7h6v6M18 29h12M18 33h12"/><path class="f" d="M17 19h14v6H17z"/>',
   'legs.lgt': '<path class="f" d="M17 6h14v4H17z"/><path d="M20 10l-4 12 4 14M28 10l4 12-4 14"/><circle class="f" cx="16" cy="22" r="2"/><circle class="f" cx="32" cy="22" r="2"/><path class="f" d="M13 37h10v4H13zM25 37h10v4H25z"/><path class="t" d="M5 13h6M3 20h6M5 27h5"/>',
   'legs.sup': '<path class="f" d="M4 4h40v7H4z"/><path class="h" d="M6 12h14v20H6zM28 12h14v20H28z"/><path d="M6 12h14v20H6zM28 12h14v20H28zM6 20h14M28 20h14M6 26h14M28 26h14"/><path class="f" d="M2 33h20v10H2zM26 33h20v10H26z"/>',
   'legs.hex': '<ellipse class="h" cx="24" cy="18" rx="10" ry="6"/><ellipse cx="24" cy="18" rx="10" ry="6"/><circle class="f" cx="24" cy="18" r="2.4"/><path d="M15 16L6 10 3 38M33 16l9-6 3 28M14 20l-6 4-2 18M34 20l6 4 2 18M19 23l-3 5v14M29 23l3 5v14"/>',
@@ -3496,16 +4302,40 @@ const LOGO_INKS = ['#1b1e22', '#f1ead9', '#ffb21a', '#ff5a1f', '#b3201a', '#7fe7
 function logoCanvas(px, L = YARD.logo) { const c = document.createElement('canvas'); c.width = c.height = px; drawLogo(c.getContext('2d'), px / 2, px / 2, px / 2 - 2, L); return c; }
 
 /* ============ MECH ============ */
+/* All three owned machines and the model on the command deck carry the same enamel badge.
+   Each drive has a different place for it on the fixed part of the waist. */
+const MECH_BADGE = std({ map: ctex(256, 256, () => {}), roughness: .74, alphaTest: .5 });
+function mechBadge(u, id) {
+  const [y, z, size] = {
+    rap: [.22, 1.37, .94], bip: [.09, 1.41, .9], hvy: [0, 1.85, 1.26], sup: [-.13, 2.25, 1.51], lgt: [.21, .94, .77],
+    quad: [.01, 2.86, 1.07], hex: [.02, 4.69, .96], hov: [1.46, 2.9, .71], trk: [2.39, 3.47, .82],
+  }[id], p = u.hip.parent;
+  mechPlate(p, M.dark, size * 1.07, size * 1.06, .38, 0, y, z - .17, .94, 1);
+  const geo = geoC.badge || (geoC.badge = new THREE.PlaneGeometry(1, 1));
+  const badge = fin(p, new THREE.Mesh(geo, MECH_BADGE), 0, y, z + .035, 0, 0, 0);
+  badge.scale.setScalar(size);
+}
 class Mech {
   constructor(cfg) {
-    this.cfg = { ...cfg }; this.root = new THREE.Group(); this.mats = makeMats(cfg.paint || 0);
+    this.owned = YARD.bays.includes(cfg); this.cfg = { ...cfg }; this.root = new THREE.Group(); this.mats = makeMats(cfg.paint || 0);
     this.gait = { phase: 0, amt: 0, turn: 0, eff: 0, dt: 0, t: 0 }; this.twist = 0; this.pitch = 0; this.t = rand(10); this.onStep = null; this.run = 1; this.build();
   }
+  /* Buffers, panel maps and insignia are shared. Tread maps and moving blade lights belong to a single part. */
+  releaseParts() {
+    for (const part of Object.values(this.slot)) if (part?.userData.disposables) for (const item of part.userData.disposables) item.dispose();
+  }
+  dispose() {
+    this.root.removeFromParent(); this.releaseParts();
+    for (const mt of Object.values(this.mats)) mt.dispose();
+  }
   build() {
+    if (this.slot) this.releaseParts();
     const c = this.cfg, m = this.mats, S = this.slot = {};
+    applyPaint(m, c.paint);
     this.root.clear(); this.tick = [];
-    S.legs = c.legs ? PARTS.legs[c.legs].build(m) : mechCradle(c); this.root.add(S.legs); this.legU = S.legs.userData; this.waist = this.legU.hip;
-    S.torso = c.torso ? PARTS.torso[c.torso].build(m) : null; const a = S.torso && S.torso.userData, fit = (k, cat, side) => a && c[k] ? a[k].add(S[k] = PARTS[cat][c[k]].build(m, side)) : S[k] = null;
+    S.legs = c.legs ? mechFit('legs', c.legs, m) : mechCradle(c); this.root.add(S.legs); this.legU = S.legs.userData; this.waist = this.legU.hip;
+    if (this.owned && c.legs) mechBadge(this.legU, c.legs);
+    S.torso = c.torso ? mechFit('torso', c.torso, m) : null; const a = S.torso && S.torso.userData, fit = (k, cat, side) => a && c[k] ? a[k].add(S[k] = mechFit(cat, c[k], m, side)) : S[k] = null;
     if (S.torso) this.waist.add(S.torso); fit('head', 'head'); fit('armL', 'arm', -1); fit('armR', 'arm', 1); fit('back', 'back');
     this.root.traverse(o => { if (o.userData.tick) this.tick.push(o); });
     this.legU.onStep = L => this.onStep && this.onStep(L);
@@ -3528,8 +4358,25 @@ class Mech {
     if (u.stride && mag > .012) g.phase = (g.phase + dt * e * this.stats.speed * this.run * u.duty / (u.stride * (g.sk || 1) * (this.run > 1 ? 1.25 : 1))) % 1;
     u.anim(g);
     this.waist.rotation.y = this.twist;
-    for (const k of ['armL', 'armR']) { if (!this.slot[k]) continue; const a = this.slot[k].userData; a.recoil = damp(a.recoil, 0, 9, dt); a.fireT = Math.max(0, a.fireT - dt); a.pitch.rotation.x = -this.pitch - a.recoil * .05; a.pitch.position.z = -a.recoil * .35; }
-    if (this.slot.torso) this.slot.torso.rotation.x = Math.sin(this.t * 1.7) * .006;
+    /* Let the shoulders settle on impact while the head and arm cradles keep a steadier line.
+       Animate the neck mount, leaving the head's own broken pose and the crane's lift alone. */
+    const walk = u.stride ? g.eff : 0, stride = Math.sin(g.phase * TAU) * walk;
+    const idle = Math.max(0, 1 - mag * 2) * (1 - g.sag), breathe = Math.sin(this.t * 1.7) * idle;
+    if (this.slot.torso) {
+      const torso = this.slot.torso, neck = torso.userData.head;
+      torso.rotation.x = breathe * .012 + .023 * walk * Math.sin(g.phase * TAU * 2 - .75);
+      torso.rotation.z = .019 * stride - .032 * g.turn;
+      neck.rotation.y = .117 * idle * Math.sin(this.t * .86) + .12 * g.turn;
+      neck.rotation.x = -.61 * this.pitch - torso.rotation.x;
+      neck.rotation.z = -torso.rotation.z;
+    }
+    for (const k of ['armL', 'armR']) {
+      if (!this.slot[k]) continue;
+      const a = this.slot[k].userData;
+      a.recoil = damp(a.recoil, 0, 9, dt); a.fireT = Math.max(0, a.fireT - dt);
+      a.pitch.rotation.x = -this.pitch - a.recoil * .05 + .013 * breathe + stride * a.side * (a.melee ? .12 : .023);
+      a.pitch.position.z = -a.recoil * .35 + stride * a.side * .11;
+    }
     for (const o of this.tick) o.userData.tick(dt, this.t, this);
   }
 }
@@ -3570,7 +4417,7 @@ const labelTex = (w, h, draw) => { const t = ctex(w, h, draw); t.wrapS = t.wrapT
   /* hanging lamps */
   for (const x of [-26, 0, 26]) for (const z of [-42, -14, 14, 42]) { cyl(sc, M.dark, .08, .08, 6, x, H - 9, z); cyl(sc, M.dark, .5, 1.9, 1.3, x, H - 12.4, z, 0, 0, 0, 16); noShadow(cyl(sc, M.white, 1.5, 1.5, .1, x, H - 13.1, z)); }
   sc.add(new THREE.HemisphereLight(0x93a7bd, 0x1c1610, .38));
-  const key = new THREE.SpotLight(0xffe2b8, 2300, 120, .62, .55, 1.6); key.position.set(10, 36, 16); key.target.position.set(0, 4, 0); key.castShadow = true;
+  const key = new THREE.SpotLight(0xffe2b8, 1920, 120, .62, .55, 1.6); key.position.set(10, 36, 16); key.target.position.set(0, 4, 0); key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0004; key.shadow.camera.near = 8; key.shadow.camera.far = 70; sc.add(key, key.target);
   const rim = new THREE.SpotLight(0x6fb4ff, 1900, 130, .7, .7, 1.5); rim.position.set(-8, 30, -48); rim.target.position.set(0, 7, 0); sc.add(rim, rim.target);
   for (const [x, y, z, c, i] of [[-28, 24, 30, 0xffc48a, 620], [28, 24, 30, 0xbfd6ff, 520], [-30, 17, -6, 0xffb070, 460], [30, 17, -6, 0xffb070, 460]]) { const p = new THREE.PointLight(c, i, 95, 1.7); p.position.set(x, y, z); sc.add(p); }
@@ -3619,7 +4466,7 @@ const labelTex = (w, h, draw) => { const t = ctex(w, h, draw); t.wrapS = t.wrapT
   HG.screens = []; for (let i = -1; i <= 1; i++) { box(con, M.dark, 1.9, 1.4, .15, i * 2, 2.9, -.5, -.2, -i * .25); HG.screens.push(noShadow(box(con, M.black, 1.7, 1.2, .05, i * 2 - i * .02, 2.9, -.4, -.2, -i * .25))); }
   const rack = grp(sc, 26, 0, 48, 0, PI, 0), pm = makeMats(0); pm.pri.color.set(0x8b8f94); pm.sec.color.set(0x4b4f55); pm.acc.color.set(0xd9a21b);
   box(rack, M.girder, 30, .5, .5, 0, 9, 0); for (const x of [-15, 0, 15]) box(rack, M.girder, .5, 9, .5, x, 4.5, 0);
-  Object.keys(PARTS.arm).forEach((k, i) => { const a = PARTS.arm[k].build(pm, 1); a.position.set(-13 + i * 4.8, 6.6, .5); rack.add(a); box(rack, M.dark, .2, 2, .2, -12 + i * 4.8, 8, .2); });
+  Object.keys(PARTS.arm).slice(0, 6).forEach((k, i) => { const a = mechFit('arm', k, pm, 1); a.position.set(-13 + i * 4.8, 6.6, .5); rack.add(a); box(rack, M.dark, .2, 2, .2, -12 + i * 4.8, 8, .2); });
   for (let i = 0; i < 4; i++) HG.vents.push(V3([-9, 9, -13, 13][i], .3, [13, 13, -12, -12][i]));
 }
 
@@ -3710,7 +4557,7 @@ class RobotArm {
   HG.syncBerths = () => {
     for (const b of HG.berth) {
       const cfg = YARD.bays[b.n], act = b.n === YARD.act, n = bayParts(cfg), show = !act && n > 0, k = show ? JSON.stringify(cfg) : '';
-      if (k !== b.k) { b.k = k; if (b.mech) { sc.remove(b.mech.root); for (const m of Object.values(b.mech.mats)) m.dispose(); } b.mech = show ? new Mech(cfg) : null; if (b.mech) { b.mech.root.position.set(b.x, .13, b.z); b.mech.root.rotation.y = -b.s * Z; noShadow(b.mech.root); sc.add(b.mech.root); } }
+      if (k !== b.k) { b.k = k; if (b.mech) b.mech.dispose(); b.mech = show ? new Mech(cfg) : null; if (b.mech) { b.mech.root.position.set(b.x, .13, b.z); b.mech.root.rotation.y = -b.s * Z; noShadow(b.mech.root); sc.add(b.mech.root); } }
       const rd = n ? mechReady(cfg) : null; b.sign(`BAY ${b.n + 1}${n ? ' · ' + cfg.name : ''}`, !n ? 'EMPTY' : act ? 'ON THE ASSEMBLY STAND' : rd.ok ? `${rd.st.cls} · ${rd.st.tons.toFixed(0)} T · READY` : 'INCOMPLETE', !n ? '#8b8474' : act ? '#8dff6a' : rd.ok ? '#9fe9ff' : '#ff5a1f');
     }
   };
@@ -3739,7 +4586,7 @@ const setStatus = (s, b) => { $('status').textContent = s; $('status').classList
 const setGang = e => HG.gang.forEach(g => g.ext = e);
 const setDoor = k => { HG.doorOpen = k; HG.door.position.y = k * 30.6; HG.doorLight.intensity = k * 2.6; HG.shaft.material.opacity = k * .05; };
 
-const orb = { th: .62, ph: 1.36, r: 38, ty: 7.5, cine: false, idle: 0, pos: V3(20, 9, 30), look: V3(0, 7, 0), cPos: V3(), cLook: V3() };
+const orb = { th: .58, ph: 1.39, r: 0, fit: 20, ty: 7.5, cine: false, idle: 0, pos: V3(20, 9, 30), look: V3(0, 7, 0), cPos: V3(), cLook: V3() };
 {
   const cv = $('gl'); let btn = -1, px = 0, py = 0;
   cv.addEventListener('pointerdown', e => { if (mode !== 'hangar') return; btn = e.button; px = e.clientX; py = e.clientY; cv.setPointerCapture(e.pointerId); orb.idle = 0; });
@@ -3748,7 +4595,7 @@ const orb = { th: .62, ph: 1.36, r: 38, ty: 7.5, cine: false, idle: 0, pos: V3(2
     if (btn === 0) { orb.th -= dx * .005; orb.ph = clamp(orb.ph - dy * .004, .35, 1.53); } else orb.ty = clamp(orb.ty + dy * .04, 2, 20);
   });
   cv.addEventListener('pointerup', () => btn = -1); cv.addEventListener('contextmenu', e => e.preventDefault());
-  cv.addEventListener('wheel', e => { if (mode !== 'hangar') return; e.preventDefault(); orb.r = clamp(orb.r * (1 + Math.sign(e.deltaY) * .08), 13, 62); orb.idle = 0; }, { passive: false });
+  cv.addEventListener('wheel', e => { if (mode !== 'hangar') return; e.preventDefault(); orb.r = clamp((orb.r || orb.fit) * (1 + Math.sign(e.deltaY) * .08), 13, 62); orb.idle = 0; }, { passive: false });
 }
 function armsTarget(b, weld = true, sideOnly = 0) {
   for (const a of HG.arms) {
@@ -3823,7 +4670,7 @@ async function switchBay(i) {
   setStatus(has ? `LIFT CYCLE — RETRIEVING ${to.name || 'UNIT'} FROM BAY ${i + 1}` : `LIFT CYCLE — BAY ${i + 1} IS EMPTY`, true); refreshUI();
   await indexTable(); let D = player.height + 2; steamRing(); sfx.play('servoDn');
   await tween(1.6, k => { player.root.position.y = MECH_Y - k * D; HG.lift.position.y = .1 - k * D; }, ease.in);
-  YARD.act = i; player.cfg = to; applyPaint(player.mats, to.paint); player.build(); HG.syncBerths(); D = player.height + 2; sfx.play('servo');
+  YARD.act = i; player.cfg = to; player.build(); HG.syncBerths(); D = player.height + 2; sfx.play('servo');
   await tween(1.9, k => { player.root.position.y = MECH_Y - (1 - k) * D; HG.lift.position.y = .1 - (1 - k) * D; }, ease.out);
   steamRing(18); sfx.play('clang'); if (has) { armsTarget(player.slotBox(to.torso ? 'torso' : 'legs'), true); await wait(1.1); armsTarget(null); }
   setGang(1); busy = false; mechName = bayTitle(); setStatus(has ? 'STAND READY — ' + mechName : `BAY ${i + 1} EMPTY — BUILD FROM STORES`); yardChanged(); refreshUI();
@@ -3832,7 +4679,7 @@ function deployLabel(rd = mechReady(player.cfg, CO.active && CO.active.biome, CO
 const randomConfig = () => { const c = { paint: Math.floor(rand(PAINTS.length)) }; for (const s of SLOTS) c[s] = pick(Object.keys(PARTS[CAT[s]])); return c; };
 function paintMech(i) {
   if (busy) return; player.setPaint(i); const p = new THREE.Color(PAINTS[i].pri); sfx.play('steam');
-  for (let k = 0; k < 60; k++) { const a = rand(TAU), r = rand(3, 6); HG.fx.smoke.emit(Math.sin(a) * r, rand(2, player.height), Math.cos(a) * r, -Math.sin(a) * 2, rand(-.3, .6), -Math.cos(a) * 2, rand(.8, 1.6), rand(1.5, 3), p.r, p.g, p.b, .35, 0, 1.5, 1.5); }
+  for (let k = 0; k < 36; k++) { const a = rand(TAU), r = rand(3, 6); HG.fx.smoke.emit(Math.sin(a) * r, rand(2, player.height), Math.cos(a) * r, -Math.sin(a) * 2, rand(-.3, .6), -Math.cos(a) * 2, rand(.32, .76), rand(1.1, 2.7), p.r, p.g, p.b, .24, 0, 1.5, 1.5); }
   refreshUI();
 }
 /* actuator check: twist, aim, march in place, dry-fire */
@@ -3862,7 +4709,10 @@ function updateHangar(dt, t) {
   if (!orb.cine) {
     orb.idle += dt; if (orb.idle > 6) orb.th += Math.cos(t * .11) * dt * .03;
     const sp = Math.sin(orb.ph), mid = player.height * .5 + .5;
-    orb.look.set(0, lerp(mid, orb.ty, .5), 0); orb.pos.set(clamp(orb.r * sp * Math.sin(orb.th), -42, 42), Math.max(1.6, orb.look.y + orb.r * Math.cos(orb.ph)), clamp(orb.r * sp * Math.cos(orb.th), -60, 62));
+    const gap = Math.max(.67, (innerWidth - 600) / innerHeight);
+    orb.fit = Math.max(17, player.height * 1.67, player.radius * 3.1 / gap);
+    const r = orb.r || orb.fit;
+    orb.look.set(0, mid + (orb.ty - 7.5) * .5, 0); orb.pos.set(clamp(r * sp * Math.sin(orb.th), -42, 42), Math.max(1.6, orb.look.y + r * Math.cos(orb.ph)), clamp(r * sp * Math.cos(orb.th), -60, 62));
   }
   orb.cPos.lerp(orb.pos, 1 - Math.exp(-(orb.cine ? 1.6 : 6) * dt)); orb.cLook.lerp(orb.look, 1 - Math.exp(-(orb.cine ? 2.5 : 6) * dt));
   cam.position.copy(orb.cPos); cam.lookAt(orb.cLook);
@@ -4702,7 +5552,13 @@ function killEnt(e, owner) {
   if (e.blast) { explode(FD.fx, at, 3.4); splash(at, e.blast, 70, 0); splash(at, e.blast, 70, 1); }
   if (e.onKill) e.onKill(e, owner);
   if (e.kind === 'drone' || e.nw) { if (e.crash) e.crash(owner); else FD.scene.remove(e.obj); return; }
-  e.obj.traverse(c => { if (c.material && c.material.emissive && !c.userData.dk) { c.material = c.material.clone(); c.material.color.multiplyScalar(.3); c.material.emissiveIntensity = 0; c.userData.dk = 1; } });
+  e.obj.traverse(c => {
+    const mt = c.material;
+    if (!mt || !mt.emissive || c.userData.dk) return;
+    c.material = mt.clone();
+    if (mt.ink) c.material.onBeforeCompile = mt.onBeforeCompile;   /* keep the wreck's paint under the soot */
+    c.material.color.multiplyScalar(.3); c.material.emissiveIntensity = 0; c.userData.dk = 1;
+  });
   /* (a vehicle that was trodden on does not keel over: it is pressed flat where it stood. 165_stomp.js) */
   const r0 = e.obj.rotation.x, y0 = e.obj.position.y, dir = Math.random() < .5 ? 1 : -1, fall = e.squash ? 0 : e.kind === 'mech' ? 1.35 : e.kind === 'struct' ? .05 : .25, dy = e.kind === 'mech' ? 1.8 : e.kind === 'struct' ? -e.cy * .7 : 0;
   tween(1.5, k => { e.obj.rotation.x = r0 + dir * fall * k; e.obj.position.y = y0 + dy * k; if (k > .95 && !e.thud) { e.thud = 1; puff(FD.fx, e.pos, 14, 4, .5, .4, 2, 6); sfx.play('step', 1.4); } }, ease.in);
@@ -7659,7 +8515,7 @@ HQ.P.p0 = mkPerson(PILOTS[0].ch, 7.4, 7.2, -2.4, 'pilot0'); HQ.P.p1 = mkPerson(P
   }; dh.co = dh.brain(dh);
   HQ.crowd.clampFn = h => { const p = h.g.position, door = p.x > 9.7 && p.x < 11.5; p.x = clamp(p.x, -12.5, 12.5); p.z = clamp(p.z, door ? -13 : -9.55, 9.6); if (p.z < -9.55) p.x = clamp(p.x, 10, 11.2); };
 }
-HQ.setMini = () => { const k = JSON.stringify(player.cfg); if (HQ.miniK === k) return; HQ.miniK = k; if (HQ.mini) HQ.desk.remove(HQ.mini.root); HQ.mini = new Mech(player.cfg); HQ.mini.root.scale.setScalar(.055); HQ.mini.root.position.y = .08; noShadow(HQ.mini.root); HQ.desk.add(HQ.mini.root); };
+HQ.setMini = () => { const k = JSON.stringify(player.cfg); if (HQ.miniK === k) return; HQ.miniK = k; if (HQ.mini) HQ.mini.dispose(); HQ.mini = new Mech(player.cfg); HQ.mini.root.scale.setScalar(.055); HQ.mini.root.position.y = .08; noShadow(HQ.mini.root); HQ.desk.add(HQ.mini.root); };
 /* a contract contact appears as a hologram on the comm pedestal */
 function showContact(ch) { removeContact(); HUM.holo.uniforms.uCol.value.set(ch.col); HQ.padGlow.emissive.set(ch.col); HQ.padGlow.emissiveIntensity = 3; const p = HQ.contact = mkPerson(ch, -7, 6, 2.3, 'suit', true); HQ.people.push(p); HQ.talk = p; hq.focus = { pos: V3(-4.1, 1.95, 3.9), look: V3(-7, 1.3, 6) }; }
 function removeContact() { const p = HQ.contact; if (!p) return; HQ.crowd.remove(p); p.dispose(); HQ.people.splice(HQ.people.indexOf(p), 1); HQ.contact = null; HQ.padGlow.emissiveIntensity = .4; }
@@ -12424,21 +13280,107 @@ function dealRows() {
   const lot = dealLot();
   return PRESETS.map((P0, p) => { const cfg = dealCfg(p), st = mechStats(cfg), e = lot.find(e => e.p === p); return { p, cfg, st, role: P0.role, lot: !!e, tag: e ? e.tag || 'ON THE LOT' : 'BUILT TO ORDER', price: e ? e.price : dealRound(dealList(cfg) * DEAL_K.order) }; });
 }
-/* a picture of the machine, taken once: it is stood in a small studio and drawn through the same chain as everything else, then copied off the canvas before the room draws over it */
-const dealPic = {};
+/* The lot photos and live inspections use the same studio and lights. */
+const dealPic = {}, DEAL_VIEW = { mech: null };
+function dealStudio() {
+  if (dealStudio.S) return dealStudio.S;
+  const sc = new THREE.Scene(), cv = document.createElement('canvas'); cv.width = 240; cv.height = 264;
+  sc.background = new THREE.Color(0x141b24); sc.environment = ENV; sc.fog = new THREE.Fog(0x141b24, 45, 85);
+  sc.add(new THREE.HemisphereLight(0xdfe8f6, 0x675847, 1.12));
+  const sun = new THREE.DirectionalLight(0xffedd0, 3.3); sun.position.set(26, 40, 26); sc.add(sun);
+  Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 21, bottom: -10, near: 20, far: 85 });
+  sun.shadow.camera.updateProjectionMatrix(); sun.shadow.mapSize.set(1024, 1024); sun.shadow.normalBias = .028; sun.shadow.bias = -.0005;
+  const rim = new THREE.DirectionalLight(0x79caff, 3.5); rim.position.set(-22, 18, -24); sc.add(rim);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(125, 64), matFloor({ color: 0x202933, roughness: .94 }));
+  floor.rotation.x = -PI / 2; floor.receiveShadow = true; sc.add(floor);
+  const map = ctex(1024, 1024, g => {
+    g.translate(512, 512);
+    const shade = g.createRadialGradient(0, 0, 0, 0, 0, 470);
+    shade.addColorStop(0, '#070a0c'); shade.addColorStop(1, '#34404c'); g.fillStyle = shade; g.fillRect(-512, -512, 1024, 1024);
+    for (const r of [390, 462, 492, 500]) { g.strokeStyle = r === 462 ? '#ac722a' : '#202732'; g.lineWidth = r === 462 ? 4 : 7; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); }
+    for (let i = 0; i < 120; i++) { g.rotate(TAU / 120); g.fillStyle = i % 5 ? '#57636b' : '#d19135'; g.fillRect(-2, 468, i % 5 ? 4 : 8, i % 5 ? 8 : 18); }
+  });
+  const pad = new THREE.Mesh(new THREE.CircleGeometry(8, 100), matFloor({ map, roughness: .88, metalness: .35 }));
+  pad.rotation.x = -PI / 2; pad.position.y = .012; pad.receiveShadow = true; sc.add(pad);
+  return dealStudio.S = { sc, sun, cv, g: cv.getContext('2d'), cam: new THREE.PerspectiveCamera(26, 1, .1, 300) };
+}
 function dealShot(p) {
   if (dealPic[p]) return dealPic[p];
-  const S = dealShot.S || (dealShot.S = (() => {
-    const sc = new THREE.Scene(), cv = document.createElement('canvas'); cv.width = 240; cv.height = 264; sc.background = new THREE.Color(0x1b232b); sc.environment = ENV; sc.add(new THREE.HemisphereLight(0xdfe8f6, 0x4a4034, 1.9));
-    const sun = new THREE.DirectionalLight(0xfff0d8, 3.6); sun.position.set(20, 40, 30); sc.add(sun); const rim = new THREE.DirectionalLight(0x7fd8ff, 1.2); rim.position.set(-30, 18, -24); sc.add(rim);
-    const fl = new THREE.Mesh(new THREE.CircleGeometry(60, 40), std({ color: 0x46505a, roughness: .9, metalness: .1 })); fl.rotation.x = -PI / 2; sc.add(fl);
-    return { sc, cv, g: cv.getContext('2d'), cam: new THREE.PerspectiveCamera(26, 1, .1, 900) };
-  })());
-  const gl = renderer.domElement, m = new Mech(dealCfg(p)), bb = new THREE.Box3().setFromObject(m.root), h = m.height, wide = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z), d = Math.max(h, wide * 1.12) * 2.3 + 5, a = .62; m.update(.016); S.sc.add(m.root); m.root.updateMatrixWorld(true);
-  S.cam.aspect = gl.width / gl.height; S.cam.updateProjectionMatrix(); S.cam.position.set(Math.sin(a) * d, h * .6, Math.cos(a) * d); S.cam.lookAt(0, h * .47, 0); POST.draw(S.sc, S.cam, .2);
-  const sh = gl.height, sw = Math.min(gl.width, sh * S.cv.width / S.cv.height); S.g.drawImage(gl, (gl.width - sw) / 2, 0, sw, sh, 0, 0, S.cv.width, S.cv.height);
-  S.sc.remove(m.root); for (const mt of Object.values(m.mats)) mt.dispose(); POST.kick();
-  return dealPic[p] = S.cv.toDataURL('image/jpeg', .86);
+  const S = dealStudio(), gl = renderer.domElement, m = new Mech(dealCfg(p));
+  m.root.rotation.y = -.38; S.sc.add(m.root);
+  /* Fit the actual pose to the portrait crop, including asymmetric, forward-reaching arms. */
+  const b = new THREE.Box3().setFromObject(m.root, true), mid = b.getCenter(V3()), size = b.getSize(V3());
+  const sh = Math.min(gl.height, gl.width * 1.1), sw = sh / 1.1;
+  const d = Math.max(size.y, size.x * 1.1) * 2.36 * gl.height / sh + b.max.z;
+  S.sc.fog.near = d + 9; S.sc.fog.far = d + 39;
+  S.sun.castShadow = CFG.shadow; S.cam.aspect = gl.width / gl.height; S.cam.updateProjectionMatrix();
+  S.cam.position.set(mid.x, mid.y + m.height * .26, d); S.cam.lookAt(mid.x, mid.y, 0); POST.draw(S.sc, S.cam, .25);
+  S.g.drawImage(gl, (gl.width - sw) / 2, (gl.height - sh) / 2, sw, sh, 0, 0, S.cv.width, S.cv.height);
+  m.dispose(); POST.kick();
+  return dealPic[p] = S.cv.toDataURL('image/jpeg', .91);
+}
+/* An inspection borrows the renderer, never a bay. Paint samples only affect the display model. */
+function dealInspect(rows, index) {
+  const v = DEAL_VIEW, dlg = $('dealView'), S = dealStudio(), samples = $('dealSamples');
+  Object.assign(v, { angle: -.46, tilt: .09, zoom: 1, walk: false, spin: false });
+  S.sun.castShadow = CFG.shadow;
+  samples.replaceChildren(...Array.from($('paints').children, b => b.cloneNode(true)));
+  const paint = i => {
+    v.mech.setPaint(i); $('dealPaint').textContent = PAINTS[i].n;
+    Array.from(samples.children).forEach((b, j) => { b.classList.toggle('on', i === j); b.setAttribute('aria-pressed', i === j); });
+  };
+  Array.from(samples.children).forEach((b, i) => b.onclick = () => paint(i));
+  const show = step => {
+    if (v.mech) v.mech.dispose();
+    index = (index + step + rows.length) % rows.length;
+    const r = rows[index], m = v.mech = new Mech(r.cfg); S.sc.add(m.root);
+    $('dealIndex').textContent = 'MECH DEALER  //  ' + String(index + 1).padStart(2, '0') + ' / ' + rows.length;
+    $('dealName').textContent = r.cfg.name;
+    $('dealClass').textContent = [r.st.cls, r.st.tons.toFixed(0) + ' T', r.role].join(' · ');
+    $('dealClass').style.color = DEAL_CLS[r.st.cls];
+    paint(r.cfg.paint); sfx.play('ui');
+  };
+  const toggle = (key, on) => {
+    v[key] = on;
+    const b = $(key === 'walk' ? 'dealWalk' : 'dealSpin'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+  };
+  $('dealPrev').onclick = () => show(-1); $('dealNext').onclick = () => show(1);
+  $('dealWalk').onclick = () => toggle('walk', !v.walk); $('dealSpin').onclick = () => toggle('spin', !v.spin);
+  $('dealClose').onclick = () => dlg.close();
+  dlg.onkeydown = e => {
+    e.stopPropagation();
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); show(e.key === 'ArrowLeft' ? -1 : 1); }
+  };
+  let x, y;
+  dlg.onpointerdown = e => {
+    if (e.target !== dlg) return;
+    dlg.setPointerCapture(e.pointerId); x = e.clientX; y = e.clientY; toggle('spin', false);
+  };
+  dlg.onpointermove = e => {
+    if (!dlg.hasPointerCapture(e.pointerId)) return;
+    v.angle += (e.clientX - x) * .009; v.tilt = clamp(v.tilt + (e.clientY - y) * .007, -.11, 1.35);
+    x = e.clientX; y = e.clientY;
+  };
+  dlg.onwheel = e => { e.preventDefault(); v.zoom = clamp(v.zoom * Math.exp(e.deltaY * .001), .47, 1.6); };
+  dlg.onclose = () => {
+    v.mech.dispose(); v.mech = null; document.body.classList.remove('inspecting'); POST.kick();
+  };
+  if (ST.mArm) { ST.mArm = null; dealDraw(); }
+  toggle('walk', false); toggle('spin', false); show(0);
+  document.body.classList.add('inspecting'); dlg.showModal();
+}
+function dealFrame(dt) {
+  const v = DEAL_VIEW, m = v.mech, S = dealStudio(), cam = S.cam;
+  m.gait.amt = damp(m.gait.amt, v.walk ? .85 : 0, 5, dt); m.update(dt);
+  if (v.spin) v.angle -= dt * .38;
+  m.root.rotation.y = v.angle;
+  cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
+  /* From above, the footprint fills the frame. Allow for the outward swing of the long radial legs. */
+  const wide = m.legU.legs.length > 2, spread = wide ? 1 + 1.9 * Math.sin(v.tilt * 1.9) : 1.55 * Math.max(0, Math.sin(v.tilt) - .08);
+  const d = (Math.max(2.65 * m.height + m.radius * spread, 5.3 * m.radius / cam.aspect) + 2.5) * v.zoom, y = m.height * .49;
+  cam.position.set(0, Math.max(.8, y + d * Math.sin(v.tilt)), d * Math.cos(v.tilt)); cam.lookAt(0, y, 0);
+  S.sc.fog.near = d + 9; S.sc.fog.far = d + 39;
+  POST.scene = S.sc; POST.camera = cam; POST.strength = .31;
 }
 /* where a bought machine goes: the first bay with nothing in it, or -1 for crates in stores */
 const dealBay = () => YARD.bays.findIndex(b => !bayParts(b));
@@ -12447,7 +13389,7 @@ function dealBuy(r) {
   if (i < 0) { for (const s of SLOTS) if (r.cfg[s]) invAdd(CAT[s] + '.' + r.cfg[s], 1); if (r.cfg.sinks) invAdd('gear.sink', r.cfg.sinks); ST.mSaid = `${r.cfg.name} DELIVERED IN CRATES — 6 PARTS${r.cfg.sinks ? ` AND ${r.cfg.sinks} HEAT SINKS` : ''} ARE IN STORES. CLEAR A BAY AND FIT THEM`; }
   else {
     Object.assign(YARD.bays[i], cleanBay(r.cfg)); ST.mSaid = `${r.cfg.name} DELIVERED TO BAY ${i + 1} — ASSEMBLED, FUELLED AND READY`;
-    if (i === YARD.act) { applyPaint(player.mats, player.cfg.paint); player.build(); mechName = bayTitle(); if (HQ.setMini) HQ.setMini(); if (mode === 'hangar') setStatus('STAND READY — ' + mechName); }
+    if (i === YARD.act) { player.build(); mechName = bayTitle(); if (HQ.setMini) HQ.setMini(); if (mode === 'hangar') setStatus('STAND READY — ' + mechName); }
   }
   news(`${YARD.name} took delivery of a ${r.st.cls.toLowerCase()} ${r.cfg.name} from the dealer.`); yardChanged(); return true;
 }
@@ -12465,14 +13407,15 @@ function dealDraw() {
   const chip = (l, v, d) => `<span>${l} <b>${v}</b>${d || ''}</span>`, dl = (a, b, dir, dp) => ref ? fitDelta(a - b, dir, dp) : '', part = (cfg, s) => itemInfo(CAT[s] + '.' + cfg[s]).name, arm = ST.mArm && ST.mArm.until > performance.now() ? ST.mArm.p : -1;
   $('stGrid').innerHTML = L.map(r => {
     const st = r.st, c = r.cfg, col = DEAL_CLS[st.cls] || '#ffb21a', lim = CO.active && CO.active.cap && st.tons > CO.active.cap + .049;
-    return `<div class="mk${r.lot ? ' lot' : ''}" style="--c:${col}"><img src="${dealShot(r.p)}" alt="${c.name}" width="120" height="132">
+    return `<div class="mk${r.lot ? ' lot' : ''}" style="--c:${col}"><button data-look="${r.p}" aria-label="Inspect ${c.name}"><img src="${dealShot(r.p)}" alt="" width="120" height="132">INSPECT</button>
 <div class="ib"><b>${c.name}</b><u${r.lot ? '' : ' class="ord"'}>${r.tag}</u><small><span style="color:${col}">${st.cls} · ${st.tons.toFixed(0)} T</span> · ${r.role}</small>
 <div class="ch">${chip('ARMOR', st.armor, dl(st.armor, ref && ref.armor, 1, 0))}${chip('FIREPOWER', st.fire.toFixed(0) + ' dps', dl(st.fire, ref && ref.fire, 1, 0))}${chip('SPEED', kph(st).toFixed(0) + ' kph', dl(kph(st), ref && kph(ref), 1, 0))}${chip('HEAT / COOLING', st.heat.toFixed(1) + ' / ' + st.cool.toFixed(1))}${chip('SPRINT', sprintFor(st).toFixed(0) + ' s')}${st.jets ? chip('JUMP', 'JETS') : ''}${st.fx === 'shield' ? chip('SHIELD', '30%') : ''}${st.fx === 'ecm' ? chip('ECM', 'YES') : ''}</div>
 <div class="mkl">${part(c, 'armL')} <i>+</i> ${part(c, 'armR')} <i>+</i> ${part(c, 'back')}<br><span>${part(c, 'legs')} · ${part(c, 'torso')} · ${part(c, 'head')} · ${c.sinks} heat sinks</span>${lim ? `<br><em>Over the ${CO.active.cap} t limit of the contract you have signed</em>` : ''}</div></div>
 <div class="ia"><u>${fmt(r.price)}</u><small>${r.lot ? 'parts at list ' + fmt(dealList(c)) : 'order · +' + Math.round((DEAL_K.order - 1) * 100) + '%'}</small><button data-p="${r.p}" class="${arm === r.p ? 'on' : ''}" ${CO.cb < r.price ? 'disabled' : ''}>${CO.cb < r.price ? 'CANNOT AFFORD' : arm === r.p ? 'CONFIRM PURCHASE' : bay >= 0 ? `BUY — TO BAY ${bay + 1}` : 'BUY — CRATED'}</button></div></div>`;
   }).join('') || '<p class="nil">Nothing in that class.</p>';
+  $('stGrid').querySelectorAll('button[data-look]').forEach(b => b.onclick = () => dealInspect(L, L.findIndex(r => r.p === +b.dataset.look)));
   /* a machine is the price of several contracts: the first press arms the button, the second buys */
-  $('stGrid').querySelectorAll('button').forEach(b => b.onclick = () => {
+  $('stGrid').querySelectorAll('button[data-p]').forEach(b => b.onclick = () => {
     const p = +b.dataset.p, r = all.find(r => r.p === p); if (!r) return;
     if (arm !== p) { ST.mArm = { p, until: performance.now() + 6000 }; sfx.play('ui'); dealDraw(); return setTimeout(() => { if (ST.open && ST.mode === 'mech') dealDraw(); }, 6100); }
     ST.mArm = null; if (!dealBuy(r)) return sfx.play('deny'); sfx.play('ok'); sfx.play('clang'); dealDraw();
@@ -12483,6 +13426,10 @@ function dealDraw() {
 const SET = { open: false, tab: 'audio', found: false, wipe: false, msg: '', bad: false, pv: -1, pvT: 0, q: '', sec: '' };
 /* paint the company name and emblem wherever they appear */
 function brandSync() {
+  if (MECH_BADGE.userData.version !== YARD.logoV) {
+    const g = MECH_BADGE.map.image.getContext('2d'); g.clearRect(0, 0, 256, 256); drawLogo(g, 128, 128, 119);
+    MECH_BADGE.map.needsUpdate = true; MECH_BADGE.userData.version = YARD.logoV;
+  }
   document.querySelectorAll('.ttl').forEach(t => { t.querySelector('b').textContent = YARD.name; const g = t.querySelector('canvas').getContext('2d'); g.clearRect(0, 0, 100, 100); drawLogo(g, 50, 50, 47); });
   document.title = YARD.name === CO_DEF_NAME ? GAME_NAME : YARD.name + ' — ' + GAME_NAME; if (HG.brand) HG.brand(); CO.dirty = true;
 }
@@ -12494,7 +13441,7 @@ function gfxApply() {
 /* swap the whole company for another: a fresh start (null) or an imported save */
 function gameApply(s) {
   if (dlgCur) dlgClose(); tutEnd(); yardApply(s); tutApply(s); talApply(s); ledgerApply(s); pilotsApply(s); boardApply(s); storyApply(s); barApply(s);
-  player.cfg = YARD.bays[YARD.act]; applyPaint(player.mats, player.cfg.paint); player.build(); mechName = bayTitle(); HG.armT = 0; HG.syncBerths(); if (HQ.setMini) HQ.setMini();
+  player.cfg = YARD.bays[YARD.act]; player.build(); mechName = bayTitle(); HG.armT = 0; HG.syncBerths(); if (HQ.setMini) HQ.setMini();
   brandSync(); saveCO(); setStatus(bayParts(player.cfg) ? 'STAND READY — ' + mechName : 'STAND EMPTY'); if (mode === 'hangar') { refreshUI(); renderHangarContract(); } else if (mode === 'hq') renderDetail();
 }
 function saveExport() {
@@ -12797,7 +13744,16 @@ const STATS = [['TONNAGE', s => s.tons, 110, v => v.toFixed(0) + ' t'], ['ARMOR'
     const open = () => { if (busy || d.classList.contains('lock')) return sfx.play('deny'); sfx.play('ui'); storesOpen({ mode: 'fit', slot: s }); }; d.querySelector('.si').onclick = open; d.querySelector('.sn').onclick = open; d.querySelector('.sx').onclick = () => { sfx.play('ui'); fitPart(s, null); };
   }
   { const d = document.createElement('div'); d.className = 'slot sk'; d.innerHTML = `<label>HEAT SINKS</label><button class="si">${iconSvg('gear.sink', 26)}</button><div class="sn" id="sinkN"></div><span><button id="sinkDn">−</button><button id="sinkUp">+</button></span>`; $('slots').appendChild(d); $('sinkDn').onclick = () => fitSinks(-1); $('sinkUp').onclick = () => fitSinks(1); d.querySelector('.si').onclick = () => fitSinks(1); }
-  PAINTS.forEach((p, i) => { const b = document.createElement('button'); b.style.background = `linear-gradient(135deg,#${p.pri.toString(16).padStart(6, '0')} 60%,#${p.acc.toString(16).padStart(6, '0')} 60%)`; b.title = p.n; b.onclick = () => { sfx.play('ui'); if (!busy && i !== player.cfg.paint) tal('y.paint'); paintMech(i); saveCO(); }; $('paints').appendChild(b); });
+  /* Preview the finish without touching the saved bay, the log or the paint counter. */
+  const preview = i => { applyPaint(player.mats, i); $('paintName').textContent = PAINTS[i].n; };
+  PAINTS.forEach((p, i) => {
+    const b = document.createElement('button');
+    b.style.background = `url(${mechSwatch(p)}) center / 100% 100%`; b.setAttribute('aria-label', p.n); b.title = p.n;
+    b.onmouseenter = () => { if (!busy) preview(i); };
+    b.onmouseleave = () => preview(player.cfg.paint);
+    b.onclick = () => { sfx.play('ui'); if (!busy && i !== player.cfg.paint) tal('y.paint'); paintMech(i); saveCO(); };
+    $('paints').appendChild(b);
+  });
   for (const [n] of STATS) { const d = document.createElement('div'); d.className = 'st'; d.innerHTML = `<span>${n}</span><i><b></b></i><em></em>`; $('stats').appendChild(d); statEl.push(d); }
   $('mechName').onclick = () => {
     const c = player.cfg; if (busy || !bayParts(c) || $('mechName').firstChild.tagName === 'INPUT') return; const i = document.createElement('input'); i.value = c.name; i.maxLength = 14; $('mechName').textContent = ''; $('mechName').appendChild(i); i.focus(); i.select();
@@ -12812,7 +13768,7 @@ const STATS = [['TONNAGE', s => s.tons, 110, v => v.toFixed(0) + ' t'], ['ARMOR'
       d.querySelector('.sn').innerHTML = p ? `${p.name}<small>${p.desc}</small>` : `<i>${lock ? 'NEEDS A TORSO' : 'EMPTY'}</i><small>${lock ? 'fit a torso first' : n ? `${n} in stores — click to fit` : 'nothing in stores'}</small>`; d.querySelector('.sx').style.visibility = p ? '' : 'hidden';
     }
     $('sinkN').innerHTML = cfg.torso ? `${st.sinks} / ${st.slots} FITTED<small>${invN('gear.sink')} in stores · +${SINK_COOL} cooling each</small>` : '<i>NEEDS A TORSO</i><small>sinks mount in the torso</small>'; $('sinkDn').disabled = busy || !st.sinks; $('sinkUp').disabled = busy || !cfg.torso || st.sinks >= st.slots || !invN('gear.sink');
-    $('paints').querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === cfg.paint)); $('paintName').textContent = PAINTS[cfg.paint].n;
+    $('paints').querySelectorAll('button').forEach((b, i) => { b.classList.toggle('on', i === cfg.paint); b.setAttribute('aria-pressed', i === cfg.paint); }); $('paintName').textContent = PAINTS[cfg.paint].n;
     STATS.forEach(([n, f, mx, fmt], i) => { const v = f(st); statEl[i].querySelector('b').style.width = clamp(v / mx, 0, 1) * 100 + '%'; statEl[i].querySelector('em').textContent = fmt(v); });
     if (!$('mechName').querySelector('input')) $('mechName').textContent = bayTitle(); $('mechName').title = any ? 'Click to rename' : '';
     $('mechClass').textContent = any ? `BAY ${YARD.act + 1} · ${st.cls}${st.cls === 'INCOMPLETE' ? '' : ' CLASS'} · ${st.tons.toFixed(0)} TONS` : `BAY ${YARD.act + 1} · NOTHING ON THE STAND`;
@@ -13293,7 +14249,8 @@ let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame); const rt = clamp((now - last) / 1000, 0, .05), dt = rt * kcamStep(rt);   /* rt is real time; dt is what the game gets, which the kill camera slows for a second or two (185_kill_cam.js) */ last = now; T += dt; updateTweens(dt); music.update(rt, mode, mode === 'bar' ? BAR.camera : HG.camera, mode === 'bar' ? BAR.jukePos : HG.radioPos, mode === 'field' ? scoreHeat(rt) : 0); if (mode === 'field' && locked) mapTick();
   if (mode === 'field' && commHold && (P.dead || MS.over || !MS.on)) commFree();
-  if (mode === 'intro') introFrame(dt);
+  if (DEAL_VIEW.mech) { tickClock(dt); dealFrame(dt); }
+  else if (mode === 'intro') introFrame(dt);
   else if (mode === 'field') { if (commHold) { if (locked) updateComm(rt); } else if (locked || P.dead || MS.over) { kcamHome(); updateField(dt, T); } kcamShot(); updateCut(rt); POST.scene = FD.scene; POST.camera = FD.camera; POST.strength = FD.glow; }
   else {
     if (!dlgCur && mode !== 'aar') tickClock(dt);

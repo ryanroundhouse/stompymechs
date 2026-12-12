@@ -285,7 +285,13 @@ function killEnt(e, owner) {
   if (e.blast) { explode(FD.fx, at, 3.4); splash(at, e.blast, 70, 0); splash(at, e.blast, 70, 1); }
   if (e.onKill) e.onKill(e, owner);
   if (e.kind === 'drone' || e.nw) { if (e.crash) e.crash(owner); else FD.scene.remove(e.obj); return; }
-  e.obj.traverse(c => { if (c.material && c.material.emissive && !c.userData.dk) { c.material = c.material.clone(); c.material.color.multiplyScalar(.3); c.material.emissiveIntensity = 0; c.userData.dk = 1; } });
+  e.obj.traverse(c => {
+    const mt = c.material;
+    if (!mt || !mt.emissive || c.userData.dk) return;
+    c.material = mt.clone();
+    if (mt.ink) c.material.onBeforeCompile = mt.onBeforeCompile;   /* keep the wreck's paint under the soot */
+    c.material.color.multiplyScalar(.3); c.material.emissiveIntensity = 0; c.userData.dk = 1;
+  });
   /* (a vehicle that was trodden on does not keel over: it is pressed flat where it stood. 165_stomp.js) */
   const r0 = e.obj.rotation.x, y0 = e.obj.position.y, dir = Math.random() < .5 ? 1 : -1, fall = e.squash ? 0 : e.kind === 'mech' ? 1.35 : e.kind === 'struct' ? .05 : .25, dy = e.kind === 'mech' ? 1.8 : e.kind === 'struct' ? -e.cy * .7 : 0;
   tween(1.5, k => { e.obj.rotation.x = r0 + dir * fall * k; e.obj.position.y = y0 + dy * k; if (k > .95 && !e.thud) { e.thud = 1; puff(FD.fx, e.pos, 14, 4, .5, .4, 2, 6); sfx.play('step', 1.4); } }, ease.in);

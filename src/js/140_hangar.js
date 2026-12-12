@@ -34,7 +34,7 @@ const labelTex = (w, h, draw) => { const t = ctex(w, h, draw); t.wrapS = t.wrapT
   /* hanging lamps */
   for (const x of [-26, 0, 26]) for (const z of [-42, -14, 14, 42]) { cyl(sc, M.dark, .08, .08, 6, x, H - 9, z); cyl(sc, M.dark, .5, 1.9, 1.3, x, H - 12.4, z, 0, 0, 0, 16); noShadow(cyl(sc, M.white, 1.5, 1.5, .1, x, H - 13.1, z)); }
   sc.add(new THREE.HemisphereLight(0x93a7bd, 0x1c1610, .38));
-  const key = new THREE.SpotLight(0xffe2b8, 2300, 120, .62, .55, 1.6); key.position.set(10, 36, 16); key.target.position.set(0, 4, 0); key.castShadow = true;
+  const key = new THREE.SpotLight(0xffe2b8, 1920, 120, .62, .55, 1.6); key.position.set(10, 36, 16); key.target.position.set(0, 4, 0); key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0004; key.shadow.camera.near = 8; key.shadow.camera.far = 70; sc.add(key, key.target);
   const rim = new THREE.SpotLight(0x6fb4ff, 1900, 130, .7, .7, 1.5); rim.position.set(-8, 30, -48); rim.target.position.set(0, 7, 0); sc.add(rim, rim.target);
   for (const [x, y, z, c, i] of [[-28, 24, 30, 0xffc48a, 620], [28, 24, 30, 0xbfd6ff, 520], [-30, 17, -6, 0xffb070, 460], [30, 17, -6, 0xffb070, 460]]) { const p = new THREE.PointLight(c, i, 95, 1.7); p.position.set(x, y, z); sc.add(p); }
@@ -83,7 +83,7 @@ const labelTex = (w, h, draw) => { const t = ctex(w, h, draw); t.wrapS = t.wrapT
   HG.screens = []; for (let i = -1; i <= 1; i++) { box(con, M.dark, 1.9, 1.4, .15, i * 2, 2.9, -.5, -.2, -i * .25); HG.screens.push(noShadow(box(con, M.black, 1.7, 1.2, .05, i * 2 - i * .02, 2.9, -.4, -.2, -i * .25))); }
   const rack = grp(sc, 26, 0, 48, 0, PI, 0), pm = makeMats(0); pm.pri.color.set(0x8b8f94); pm.sec.color.set(0x4b4f55); pm.acc.color.set(0xd9a21b);
   box(rack, M.girder, 30, .5, .5, 0, 9, 0); for (const x of [-15, 0, 15]) box(rack, M.girder, .5, 9, .5, x, 4.5, 0);
-  Object.keys(PARTS.arm).forEach((k, i) => { const a = PARTS.arm[k].build(pm, 1); a.position.set(-13 + i * 4.8, 6.6, .5); rack.add(a); box(rack, M.dark, .2, 2, .2, -12 + i * 4.8, 8, .2); });
+  Object.keys(PARTS.arm).slice(0, 6).forEach((k, i) => { const a = mechFit('arm', k, pm, 1); a.position.set(-13 + i * 4.8, 6.6, .5); rack.add(a); box(rack, M.dark, .2, 2, .2, -12 + i * 4.8, 8, .2); });
   for (let i = 0; i < 4; i++) HG.vents.push(V3([-9, 9, -13, 13][i], .3, [13, 13, -12, -12][i]));
 }
 
@@ -174,7 +174,7 @@ class RobotArm {
   HG.syncBerths = () => {
     for (const b of HG.berth) {
       const cfg = YARD.bays[b.n], act = b.n === YARD.act, n = bayParts(cfg), show = !act && n > 0, k = show ? JSON.stringify(cfg) : '';
-      if (k !== b.k) { b.k = k; if (b.mech) { sc.remove(b.mech.root); for (const m of Object.values(b.mech.mats)) m.dispose(); } b.mech = show ? new Mech(cfg) : null; if (b.mech) { b.mech.root.position.set(b.x, .13, b.z); b.mech.root.rotation.y = -b.s * Z; noShadow(b.mech.root); sc.add(b.mech.root); } }
+      if (k !== b.k) { b.k = k; if (b.mech) b.mech.dispose(); b.mech = show ? new Mech(cfg) : null; if (b.mech) { b.mech.root.position.set(b.x, .13, b.z); b.mech.root.rotation.y = -b.s * Z; noShadow(b.mech.root); sc.add(b.mech.root); } }
       const rd = n ? mechReady(cfg) : null; b.sign(`BAY ${b.n + 1}${n ? ' · ' + cfg.name : ''}`, !n ? 'EMPTY' : act ? 'ON THE ASSEMBLY STAND' : rd.ok ? `${rd.st.cls} · ${rd.st.tons.toFixed(0)} T · READY` : 'INCOMPLETE', !n ? '#8b8474' : act ? '#8dff6a' : rd.ok ? '#9fe9ff' : '#ff5a1f');
     }
   };
@@ -203,7 +203,7 @@ const setStatus = (s, b) => { $('status').textContent = s; $('status').classList
 const setGang = e => HG.gang.forEach(g => g.ext = e);
 const setDoor = k => { HG.doorOpen = k; HG.door.position.y = k * 30.6; HG.doorLight.intensity = k * 2.6; HG.shaft.material.opacity = k * .05; };
 
-const orb = { th: .62, ph: 1.36, r: 38, ty: 7.5, cine: false, idle: 0, pos: V3(20, 9, 30), look: V3(0, 7, 0), cPos: V3(), cLook: V3() };
+const orb = { th: .58, ph: 1.39, r: 0, fit: 20, ty: 7.5, cine: false, idle: 0, pos: V3(20, 9, 30), look: V3(0, 7, 0), cPos: V3(), cLook: V3() };
 {
   const cv = $('gl'); let btn = -1, px = 0, py = 0;
   cv.addEventListener('pointerdown', e => { if (mode !== 'hangar') return; btn = e.button; px = e.clientX; py = e.clientY; cv.setPointerCapture(e.pointerId); orb.idle = 0; });
@@ -212,7 +212,7 @@ const orb = { th: .62, ph: 1.36, r: 38, ty: 7.5, cine: false, idle: 0, pos: V3(2
     if (btn === 0) { orb.th -= dx * .005; orb.ph = clamp(orb.ph - dy * .004, .35, 1.53); } else orb.ty = clamp(orb.ty + dy * .04, 2, 20);
   });
   cv.addEventListener('pointerup', () => btn = -1); cv.addEventListener('contextmenu', e => e.preventDefault());
-  cv.addEventListener('wheel', e => { if (mode !== 'hangar') return; e.preventDefault(); orb.r = clamp(orb.r * (1 + Math.sign(e.deltaY) * .08), 13, 62); orb.idle = 0; }, { passive: false });
+  cv.addEventListener('wheel', e => { if (mode !== 'hangar') return; e.preventDefault(); orb.r = clamp((orb.r || orb.fit) * (1 + Math.sign(e.deltaY) * .08), 13, 62); orb.idle = 0; }, { passive: false });
 }
 function armsTarget(b, weld = true, sideOnly = 0) {
   for (const a of HG.arms) {
@@ -287,7 +287,7 @@ async function switchBay(i) {
   setStatus(has ? `LIFT CYCLE — RETRIEVING ${to.name || 'UNIT'} FROM BAY ${i + 1}` : `LIFT CYCLE — BAY ${i + 1} IS EMPTY`, true); refreshUI();
   await indexTable(); let D = player.height + 2; steamRing(); sfx.play('servoDn');
   await tween(1.6, k => { player.root.position.y = MECH_Y - k * D; HG.lift.position.y = .1 - k * D; }, ease.in);
-  YARD.act = i; player.cfg = to; applyPaint(player.mats, to.paint); player.build(); HG.syncBerths(); D = player.height + 2; sfx.play('servo');
+  YARD.act = i; player.cfg = to; player.build(); HG.syncBerths(); D = player.height + 2; sfx.play('servo');
   await tween(1.9, k => { player.root.position.y = MECH_Y - (1 - k) * D; HG.lift.position.y = .1 - (1 - k) * D; }, ease.out);
   steamRing(18); sfx.play('clang'); if (has) { armsTarget(player.slotBox(to.torso ? 'torso' : 'legs'), true); await wait(1.1); armsTarget(null); }
   setGang(1); busy = false; mechName = bayTitle(); setStatus(has ? 'STAND READY — ' + mechName : `BAY ${i + 1} EMPTY — BUILD FROM STORES`); yardChanged(); refreshUI();
@@ -296,7 +296,7 @@ function deployLabel(rd = mechReady(player.cfg, CO.active && CO.active.biome, CO
 const randomConfig = () => { const c = { paint: Math.floor(rand(PAINTS.length)) }; for (const s of SLOTS) c[s] = pick(Object.keys(PARTS[CAT[s]])); return c; };
 function paintMech(i) {
   if (busy) return; player.setPaint(i); const p = new THREE.Color(PAINTS[i].pri); sfx.play('steam');
-  for (let k = 0; k < 60; k++) { const a = rand(TAU), r = rand(3, 6); HG.fx.smoke.emit(Math.sin(a) * r, rand(2, player.height), Math.cos(a) * r, -Math.sin(a) * 2, rand(-.3, .6), -Math.cos(a) * 2, rand(.8, 1.6), rand(1.5, 3), p.r, p.g, p.b, .35, 0, 1.5, 1.5); }
+  for (let k = 0; k < 36; k++) { const a = rand(TAU), r = rand(3, 6); HG.fx.smoke.emit(Math.sin(a) * r, rand(2, player.height), Math.cos(a) * r, -Math.sin(a) * 2, rand(-.3, .6), -Math.cos(a) * 2, rand(.32, .76), rand(1.1, 2.7), p.r, p.g, p.b, .24, 0, 1.5, 1.5); }
   refreshUI();
 }
 /* actuator check: twist, aim, march in place, dry-fire */
@@ -326,7 +326,10 @@ function updateHangar(dt, t) {
   if (!orb.cine) {
     orb.idle += dt; if (orb.idle > 6) orb.th += Math.cos(t * .11) * dt * .03;
     const sp = Math.sin(orb.ph), mid = player.height * .5 + .5;
-    orb.look.set(0, lerp(mid, orb.ty, .5), 0); orb.pos.set(clamp(orb.r * sp * Math.sin(orb.th), -42, 42), Math.max(1.6, orb.look.y + orb.r * Math.cos(orb.ph)), clamp(orb.r * sp * Math.cos(orb.th), -60, 62));
+    const gap = Math.max(.67, (innerWidth - 600) / innerHeight);
+    orb.fit = Math.max(17, player.height * 1.67, player.radius * 3.1 / gap);
+    const r = orb.r || orb.fit;
+    orb.look.set(0, mid + (orb.ty - 7.5) * .5, 0); orb.pos.set(clamp(r * sp * Math.sin(orb.th), -42, 42), Math.max(1.6, orb.look.y + r * Math.cos(orb.ph)), clamp(r * sp * Math.cos(orb.th), -60, 62));
   }
   orb.cPos.lerp(orb.pos, 1 - Math.exp(-(orb.cine ? 1.6 : 6) * dt)); orb.cLook.lerp(orb.look, 1 - Math.exp(-(orb.cine ? 2.5 : 6) * dt));
   cam.position.copy(orb.cPos); cam.lookAt(orb.cLook);

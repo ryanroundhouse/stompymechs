@@ -10,20 +10,22 @@ const PRESETS = [
   { name: 'BULWARK', role: 'SIEGE CRAWLER', legs: 'trk', torso: 'jug', head: 'vis', armL: 'acn', armR: 'mis', back: 'plt', paint: 4 },
   { name: 'SPECTER', role: 'SNIPER', legs: 'bip', torso: 'sti', head: 'arr', armL: 'gau', armR: 'las', back: 'rad', paint: 1 },
 ];
-/* twelve more machines, light to assault. The order is fixed: pilots, wingmen and the story name the first six by number */
+/* More machines, light to assault. The order is fixed: pilots, wingmen and the story name the first six by number */
 PRESETS.push(
-  { name: 'GNAT', role: 'SCOUT', legs: 'lgt', torso: 'wsp', head: 'fly', armL: 'mg1', armR: 'lp1', back: 'ecm', paint: 2 },
+  { name: 'GNAT', role: 'SCOUT', legs: 'lgt', torso: 'wsp', head: 'fly', armL: 'mg1', armR: 'lp1', back: 'ecm', paint: 6 },
   { name: 'FERRET', role: 'SKIRMISHER', legs: 'hov', torso: 'pod', head: 'mon', armL: 'sr1', armR: 'lp2', back: 'bst', paint: 1 },
-  { name: 'JACKAL', role: 'PUNCHER', legs: 'rap', torso: 'wsp', head: 'kab', armL: 'fs1', armR: 'sg1', back: 'jet', paint: 4 },
+  { name: 'JACKAL', role: 'PUNCHER', legs: 'rap', torso: 'wsp', head: 'kab', armL: 'fs1', armR: 'sg1', back: 'jet', paint: 7 },
   { name: 'LEGIONARY', role: 'TROOPER', legs: 'bip', torso: 'cen', head: 'vis', armL: 'ac2', armR: 'lp2', back: 'snk', paint: 0 },
   { name: 'HOPLITE', role: 'DUELIST', legs: 'bip', torso: 'cen', head: 'kab', armL: 'tb1', armR: 'pr2', back: 'jet', paint: 3 },
   { name: 'FIREDRAKE', role: 'INCINERATOR', legs: 'bip', torso: 'orb', head: 'mon', armL: 'fl2', armR: 'fl2', back: 'snk', paint: 4 },
-  { name: 'STORMCROW', role: 'DISRUPTOR', legs: 'bip', torso: 'orb', head: 'arr', armL: 'ar1', armR: 'io1', back: 'rad', paint: 5 },
+  { name: 'STORMCROW', role: 'DISRUPTOR', legs: 'bip', torso: 'orb', head: 'arr', armL: 'ar1', armR: 'io1', back: 'rad', paint: 11 },
   { name: 'ARBITER', role: 'MISSILE BOAT', legs: 'quad', torso: 'bas', head: 'dom', armL: 'lr2', armR: 'lr2', back: 'lrk', paint: 2 },
   { name: 'AUROCHS', role: 'CHARGER', legs: 'hvy', torso: 'rhn', head: 'kab', armL: 'fs2', armR: 'sg3', back: 'plt', paint: 1 },
-  { name: 'CATAPHRACT', role: 'WALKING BATTERY', legs: 'hex', torso: 'brd', head: 'dom', armL: 'ac2', armR: 'ac2', back: 'art', paint: 0 },
+  { name: 'CATAPHRACT', role: 'WALKING BATTERY', legs: 'hex', torso: 'brd', head: 'dom', armL: 'ac2', armR: 'ac2', back: 'art', paint: 10 },
   { name: 'OGRE', role: 'BREACHER', legs: 'hvy', torso: 'rhn', head: 'bnk', armL: 'sw2', armR: 'sg3', back: 'shd', paint: 3 },
   { name: 'GOLIATH', role: 'DREADNOUGHT', legs: 'sup', torso: 'ctd', head: 'skl', armL: 'gs3', armR: 'pr3', back: 'snk', paint: 5 },
+  { name: 'VESPER', role: 'INTERCEPTOR', legs: 'rap', torso: 'vex', head: 'lyn', armL: 'tb1', armR: 'lp2', back: 'jet', paint: 8 },
+  { name: 'DREDGER', role: 'WRECKER', legs: 'hvy', torso: 'drg', head: 'bnk', armL: 'mau', armR: 'sg3', back: 'plt', paint: 9 },
 );
 /* the catalogue by weight class, for whoever has to pick a machine to match a contract */
 const PRESET_CLS = { LIGHT: [], MEDIUM: [], HEAVY: [], ASSAULT: [] };

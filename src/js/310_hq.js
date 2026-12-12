@@ -134,7 +134,7 @@ HQ.P.p0 = mkPerson(PILOTS[0].ch, 7.4, 7.2, -2.4, 'pilot0'); HQ.P.p1 = mkPerson(P
   }; dh.co = dh.brain(dh);
   HQ.crowd.clampFn = h => { const p = h.g.position, door = p.x > 9.7 && p.x < 11.5; p.x = clamp(p.x, -12.5, 12.5); p.z = clamp(p.z, door ? -13 : -9.55, 9.6); if (p.z < -9.55) p.x = clamp(p.x, 10, 11.2); };
 }
-HQ.setMini = () => { const k = JSON.stringify(player.cfg); if (HQ.miniK === k) return; HQ.miniK = k; if (HQ.mini) HQ.desk.remove(HQ.mini.root); HQ.mini = new Mech(player.cfg); HQ.mini.root.scale.setScalar(.055); HQ.mini.root.position.y = .08; noShadow(HQ.mini.root); HQ.desk.add(HQ.mini.root); };
+HQ.setMini = () => { const k = JSON.stringify(player.cfg); if (HQ.miniK === k) return; HQ.miniK = k; if (HQ.mini) HQ.mini.dispose(); HQ.mini = new Mech(player.cfg); HQ.mini.root.scale.setScalar(.055); HQ.mini.root.position.y = .08; noShadow(HQ.mini.root); HQ.desk.add(HQ.mini.root); };
 /* a contract contact appears as a hologram on the comm pedestal */
 function showContact(ch) { removeContact(); HUM.holo.uniforms.uCol.value.set(ch.col); HQ.padGlow.emissive.set(ch.col); HQ.padGlow.emissiveIntensity = 3; const p = HQ.contact = mkPerson(ch, -7, 6, 2.3, 'suit', true); HQ.people.push(p); HQ.talk = p; hq.focus = { pos: V3(-4.1, 1.95, 3.9), look: V3(-7, 1.3, 6) }; }
 function removeContact() { const p = HQ.contact; if (!p) return; HQ.crowd.remove(p); p.dispose(); HQ.people.splice(HQ.people.indexOf(p), 1); HQ.contact = null; HQ.padGlow.emissiveIntensity = .4; }

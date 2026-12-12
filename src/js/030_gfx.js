@@ -159,26 +159,34 @@ const M = {
 
 /* paint schemes — every mech owns its own material set so paint can change live */
 const PAINTS = [
-  { n: 'OLIVE DRAB', pri: 0x5d6b3e, sec: 0x30362a, acc: 0xd9a21b, glow: 0xffa826 },
-  { n: 'DESERT RAT', pri: 0xb89b68, sec: 0x5a4a35, acc: 0x7a2e1c, glow: 0xff7a2a },
-  { n: 'ARCTIC', pri: 0xd5dadd, sec: 0x56626e, acc: 0x1f7fd1, glow: 0x59c8ff },
-  { n: 'CRIMSON GUARD', pri: 0x8e1f1f, sec: 0x2a2224, acc: 0xd8d2c2, glow: 0xff4433 },
-  { n: 'HAZARD', pri: 0xe0a514, sec: 0x25262a, acc: 0x111111, glow: 0xfff06a },
-  { n: 'NIGHT OPS', pri: 0x2d3540, sec: 0x15181c, acc: 0x35d0c0, glow: 0x45ffe0 },
+  { n: 'OLIVE DRAB', pri: 0x879257, sec: 0x394036, acc: 0xffb421, glow: 0xffb32e, pattern: 'wood', patch: 0x58643d, ink: 0x34382c },
+  { n: 'DESERT RAT', pri: 0xe2bf87, sec: 0x655346, acc: 0xba4723, glow: 0xff8627, pattern: 'dune', patch: 0xb3865d, ink: 0x765746 },
+  { n: 'ARCTIC', pri: 0xf2f6f8, sec: 0x536478, acc: 0x2589ef, glow: 0x59c8ff, pattern: 'ice', patch: 0xb8cfe1, ink: 0x869fba },
+  { n: 'CRIMSON GUARD', pri: 0xd42b24, sec: 0x452329, acc: 0xffe3b4, glow: 0xff4433, pattern: 'stripe', patch: 0x7c1717 },
+  { n: 'HAZARD', pri: 0xffbd14, sec: 0x34363c, acc: 0x161821, glow: 0xfff06a, pattern: 'tiger', patch: 0x2e2a27, ink: 0xc46c0b },
+  { n: 'NIGHT OPS', pri: 0x434e63, sec: 0x212938, acc: 0x35d0c0, glow: 0x45ffe0, pattern: 'shard', ink: 0x657890 },
+  { n: 'GULF RUNNER', pri: 0x52bfdf, sec: 0x203853, acc: 0xff6225, glow: 0xffab32, pattern: 'rally', patch: 0xf4efe2 },
+  { n: 'BLACK FLAG', pri: 0x343741, sec: 0x17191e, acc: 0xff4023, glow: 0xff5522, pattern: 'check', patch: 0xeee6ce },
+  { n: 'PORCELAIN', pri: 0xfff5db, sec: 0x1e364c, acc: 0xe6aa48, glow: 0x48e5ff, pattern: 'v', patch: 0x356894 },
+  { n: 'FIRE WATCH', pri: 0xff5819, sec: 0x382e2d, acc: 0xffeebc, glow: 0x78edff, pattern: 'rally' },
+  { n: 'MANTIS', pri: 0x136761, sec: 0x162e38, acc: 0xc2e848, glow: 0xbcff5a, pattern: 'shard', patch: 0x289388 },
+  { n: 'SUPERNOVA', pri: 0x6c42a2, sec: 0x33204f, acc: 0xff6a91, glow: 0xff73ec, pattern: 'tiger', ink: 0xc1488a },
 ];
 function makeMats(pi) {
-  const p = pi && typeof pi === 'object' ? pi : PAINTS[pi] || PAINTS[0];
-  return {
-    pri: std({ color: p.pri, map: TX.panel, metalness: .5, roughness: .6 }),
-    sec: std({ color: p.sec, map: TX.panel, metalness: .6, roughness: .55 }),
-    acc: std({ color: p.acc, metalness: .4, roughness: .5 }),
-    joint: std({ color: 0x2b2e33, metalness: .9, roughness: .35 }),
+  const m = {
+    pri: std({ map: MECH_PLATE }), sec: std({ map: MECH_PLATE }), acc: std({ metalness: .4, roughness: .5 }),
+    joint: std({ color: 0x353e48, metalness: .75, roughness: .4 }),
     blk: std({ color: 0x121315, metalness: .6, roughness: .7 }),
-    glass: std({ color: 0x16303a, metalness: 1, roughness: .07, emissive: p.glow, emissiveIntensity: .22, envMapIntensity: 1.3 }),
-    glow: glowMat(p.glow, 2.4),
+    glass: std({ color: 0x16303a, metalness: .85, roughness: .13, emissiveIntensity: .16, envMapIntensity: 1.3 }),
+    glow: glowMat(0xffffff, 2.1),
   };
+  m.alloy = mechAlloy(m); applyPaint(m, pi); return m;
 }
-function applyPaint(m, pi) { const p = pi && typeof pi === 'object' ? pi : PAINTS[pi] || PAINTS[0]; m.pri.color.set(p.pri); m.sec.color.set(p.sec); m.acc.color.set(p.acc); m.glass.emissive.set(p.glow); m.glow.emissive.set(p.glow); }
+function applyPaint(m, pi) {
+  const p = pi && typeof pi === 'object' ? pi : PAINTS[pi] || PAINTS[0], ink = m.alloy.ink;
+  m.pri.color.set(p.pri); m.sec.color.set(p.sec); m.acc.color.set(p.acc); m.glass.emissive.set(p.glow); m.glow.emissive.set(p.glow);
+  ink.patchCoat.value.set(p.patch ?? p.sec); ink.markCoat.value.set(p.ink ?? p.acc); ink.wrapMap.value = mechInk(p);
+}
 
 /* ============ GEOMETRY HELPERS (parent first, cached geometry) ============ */
 const geoC = {}, UB = new THREE.BoxGeometry(1, 1, 1);

@@ -9,7 +9,16 @@ const STATS = [['TONNAGE', s => s.tons, 110, v => v.toFixed(0) + ' t'], ['ARMOR'
     const open = () => { if (busy || d.classList.contains('lock')) return sfx.play('deny'); sfx.play('ui'); storesOpen({ mode: 'fit', slot: s }); }; d.querySelector('.si').onclick = open; d.querySelector('.sn').onclick = open; d.querySelector('.sx').onclick = () => { sfx.play('ui'); fitPart(s, null); };
   }
   { const d = document.createElement('div'); d.className = 'slot sk'; d.innerHTML = `<label>HEAT SINKS</label><button class="si">${iconSvg('gear.sink', 26)}</button><div class="sn" id="sinkN"></div><span><button id="sinkDn">−</button><button id="sinkUp">+</button></span>`; $('slots').appendChild(d); $('sinkDn').onclick = () => fitSinks(-1); $('sinkUp').onclick = () => fitSinks(1); d.querySelector('.si').onclick = () => fitSinks(1); }
-  PAINTS.forEach((p, i) => { const b = document.createElement('button'); b.style.background = `linear-gradient(135deg,#${p.pri.toString(16).padStart(6, '0')} 60%,#${p.acc.toString(16).padStart(6, '0')} 60%)`; b.title = p.n; b.onclick = () => { sfx.play('ui'); if (!busy && i !== player.cfg.paint) tal('y.paint'); paintMech(i); saveCO(); }; $('paints').appendChild(b); });
+  /* Preview the finish without touching the saved bay, the log or the paint counter. */
+  const preview = i => { applyPaint(player.mats, i); $('paintName').textContent = PAINTS[i].n; };
+  PAINTS.forEach((p, i) => {
+    const b = document.createElement('button');
+    b.style.background = `url(${mechSwatch(p)}) center / 100% 100%`; b.setAttribute('aria-label', p.n); b.title = p.n;
+    b.onmouseenter = () => { if (!busy) preview(i); };
+    b.onmouseleave = () => preview(player.cfg.paint);
+    b.onclick = () => { sfx.play('ui'); if (!busy && i !== player.cfg.paint) tal('y.paint'); paintMech(i); saveCO(); };
+    $('paints').appendChild(b);
+  });
   for (const [n] of STATS) { const d = document.createElement('div'); d.className = 'st'; d.innerHTML = `<span>${n}</span><i><b></b></i><em></em>`; $('stats').appendChild(d); statEl.push(d); }
   $('mechName').onclick = () => {
     const c = player.cfg; if (busy || !bayParts(c) || $('mechName').firstChild.tagName === 'INPUT') return; const i = document.createElement('input'); i.value = c.name; i.maxLength = 14; $('mechName').textContent = ''; $('mechName').appendChild(i); i.focus(); i.select();
@@ -24,7 +33,7 @@ const STATS = [['TONNAGE', s => s.tons, 110, v => v.toFixed(0) + ' t'], ['ARMOR'
       d.querySelector('.sn').innerHTML = p ? `${p.name}<small>${p.desc}</small>` : `<i>${lock ? 'NEEDS A TORSO' : 'EMPTY'}</i><small>${lock ? 'fit a torso first' : n ? `${n} in stores — click to fit` : 'nothing in stores'}</small>`; d.querySelector('.sx').style.visibility = p ? '' : 'hidden';
     }
     $('sinkN').innerHTML = cfg.torso ? `${st.sinks} / ${st.slots} FITTED<small>${invN('gear.sink')} in stores · +${SINK_COOL} cooling each</small>` : '<i>NEEDS A TORSO</i><small>sinks mount in the torso</small>'; $('sinkDn').disabled = busy || !st.sinks; $('sinkUp').disabled = busy || !cfg.torso || st.sinks >= st.slots || !invN('gear.sink');
-    $('paints').querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === cfg.paint)); $('paintName').textContent = PAINTS[cfg.paint].n;
+    $('paints').querySelectorAll('button').forEach((b, i) => { b.classList.toggle('on', i === cfg.paint); b.setAttribute('aria-pressed', i === cfg.paint); }); $('paintName').textContent = PAINTS[cfg.paint].n;
     STATS.forEach(([n, f, mx, fmt], i) => { const v = f(st); statEl[i].querySelector('b').style.width = clamp(v / mx, 0, 1) * 100 + '%'; statEl[i].querySelector('em').textContent = fmt(v); });
     if (!$('mechName').querySelector('input')) $('mechName').textContent = bayTitle(); $('mechName').title = any ? 'Click to rename' : '';
     $('mechClass').textContent = any ? `BAY ${YARD.act + 1} · ${st.cls}${st.cls === 'INCOMPLETE' ? '' : ' CLASS'} · ${st.tons.toFixed(0)} TONS` : `BAY ${YARD.act + 1} · NOTHING ON THE STAND`;

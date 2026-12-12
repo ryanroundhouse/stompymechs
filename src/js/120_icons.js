@@ -37,6 +37,9 @@ const GLYPH = {
   warn: '<path class="h" d="M24 5l20 36H4z"/><path d="M24 5l20 36H4z"/><path class="f" d="M22 18h4v12h-4zM22 33h4v4h-4z"/>',
 };
 Object.assign(GLYPH, {
+  'torso.vex': '<path class="h" d="M3 5l14 12h14L45 5l-6 21-15 16L9 26z"/><path d="M3 5l14 12h14L45 5l-6 21-15 16L9 26zM10 13l7 14M38 13l-7 14"/><path class="f" d="M20 21h8l-4 12z"/>',
+  'head.lyn': '<path d="M6 6l12 7h12l12-7-5 19-13 17-13-17zM11 19l11 5M37 19l-11 5"/><path class="f" d="M21 27h6l-3 9z"/>',
+  'torso.drg': '<path class="h" d="M5 15h38v22H5z"/><path d="M5 15h38v22H5zM13 37V15M35 37V15M8 13V7h6v6M34 13V7h6v6M18 29h12M18 33h12"/><path class="f" d="M17 19h14v6H17z"/>',
   'legs.lgt': '<path class="f" d="M17 6h14v4H17z"/><path d="M20 10l-4 12 4 14M28 10l4 12-4 14"/><circle class="f" cx="16" cy="22" r="2"/><circle class="f" cx="32" cy="22" r="2"/><path class="f" d="M13 37h10v4H13zM25 37h10v4H25z"/><path class="t" d="M5 13h6M3 20h6M5 27h5"/>',
   'legs.sup': '<path class="f" d="M4 4h40v7H4z"/><path class="h" d="M6 12h14v20H6zM28 12h14v20H28z"/><path d="M6 12h14v20H6zM28 12h14v20H28zM6 20h14M28 20h14M6 26h14M28 26h14"/><path class="f" d="M2 33h20v10H2zM26 33h20v10H26z"/>',
   'legs.hex': '<ellipse class="h" cx="24" cy="18" rx="10" ry="6"/><ellipse cx="24" cy="18" rx="10" ry="6"/><circle class="f" cx="24" cy="18" r="2.4"/><path d="M15 16L6 10 3 38M33 16l9-6 3 28M14 20l-6 4-2 18M34 20l6 4 2 18M19 23l-3 5v14M29 23l3 5v14"/>',

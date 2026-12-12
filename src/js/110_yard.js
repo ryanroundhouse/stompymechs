@@ -31,8 +31,8 @@ const WCLASS = { laser: 'ENERGY', plasma: 'ENERGY', beam: 'ENERGY', arc: 'ENERGY
 const wepReach = w => w.reach || w.range || Math.min(600, Math.round(w.speed * (w.type === 'missile' ? 6 : w.type === 'flak' ? .9 : 3)));
 const wepHps = w => w ? w.heat / w.cd : 0, wepDps = w => w ? w.dmg * (w.salvo || 1) / w.cd : 0;
 Object.assign(YARD_VAL.legs, { lgt: [60, 1], hov: [110, 2], hex: [150, 2], sup: [210, 2] });
-Object.assign(YARD_VAL.torso, { wsp: [45, 1], orb: [120, 2], cen: [110, 1], rhn: [160, 2], ctd: [230, 2] });
-Object.assign(YARD_VAL.head, { fly: [38, 1], mon: [34, 0], kab: [40, 1], bnk: [52, 1] });
+Object.assign(YARD_VAL.torso, { wsp: [45, 1], orb: [120, 2], cen: [110, 1], rhn: [160, 2], ctd: [230, 2], vex: [88, 2], drg: [173, 2] });
+Object.assign(YARD_VAL.head, { fly: [38, 1], mon: [34, 0], kab: [40, 1], bnk: [52, 1], lyn: [44, 1] });
 Object.assign(YARD_VAL.back, { lrk: [58, 1], art: [74, 2], shd: [66, 2], ecm: [34, 1], bst: [40, 1] });
 for (const [id, , , , , , , val, rare] of ARM_FAM) YARD_VAL.arm[id] = [val, rare];
 for (const p of PRESETS) PRESET_CLS[mechStats(p).cls].push(p);

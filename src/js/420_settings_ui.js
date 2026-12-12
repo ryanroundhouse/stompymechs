@@ -2,6 +2,10 @@
 const SET = { open: false, tab: 'audio', found: false, wipe: false, msg: '', bad: false, pv: -1, pvT: 0, q: '', sec: '' };
 /* paint the company name and emblem wherever they appear */
 function brandSync() {
+  if (MECH_BADGE.userData.version !== YARD.logoV) {
+    const g = MECH_BADGE.map.image.getContext('2d'); g.clearRect(0, 0, 256, 256); drawLogo(g, 128, 128, 119);
+    MECH_BADGE.map.needsUpdate = true; MECH_BADGE.userData.version = YARD.logoV;
+  }
   document.querySelectorAll('.ttl').forEach(t => { t.querySelector('b').textContent = YARD.name; const g = t.querySelector('canvas').getContext('2d'); g.clearRect(0, 0, 100, 100); drawLogo(g, 50, 50, 47); });
   document.title = YARD.name === CO_DEF_NAME ? GAME_NAME : YARD.name + ' — ' + GAME_NAME; if (HG.brand) HG.brand(); CO.dirty = true;
 }
@@ -13,7 +17,7 @@ function gfxApply() {
 /* swap the whole company for another: a fresh start (null) or an imported save */
 function gameApply(s) {
   if (dlgCur) dlgClose(); tutEnd(); yardApply(s); tutApply(s); talApply(s); ledgerApply(s); pilotsApply(s); boardApply(s); storyApply(s); barApply(s);
-  player.cfg = YARD.bays[YARD.act]; applyPaint(player.mats, player.cfg.paint); player.build(); mechName = bayTitle(); HG.armT = 0; HG.syncBerths(); if (HQ.setMini) HQ.setMini();
+  player.cfg = YARD.bays[YARD.act]; player.build(); mechName = bayTitle(); HG.armT = 0; HG.syncBerths(); if (HQ.setMini) HQ.setMini();
   brandSync(); saveCO(); setStatus(bayParts(player.cfg) ? 'STAND READY — ' + mechName : 'STAND EMPTY'); if (mode === 'hangar') { refreshUI(); renderHangarContract(); } else if (mode === 'hq') renderDetail();
 }
 function saveExport() {

@@ -4,6 +4,11 @@
    read): whatsFresh() is what is newer than that, and it is what puts the NEW marker on every SETTINGS button and the chip at the top of the page (425_feedback.js draws both).
    Somebody opening the game for the first time has nothing to catch up on; somebody with a company from before any of this was kept is shown the newest entry. */
 const WHATS = [
+  { n: 19, d: '12 DEC 2026', t: 'NEW STEEL, FRESH PAINT', l: [
+    'The bay has rebuilt the catalogue. Look for the Kestrel’s twin tails, the moving rams on a walker’s knees and your own company badge on the chassis.',
+    'Twelve finishes in the paint shop. Rest the pointer on a sample to try it on. Click to keep it.',
+    'Choose INSPECT at the mech dealer to walk around any machine, see it in motion and try the paint before you buy.',
+    'Two new machines at the dealer. VESPER spreads her vanes as she picks up speed. DREDGER carries a wrecking maul and a cab under a roll cage. Their hulls and the Lynx cockpit fit the other machines too.' ] },
   { n: 18, d: '12 DEC 2026', t: 'EVERYBODY ELSE, REWRITTEN', l: [
     'The rest of the talk has been written again to match the briefings, some sixteen hundred lines of it: what is said in the field, on the deck, in the bar and in the debriefing room, the offers on the board and the wire.',
     'The facts are what they were: every count, every key to press, every choice and what comes of it. The way people talk is new.',

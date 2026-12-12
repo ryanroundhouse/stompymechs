@@ -3,7 +3,8 @@ let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame); const rt = clamp((now - last) / 1000, 0, .05), dt = rt * kcamStep(rt);   /* rt is real time; dt is what the game gets, which the kill camera slows for a second or two (185_kill_cam.js) */ last = now; T += dt; updateTweens(dt); music.update(rt, mode, mode === 'bar' ? BAR.camera : HG.camera, mode === 'bar' ? BAR.jukePos : HG.radioPos, mode === 'field' ? scoreHeat(rt) : 0); if (mode === 'field' && locked) mapTick();
   if (mode === 'field' && commHold && (P.dead || MS.over || !MS.on)) commFree();
-  if (mode === 'intro') introFrame(dt);
+  if (DEAL_VIEW.mech) { tickClock(dt); dealFrame(dt); }
+  else if (mode === 'intro') introFrame(dt);
   else if (mode === 'field') { if (commHold) { if (locked) updateComm(rt); } else if (locked || P.dead || MS.over) { kcamHome(); updateField(dt, T); } kcamShot(); updateCut(rt); POST.scene = FD.scene; POST.camera = FD.camera; POST.strength = FD.glow; }
   else {
     if (!dlgCur && mode !== 'aar') tickClock(dt);

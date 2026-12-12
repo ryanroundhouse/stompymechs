@@ -18,8 +18,10 @@
   <div id="bays"></div>
   <h2>COMPONENT FITTING <small>FROM STORES</small></h2>
   <div id="slots"></div>
-  <h2 style="margin-top:10px">PAINT SHOP <small id="paintName"></small></h2>
-  <div id="paints"></div>
+  <div id="paintDock">
+   <h2>PAINT SHOP <small id="paintName"></small></h2>
+   <div id="paints" class="samples"></div>
+  </div>
  </div>
  <div id="panelR" class="pn">
   <h2>UNIT READOUT <small id="ovw"></small></h2>
@@ -137,6 +139,21 @@
  <div class="foot"><span id="stInfo"></span><button id="stRem" class="hid">REMOVE FITTED PART — BACK TO STORES</button><button id="stClose">CLOSE</button></div>
 </div></div>
 
+<dialog id="dealView" aria-labelledby="dealName">
+ <div id="dealHeading"><span id="dealIndex"></span><b id="dealName"></b><span id="dealClass"></span><i></i></div>
+ <button id="dealClose" autofocus>BACK TO DEALER ×</button>
+ <div class="pn" id="dealFinish">
+  <h2>PREVIEW <small id="dealPaint"></small></h2>
+  <div id="dealSamples" class="samples"></div>
+ </div>
+ <div class="pn" id="dealControls">
+  <h2>DRAG TO ORBIT · WHEEL TO ZOOM</h2>
+  <button id="dealPrev" aria-label="Previous machine">←</button>
+  <button id="dealSpin">ROTATE</button>
+  <button id="dealWalk">IN MOTION</button>
+  <button id="dealNext" aria-label="Next machine">→</button>
+ </div>
+</dialog>
 <div id="setUI" class="ovl hid"><div class="pn win" id="setWin">
  <h2><span id="setTitle">SETTINGS</span><small id="setSub"></small></h2>
  <div id="setTabs"></div>
