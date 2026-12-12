@@ -1112,8 +1112,8 @@ const CFG = { ...CFG_DEF };
 }
 const cfgSave = () => lsSet('cfg', JSON.stringify(CFG));
 /* the seven mission scores, in theatre order: [biome, title, liner note] */
-const SCORES = [['desert', 'DUST DEVILS', 'frame drums and a plucked lead · 96 bpm'], ['urban', 'NEON RAIN', 'night-drive synths · 118 bpm'], ['forest', 'TIMBERLINE', 'harp and low drums in 6/8 · 84 bpm'], ['jungle', 'CANOPY', 'marimba three against four · 108 bpm'],
-  ['glacial', 'WHITEOUT', 'slow glass and wind · 66 bpm'], ['volcanic', 'FORGE', 'half-time anvils and grit · 88 bpm'], ['lunar', 'HARD VACUUM', 'sparse pulses in 5/4 · 100 bpm']];
+const SCORES = [['desert', 'DUST DEVILS', 'frame drums and a plucked lead · 96 bpm'], ['urban', 'NEON RAIN', 'electric piano and night-drive synths · 118 bpm'], ['forest', 'TIMBERLINE', 'harp and low drums in 6/8 · 84 bpm'], ['jungle', 'CANOPY', 'marimba three against four · 108 bpm'],
+  ['glacial', 'WHITEOUT', 'slow glass and wind · 66 bpm'], ['volcanic', 'FORGE', 'steel guitar and hammer blows · 88 bpm'], ['lunar', 'HARD VACUUM', 'sparse pulses in 5/4 · 100 bpm']];
 const scoreFor = biome => CFG.track ? CFG.track - 1 : Math.max(0, SCORES.findIndex(s => s[0] === biome));
 
 /* ============ THE WIRE HOME: WHAT IS NEW, THE LAUNCH COUNT, AND THE FEEDBACK BOX ============ */
@@ -1122,6 +1122,10 @@ const scoreFor = biome => CFG.track ? CFG.track - 1 : Math.max(0, SCORES.findInd
    read): whatsFresh() is what is newer than that, and it is what puts the NEW marker on every SETTINGS button and the chip at the top of the page (425_feedback.js draws both).
    Somebody opening the game for the first time has nothing to catch up on; somebody with a company from before any of this was kept is shown the newest entry. */
 const WHATS = [
+  { n: 21, d: '12 DEC 2026', t: 'NIGHT SHIFT', l: [
+    'Slide guitar on the command deck and a brass march in the briefing room. Listen to NIGHT WATCH and FIRST LIGHT under SETTINGS · AUDIO.',
+    'All seven field scores have new arrangements. Listen for the electric piano in the city or the steel strings out on the lava. When the shooting starts the band picks up the beat.',
+    'The bay radio has lost its crackle. Out in the field, hear the plates settle after each step and the echoes come back from a heavy hit.' ] },
   { n: 20, d: '12 DEC 2026', t: 'GROUND CREW', l: [
     'The Dingo runs on six wheels, the Mammoth rides on four sets of tracks and the Harpy has a pair of ducted fans. New hulls and paint across the motor pool, right up to the capital ships.',
     'Watch the wake curl behind a rail shot and the fire roll through a wreck. Street lamps come up at dusk and rain shines on the crossings.',
@@ -1245,53 +1249,168 @@ async function netFlush() {
 }
 /* the page has opened: called once, from the end of the module */
 function netBoot() { if (NET.off) return; netFlush(); if (CFG.count) netPost('launch', { id: netId(), build: BUILD }); }
-/* ============ AUDIO (tiny procedural synth) ============ */
-const sfx = (() => {
-  let ac, master, on = true, nb, trimK = 1, hushed = false, pitchK = 1, longK = 1;
-  function init() { if (ac) { if (ac.state === 'suspended') { const p = ac.resume(); if (p && p.catch) p.catch(() => { }); } return; } try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } master = ac.createGain(); master.gain.value = .45 * CFG.vol * CFG.sfx; master.connect(ac.destination); nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; music.boot(ac); vox.boot(ac); sndWait(ac); }
-  function tone(type, f0, f1, dur, vol, delay = 0) { f0 *= pitchK; f1 *= pitchK; dur *= longK; delay *= longK; const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g).connect(master); o.start(t); o.stop(t + dur + .03); }
-  function noise(dur, vol, f0, f1, q = 1, delay = 0) { f0 *= pitchK; f1 *= pitchK; dur *= longK; delay *= longK; const t = ac.currentTime + delay, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nb; s.loop = true; f.type = 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(f).connect(g).connect(master); s.start(t, rand(.5)); s.stop(t + dur + .03); }
-  const lib = {
-    step: v => { noise(.25, .5 * v, 140, 40, .7); tone('sine', 70, 30, .3, .55 * v); },
-    clang: () => { tone('square', 220, 180, .4, .1); tone('triangle', 523, 500, .7, .14); noise(.2, .4, 2500, 800, 2); },
-    servo: () => tone('sawtooth', 90, 240, .7, .05), servoDn: () => tone('sawtooth', 240, 80, .7, .05),
-    weld: () => noise(.12, .12, 5000, 3000, 3),
-    laser: () => { tone('sawtooth', 1400, 300, .25, .12); tone('sine', 2200, 600, .2, .09); },
-    cannon: () => { noise(.09, .32, 900, 200, .8); tone('square', 160, 60, .08, .13); },
-    missile: () => noise(.7, .22, 600, 2400, .6),
-    plasma: () => { tone('sawtooth', 120, 900, .5, .12); noise(.5, .14, 400, 3000, 2); },
-    gauss: () => { tone('sine', 2400, 80, .35, .22); noise(.15, .4, 3000, 300, .5); },
-    flak: () => noise(.22, .5, 700, 150, .5),
-    boom: v => { noise(.9, .7 * v, 300, 30, .4); tone('sine', 90, 25, .8, .55 * v); },
-    hit: () => { noise(.12, .28, 1800, 500, 1.5); tone('square', 300, 120, .1, .07); },
-    beam: () => { tone('sawtooth', 900, 860, .13, .045); tone('sine', 1800, 1700, .13, .035); },
-    mg: () => { noise(.045, .2, 1600, 500, .9); tone('square', 210, 90, .04, .06); },
-    ac: () => { noise(.16, .45, 600, 120, .7); tone('square', 110, 40, .14, .2); },
-    flame: () => noise(.22, .13, 500, 1400, .4), swing: () => noise(.22, .16, 300, 1200, .8),
-    punch: v => { noise(.2, .6 * v, 260, 50, .6); tone('sine', 95, 35, .25, .5 * v); tone('square', 700, 200, .07, .08 * v); },
-    saw: () => { tone('sawtooth', 520, 470, .12, .05); noise(.1, .1, 3800, 2600, 3); },
-    zap: () => { noise(.18, .3, 4200, 1200, 1.2); tone('square', 1900, 240, .16, .08); tone('square', 2600, 400, .12, .05, .04); },
-    ion: () => { tone('sine', 300, 1500, .28, .16); tone('sawtooth', 2400, 300, .3, .06); noise(.25, .14, 2500, 600, 1.5); },
-    mortar: () => { noise(.3, .4, 220, 60, .6); tone('sine', 130, 50, .3, .35); },
-    scream: v => { tone('sawtooth', 900, 1700, .5, .07 * v); tone('square', 1350, 2500, .5, .03 * v); },
-    shield: v => { tone('sine', 1300, 900, .14, .06 * v); tone('triangle', 2100, 1500, .1, .03 * v); },
-    alarm: () => { for (let i = 0; i < 5; i++) { tone('square', 620, 620, .22, .05, i * .5); tone('square', 470, 470, .22, .05, i * .5 + .25); } },
-    ui: () => tone('square', 880, 1320, .05, .04), deny: () => tone('square', 200, 140, .15, .07),
-    jet: () => noise(.25, .16, 300, 900, .5), steam: () => noise(.8, .12, 4000, 1500, .7),
-    door: () => { noise(3, .16, 90, 60, 1); tone('sawtooth', 45, 55, 3, .09); },
-    /* time slowing down and coming back (185_kill_cam.js): a swell that falls away, and one that climbs */
-    slowin: () => { tone('sine', 210, 34, .9, .55); tone('triangle', 420, 60, .5, .12); noise(.7, .28, 2600, 160, .8); }, slowout: () => { noise(.34, .16, 180, 2400, .8); tone('sine', 58, 170, .3, .22); },
-    crunch: (v = 1) => { noise(.34, .6 * v, 1100, 140, .9); noise(.12, .3 * v, 3400, 900, 1.4, .03); tone('sine', 82, 30, .32, .5 * v); tone('square', 240, 70, .1, .07 * v); },
-    crack: v => noise(.18, .4 * v, 1800, 300, .6), ship: () => { noise(5, .22, 70, 160, .5); tone('sawtooth', 38, 60, 5, .07); },
-    comm: () => { tone('square', 1200, 1200, .05, .04); tone('square', 1600, 1600, .06, .04, .07); }, ok: () => { tone('triangle', 660, 660, .1, .1); tone('triangle', 990, 990, .22, .1, .1); },
-    glass: (v = 1) => { tone('sine', 2300 + rand(700), 2250, .22, .03 * v); tone('sine', 3700 + rand(500), 3600, .15, .016 * v, .012); noise(.03, .07 * v, 5200, 3000, 2); }, gulp: (v = 1) => { tone('sine', 190, 85, .11, .16 * v); tone('sine', 170, 80, .11, .16 * v, .2); }, thud: (v = 1) => { noise(.14, .45 * v, 220, 60, .7); tone('sine', 110, 45, .22, .35 * v); },
+/* ============ AUDIO — PROCEDURAL EFFECTS ============ */
+/* A single rack for the game and the offline renderer. All layers of a cue use the same
+   clock, pitch variation and level, including the little mechanical noises after the hit. */
+function makeEffects(ac, dest, random = Math.random) {
+  const nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), data = nb.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = random() * 2 - 1;
+  const level = (v, to) => { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g; };
+  const filter = (type, f, q, to) => { const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.connect(to); return b; };
+  /* Unity through the body of a single hit. Round the peaks when several machines land together.
+     Keep the sub centred. Only the midrange comes back from the surrounding walls. */
+  const knee = ac.createWaveShaper(), curve = new Float32Array(2049);
+  for (let i = 0; i < curve.length; i++) {
+    const x = (i - 1024) / 256, a = Math.abs(x);
+    curve[i] = a < .76 ? x : Math.sign(x) * (.76 + .55 * Math.tanh((a - .76) / .55));
+  }
+  knee.curve = curve; knee.connect(dest);
+  const sum = level(.25, knee), room = filter('lowpass', 2700, .4, sum);
+  const dry = filter('highpass', 28, .4, sum), send = ac.createBiquadFilter();
+  send.type = 'highpass'; send.frequency.value = 185; dry.connect(send);
+  for (const [sec, side, wet] of [[.037, -.72, .21], [.062, .78, .16], [.137, -.33, .096], [.206, .43, .065]]) {
+    const dl = ac.createDelay(.25), pan = ac.createStereoPanner();
+    dl.delayTime.value = sec; pan.pan.value = side; send.connect(dl); dl.connect(pan); pan.connect(level(wet, room));
+  }
+  const waves = {};
+  for (const [name, partials] of Object.entries({
+    coil: [1, .44, .28, .11, .13, .035, .028], motor: [1, .36, .42, .16, .15, .23, .08, .14, .06, .09, .04],
+    hull: [1, .34, .1, .06], arc: [1, .08, .4, .06, .17, .03, .1, .01, .04]
+  })) waves[name] = ac.createPeriodicWave(new Float32Array(partials.length + 1), Float32Array.of(0, ...partials));
+  let start, pitch, stretch, volume, bus;
+  /* Keep attacks fast, even in slow motion. Most pitch travel happens before the tail. */
+  function layer(node, param, f0, f1, d, v, delay, attack, sweep) {
+    const t = start + delay * stretch, life = d * stretch, g = level(0, bus);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * volume, t + attack * stretch);
+    /* Let the body ring, then damp it quickly. Scaling both points keeps distant cues in perspective. */
+    g.gain.exponentialRampToValueAtTime(v * volume * .095, t + life * .49 + attack * stretch * .51);
+    g.gain.exponentialRampToValueAtTime(.00002, t + life); g.gain.linearRampToValueAtTime(0, t + life + .01);
+    param.setValueAtTime(f0 * pitch, t); param.exponentialRampToValueAtTime(f1 * pitch, t + life * sweep);
+    node.connect(g); return t;
+  }
+  function tone(type, f0, f1, d, v, delay = 0, attack = .003, sweep = .62) {
+    const o = ac.createOscillator(); if (waves[type]) o.setPeriodicWave(waves[type]); else o.type = type;
+    const t = layer(o, o.frequency, f0, f1, d, v, delay, attack, sweep);
+    o.start(t); o.stop(t + d * stretch + .015);
+  }
+  function noise(d, v, f0, f1, q = .65, delay = 0, attack = .002, sweep = .6) {
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter();
+    s.buffer = nb; s.loop = true; f.type = 'bandpass'; f.Q.value = q; s.connect(f);
+    const t = layer(f, f.frequency, f0, f1, d, v, delay, attack, sweep);
+    s.start(t, random() * 1.8); s.stop(t + d * stretch + .015);
+  }
+  /* Broad thump, low aftershock, and a plate excited at three inharmonic frequencies. */
+  function impact(f, v, d, delay = 0) {
+    tone('hull', f * 3.3, f, d, v, delay, .003, .135);
+    noise(d * .83, v * 1.9, f * 10, f * 1.7, .48, delay, .004, .25);
+    tone('sine', f * 1.27, f * .68, d * 1.4, v * .49, delay + .036, .03, .34);
+  }
+  function plate(f, v, delay = 0, decay = .46) {
+    noise(.105, v * 2.4, 3300, 770, 1, delay, .001);
+    for (const k of [1, 1.64, 2.82]) tone('sine', f * k * 1.025, f * k, decay / Math.sqrt(k), v / k, delay, .002, .14);
+  }
+  function blast(f, v, d) {
+    noise(.14, .78 * v, 2350, 440, .56, 0, .001, .29);
+    impact(f, v, d, .008);
+    noise(d * 1.56, v * 1.22, 790, 105, .41, .032, .045);
+    plate(f * 6.5, v * .16, .098, d * .6);
+    noise(d * 1.13, v * .56, 1150, 245, .78, .127, .026);
+  }
+  const servo = up => {
+    noise(.77, .19, up ? 660 : 1520, up ? 1960 : 410, .81, 0, .12);
+    tone('motor', up ? 82 : 230, up ? 240 : 76, .93, .082, 0, .26);
+    plate(266, .076, .54, .24);
   };
-  const gap = { mg: .055, beam: .1, flame: .13, saw: .1, hit: .04, crunch: .06, shield: .12, cannon: .05, laser: .05, zap: .08 }, last = {};
-  return { init, play(n, v = 1) { if (!on || !ac || hushed) return; if (ac.state === 'suspended') ac.resume(); const g = gap[n]; if (g) { if (ac.currentTime - (last[n] || -1) < g) return; last[n] = ac.currentTime; } lib[n] && lib[n](v); }, vol() { if (master) master.gain.setTargetAtTime(.45 * CFG.vol * CFG.sfx * trimK, ac.currentTime, .05); },
-    /* for the opening: trim(k) turns the whole bus down under the score (1 puts it back), hush(true) drops every sound asked for while a cut is run forward out of sight */
+  const lib = {
+    step() {
+      impact(51, .57, .52); plate(231, .135, .012, .39);
+      noise(.15, .43, 2310, 440, .53, .018);
+      noise(.084, .24, 3560, 1140, 1.12, .117);
+      tone('hull', 413, 304, .15, .093, .122);
+      noise(.34, .28, 1530, 610, 1, .062, .037);
+      tone('motor', 198, 78, .4, .051, .074, .064);
+    },
+    clang() { plate(328, .26, 0, 1.27); impact(89, .33, .32); plate(555, .11, .082); },
+    servo: () => servo(true), servoDn: () => servo(false),
+    weld() { noise(.16, .24, 5450, 1820, 1.7); tone('arc', 411, 140, .084, .05); },
+    cannon: () => blast(47, .94, .83),
+    ac() { impact(62, .62, .34); noise(.12, .78, 1670, 360); plate(330, .13, .05, .22); },
+    mg() { noise(.084, .52, 2550, 380, .62, 0, .001); tone('hull', 327, 83, .125, .38, .004, .002, .32); noise(.09, .24, 3800, 1350, 1, .034); },
+    mortar() { impact(58, .83, .78); noise(.73, .7, 410, 1200, .72, .04, .052); tone('sine', 320, 610, .52, .1, .09, .058); },
+    flak() { blast(68, .66, .46); for (let i = 0; i < 3; i++) noise(.21, .45, 2700, 600, .67, .058 * i + .03); },
+    missile() { impact(76, .5, .38); noise(1.08, .94, 470, 2450, .48, 0, .115); tone('coil', 126, 640, .91, .16, .032, .107); },
+    laser() {
+      tone('coil', 1580, 292, .31, .18, 0, .002, .27); tone('sine', 2370, 670, .26, .114, .012, .003, .28);
+      tone('arc', 512, 76, .47, .24, .009, .012, .24);
+      tone('hull', 265, 69, .34, .41); noise(.29, .38, 3100, 850, 1.25);
+    },
+    beam() { tone('coil', 397, 322, .23, .14, 0, .038); tone('sine', 814, 665, .22, .065, .006, .03); noise(.26, .2, 1770, 2280, 1.1, 0, .051); },
+    plasma() { impact(54, .61, .65); tone('coil', 106, 820, .73, .37, .014, .07); tone('arc', 441, 135, .47, .14); noise(.82, .58, 440, 2100, .8, .026, .073); },
+    gauss() {
+      tone('arc', 397, 1920, .15, .16, 0, .052); noise(.21, .96, 3600, 540, .53, .055);
+      impact(42, 1.01, .91, .058); tone('coil', 1840, 144, .54, .19, .068, .002, .34); plate(597, .1, .14, 1.1);
+    },
+    zap() { for (let i = 0; i < 3; i++) { const x = .043 * i; noise(.16, .53, 4700, 970, .8, x); tone('arc', 1600 - 270 * i, 127, .16, .14, x); } },
+    ion() { tone('coil', 270, 1390, .45, .19, 0, .065); tone('sine', 1800, 255, .61, .22, .063); impact(72, .46, .43, .073); noise(.41, .51, 2650, 630, .95, .048); },
+    flame() { noise(.43, .65, 390, 1370, .48, 0, .074); noise(.39, .52, 220, 90, .43, 0, .045); },
+    swing: () => noise(.36, .83, 240, 1710, .58, 0, .095),
+    punch() { impact(49, .89, .57); plate(278, .29); noise(.35, .53, 910, 130, .54, .052); },
+    saw() { tone('motor', 184, 137, .23, .13, 0, .02); noise(.2, .34, 3800, 2100, 1.65); tone('coil', 973, 546, .16, .059, .02); },
+    boom() {
+      blast(42, .94, 1.24); noise(2.2, 1.09, 225, 63, .36, .063, .14);
+      for (let i = 0; i < 3; i++) noise(.49, .45 / (i + 1), 1740, 195, .78, .16 + i * .117 + random() * .085);
+    },
+    hit() { plate(378, .19, 0, .29); impact(82, .4, .28); },
+    crunch() { impact(52, .58, .53); noise(.38, .74, 1730, 240); plate(295, .16, .034); plate(452, .086, .121); },
+    crack() { noise(.24, .71, 2140, 360); tone('hull', 242, 85, .17, .31); },
+    scream() { tone('motor', 520, 1270, .81, .093, 0, .08); tone('arc', 764, 1820, .63, .05, 0, .07); },
+    shield() { tone('sine', 910, 654, .32, .14); tone('coil', 1380, 978, .23, .065, .014); noise(.3, .31, 2240, 690, 1.2); },
+    jet() { noise(.6, .48, 390, 720, .4, 0, .062); noise(.49, .68, 135, 210, .62, 0, .11); tone('hull', 82, 117, .48, .12, 0, .12); },
+    steam: () => noise(1.33, .39, 3400, 1150, .61, 0, .056),
+    door() { impact(66, .46, .5); noise(3, .46, 180, 70, .54, 0, .36); tone('motor', 43, 84, 3, .17, .054, .45); plate(193, .19, 1.7); },
+    ship() { noise(5, .89, 104, 360, .45, 0, .65); tone('motor', 42, 73, 5, .22, 0, .87); tone('coil', 84, 159, 4.6, .12, .08, .75); },
+    slowin() { tone('hull', 190, 34, 1.16, .56, 0, .056); noise(.8, .45, 2600, 160, .8, 0, .08); },
+    slowout() { noise(.42, .34, 180, 2400, .8, 0, .11); tone('sine', 58, 170, .41, .29, 0, .064); },
+    alarm() { for (let i = 0; i < 5; i++) { tone('arc', 620, 620, .31, .095, i * .5); tone('arc', 470, 470, .31, .095, i * .5 + .25); } },
+    ui() { tone('coil', 780, 1220, .074, .059); tone('sine', 1760, 1760, .079, .034, .019); },
+    deny() { tone('motor', 220, 140, .22, .11); tone('coil', 146, 98, .18, .08, .099); },
+    comm() { tone('coil', 1200, 1200, .085, .067); tone('coil', 1600, 1600, .115, .063, .073); },
+    ok() { tone('coil', 660, 660, .17, .114); tone('sine', 990, 990, .31, .095, .086); },
+    glass() { tone('sine', 2300, 2280, .43, .066); tone('sine', 3650, 3600, .3, .032, .012); noise(.059, .14, 5200, 3000, 2); },
+    gulp() { tone('sine', 190, 85, .14, .16); tone('sine', 170, 80, .15, .16, .2); },
+    thud: () => impact(63, .42, .38)
+  };
+  const gap = { mg: .055, beam: .1, flame: .13, saw: .1, hit: .04, crunch: .06, shield: .12, cannon: .05, laser: .05, zap: .08, boom: .028, step: .034 }, last = {};
+  const close = new Set(['ui', 'comm', 'ok', 'deny', 'alarm', 'glass', 'gulp', 'slowin', 'slowout']);
+  return {
+    play(n, v = 1, rate = 1, at = ac.currentTime) {
+      if (!lib[n] || !(v > 0)) return;
+      /* Do not let a distant shot swallow the player's hit in the same frame. */
+      const k = v < .6 ? n + 'Far' : n;
+      if (gap[n] && at - (last[k] ?? -1) < gap[n]) return;
+      last[k] = at; start = at; volume = Math.min(1.8, v);
+      pitch = rate * (close.has(n) ? 1 : .952 + random() * .096);
+      stretch = rate < 1 ? rate ** -.8 : 1; bus = close.has(n) ? sum : dry;
+      lib[n]();
+    }
+  };
+}
+const sfx = (() => {
+  let ac, master, fx, trimK = 1, hushed = false, pitchK = 1;
+  function init() {
+    if (ac) { if (ac.state === 'suspended') { const p = ac.resume(); if (p && p.catch) p.catch(() => { }); } return; }
+    try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    master = ac.createGain(); master.gain.value = .45 * CFG.vol * CFG.sfx; master.connect(ac.destination);
+    fx = makeEffects(ac, master); music.boot(ac); vox.boot(ac); sndWait(ac);
+  }
+  return {
+    init,
+    play(n, v) { if (!fx || hushed) return; if (ac.state === 'suspended') init(); fx.play(n, v, pitchK); },
+    vol() { if (master) master.gain.setTargetAtTime(.45 * CFG.vol * CFG.sfx * trimK, ac.currentTime, .05); },
+    /* Trim under the opening score and skip events while winding a cut forward. */
     trim(k) { trimK = k; this.vol(); }, hush(b) { hushed = !!b; },
-    /* slow(k): every sound asked for from now on is pitched by k and drawn out to match, which is what a field running slow sounds like (1 puts it back) */
-    slow(k) { pitchK = k; longK = k < 1 ? Math.pow(1 / k, .8) : 1; } };
+    slow(k) { pitchK = k; }
+  };
 })();
 /* ---- sound from the moment the page opens. The audio is built as the page loads instead of on the first click: where the browser lets a page play unasked (the site has been allowed to, or
    is trusted), the radio is on before anything has been touched. Where it does not, the engine waits suspended, the first click, tap or key anywhere wakes it, and until then a small notice
@@ -1526,12 +1645,23 @@ function makeScore(ac, dest, seed) {
   const R = mulberry(seed), rr = (a, b) => a + R() * (b - a), rp = a => a[(R() * a.length) | 0], hz = m => 440 * 2 ** ((m - 69) / 12), SR = ac.sampleRate;
   const gain = (v, to) => { const g = ac.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
   const filt = (type, f, q, to, db) => { const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; if (q) b.Q.value = q; if (db) b.gain.value = db; if (to) b.connect(to); return b; };
-  const osc = (type, f, t0, t1, to, det) => { const o = ac.createOscillator(); o.type = type; o.frequency.value = f; if (det) o.detune.value = det; o.connect(to); o.start(t0); if (t1) o.stop(t1); return o; };
-  const shaper = (k, asym = 0) => { const w = ac.createWaveShaper(), c = new Float32Array(1024), o = Math.tanh(k * asym); for (let i = 0; i < 1024; i++) c[i] = Math.tanh(k * (i / 511.5 - 1 + asym)) - o; w.curve = c; return w; };
+  /* Small banks of partials, shared by every note. Leave space above the melody for the pick,
+     bow and percussion. The higher harmonics of a raw saw used to fill that space all the time. */
+  const waves = {};
+  for (const [k, amps] of Object.entries({
+    air: [1, .21, .12, .07, .035], felt: [1, .32, .07, .02, .04, .01, .012],
+    reed: [1, .18, .42, .14, .23, .08, .11, .04, .03],
+    wire: [1, .6, .25, .08, -.1, -.14, -.12, -.06, .05, .06, .04, .01],
+    strings: [1, .55, .33, .32, .17, .1, .07, .1, .08, .05, .045, .02, .02],
+    horn: [1, .82, .66, .37, .23, .13, .1, .08, .05, .035, .02],
+    bass: [1, .42, .18, .09, .04, .02]
+  })) waves[k] = ac.createPeriodicWave(new Float32Array(amps.length + 1), Float32Array.of(0, ...amps));
+  const osc = (type, f, t0, t1, to, det) => { const o = ac.createOscillator(); if (waves[type]) o.setPeriodicWave(waves[type]); else o.type = type; o.frequency.value = f; if (det) o.detune.value = det; o.connect(to); o.start(t0); if (t1) o.stop(t1); return o; };
+  const shaper = (k, asym = 0) => { const w = ac.createWaveShaper(), c = new Float32Array(1024), o = Math.tanh(k * asym); for (let i = 0; i < 1024; i++) c[i] = Math.tanh(k * (i / 511.5 - 1 + asym)) - o; w.curve = c; w.oversample = '2x'; return w; };
   const nbuf = ac.createBuffer(1, SR * 2, SR); { const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = R() * 2 - 1; }
   const noise = (t0, t1, to) => { const s = ac.createBufferSource(); s.buffer = nbuf; s.loop = true; s.connect(to); s.start(t0, R() * 1.5); if (t1) s.stop(t1); return s; };
   const verb = (len, tau, dampK) => { const n = SR * len | 0, b = ac.createBuffer(2, n, SR); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let lp = 0; for (let i = 0; i < n; i++) { const t = i / SR, k = Math.min(.96, dampK * t / len); lp = lp * k + (R() * 2 - 1) * (1 - k); d[i] = lp * Math.exp(-t / tau) * Math.min(1, i / 300); } } const cv = ac.createConvolver(); cv.buffer = b; return cv; };
-  const hit = (to, t, v, d) => { const g = gain(0, to); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0008, t + d); return g; };
+  const hit = (to, t, v, d) => { const g = gain(0, to); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + Math.min(.002, d * .1)); g.gain.exponentialRampToValueAtTime(.0004, t + d); g.gain.linearRampToValueAtTime(0, t + d + .008); return g; };
 
   /* ---------- command deck: slow minor pads over a D pedal, glassy notes, a distant pulse ---------- */
   const amb = (() => {
@@ -1539,10 +1669,9 @@ function makeScore(ac, dest, seed) {
     const padF = filt('lowpass', 900, .7); padF.connect(dry); padF.connect(send);
     const bells = gain(1), dl = ac.createDelay(1.5), fb = gain(.42); dl.delayTime.value = .61; bells.connect(gain(.55, dry)); bells.connect(send); bells.connect(dl); dl.connect(filt('lowpass', 1900, .5, fb)); fb.connect(dl); dl.connect(gain(.5, send)); dl.connect(gain(.3, dry));
     const dr = gain(.07, dry); dr.connect(gain(.35, send)); osc('sine', hz(38), 0, 0, dr); osc('sine', hz(50), 0, 0, gain(.55, dr)); osc('sine', hz(45), 0, 0, gain(.3, dr)); osc('sawtooth', hz(38), 0, 0, filt('lowpass', 170, .7, gain(.4, dr)), 4); osc('sine', .06, 0, 0, gain(.025, dr.gain));
-    const air = gain(.011, out); noise(0, 0, filt('bandpass', 280, .45, air)); osc('sine', .045, 0, 0, gain(.005, air.gain));
     const CH = { Dm: [50, 57, 60, 64, 65], Bb: [46, 53, 57, 60, 62], Gm: [43, 50, 53, 58, 60], Am: [45, 52, 55, 60, 62], F: [41, 48, 52, 55, 57], C: [48, 52, 55, 57, 62] }, NEXT_ = { Dm: ['Bb', 'Gm', 'F', 'Am'], Bb: ['Gm', 'F', 'Dm', 'C'], Gm: ['Dm', 'Am', 'Bb'], Am: ['Dm', 'F', 'Bb'], F: ['C', 'Dm', 'Bb'], C: ['Dm', 'Am'] }, SC = [62, 65, 67, 69, 72, 74, 76, 77, 79, 81, 84];
     let cur = 'Dm', tc = 0, tb = 0, tp = 0, li = 4;
-    const pad = (t, ns, d) => { const g = gain(0, padF), end = t + d + 8; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.085, t + 5); g.gain.setValueAtTime(.085, t + d); g.gain.linearRampToValueAtTime(0, t + d + 7.5); for (const m of ns) { osc('sawtooth', hz(m), t, end, g, -8); osc('sawtooth', hz(m), t, end, g, 8); } const sh = gain(0, send); sh.gain.setValueAtTime(0, t); sh.gain.linearRampToValueAtTime(.022, t + 6); sh.gain.setValueAtTime(.022, t + d); sh.gain.linearRampToValueAtTime(0, t + d + 6); osc('triangle', hz(rp(ns) + 24), t, end, sh); padF.frequency.setTargetAtTime(rr(620, 1500), t, 5); };
+    const pad = (t, ns, d) => { const g = gain(0, padF), end = t + d + 8; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.066, t + 5); g.gain.setValueAtTime(.066, t + d); g.gain.linearRampToValueAtTime(0, t + d + 7.5); for (const m of ns) { osc('air', hz(m), t, end, g, -8); osc('air', hz(m), t, end, g, 8); } const sh = gain(0, send); sh.gain.setValueAtTime(0, t); sh.gain.linearRampToValueAtTime(.022, t + 6); sh.gain.setValueAtTime(.022, t + d); sh.gain.linearRampToValueAtTime(0, t + d + 6); osc('triangle', hz(rp(ns) + 24), t, end, sh); padF.frequency.setTargetAtTime(rr(620, 1500), t, 5); };
     const bell = (t, m, v) => { const f = hz(m), p = ac.createStereoPanner(); p.pan.value = rr(-.7, .7); p.connect(bells); const g = gain(0, p); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.setTargetAtTime(0, t + .012, rr(.8, 1.4)); osc('sine', f, t, t + 8, g); const g2 = gain(0, p); g2.gain.setValueAtTime(v * .28, t); g2.gain.setTargetAtTime(0, t, .2); osc('sine', f * 2.756, t, t + 1.6, g2); const g3 = gain(0, p); g3.gain.setValueAtTime(v * .2, t); g3.gain.setTargetAtTime(0, t, .5); osc('sine', f * 2, t, t + 3.5, g3); };
     return {
       out, start(t) { tc = t; tb = t + 4; tp = t + 11; },
@@ -1558,29 +1687,23 @@ function makeScore(ac, dest, seed) {
   /* ---------- mech bay and bar: a rock band nobody has heard of — through the small set on the control desk, or at full width from the jukebox ---------- */
   const radio = (() => {
     const out = gain(0, dest), pan = ac.createStereoPanner(), dist = gain(1, pan), hall = verb(2.8, .75, 1.2); pan.connect(out); dist.connect(hall); hall.connect(gain(.28, out));
-    /* the set: small-speaker band, an overdriven output stage, a trace of wow, a little static and crackle, mains hum. It is worn, not broken: the level holds */
-    const set = gain(.4, dist), post = filt('lowpass', 3600, .5, set), wob = ac.createDelay(.1), lp = filt('lowpass', 2700, .7, wob), sh = shaper(3.2, .22), pk = filt('peaking', 1150, 1.1, sh, 8), hp = filt('highpass', 340, .8, pk), mix = gain(1.5, hp); sh.connect(lp); wob.connect(post); wob.delayTime.value = .02;
-    /* the jukebox: the same band without the little speaker in the way — a soft limiter, the top rolled off, the bottom end kept in check */
-    const juke = gain(0, dist), jsh = shaper(1.2); jsh.connect(filt('lowpass', 6800, .5, juke)); mix.connect(filt('lowshelf', 150, 0, jsh, -3));
-    for (const [f, d] of [[.37, .0005], [.11, .0005]]) osc('sine', f, 0, 0, gain(d, wob.delayTime));
-    const stat = gain(.03, post); noise(0, 0, filt('bandpass', 2300, .5, stat));
-    const cb = ac.createBuffer(1, SR * 4, SR); { const d = cb.getChannelData(0); for (let i = 0; i < 70; i++) { let p = R() * (d.length - 60) | 0, a = (R() < .5 ? -1 : 1) * rr(.2, 1) * (R() < .12 ? 2.2 : 1); for (let j = 0, n = 3 + (R() * 24 | 0); j < n; j++) d[p + j] += a * (1 - j / n) * (R() * .6 + .4); } }
-    { const s = ac.createBufferSource(); s.buffer = cb; s.loop = true; s.connect(filt('highpass', 700, .5, gain(.12, post))); s.start(0); }
-    osc('sawtooth', 60, 0, 0, filt('lowpass', 420, .5, gain(.03, post)));
-    const wh = gain(0, post), who = osc('sine', 1800, 0, 0, wh);
+    /* The speaker in the bay has a small cabinet and a midrange lift. The jukebox gets the full band. */
+    const set = gain(.5, dist), post = filt('lowpass', 4900, .5, set), pk = filt('peaking', 1100, .9, post, 2.5);
+    const mix = gain(1.35, filt('highpass', 180, .7, pk)), juke = gain(0, dist);
+    mix.connect(filt('lowshelf', 150, 0, filt('lowpass', 8200, .5, juke), -3));
     /* the band */
     const drums = gain(.95, mix), bassB = gain(.55, mix), gPre = gain(1), gOut = gain(.2, mix), lPre = gain(1), lOut = gain(.2, mix), lDl = ac.createDelay(1), orgB = gain(.05, mix);
-    { const s = shaper(7), a = filt('lowpass', 3400, .7), b = filt('highpass', 140, .7, gOut); gPre.connect(s); s.connect(a); a.connect(b); }
-    { const s = shaper(10), a = filt('peaking', 1500, 1.2, null, 6), b = filt('lowpass', 4200, .7, lOut), f = gain(.28); lPre.connect(s); s.connect(a); a.connect(b); lDl.delayTime.value = .31; b.connect(lDl); lDl.connect(f); f.connect(lDl); lDl.connect(gain(.3, lOut)); }
+    { const s = shaper(3.4), a = filt('lowpass', 3400, .7), b = filt('highpass', 140, .7, gOut); gPre.connect(s); s.connect(a); a.connect(b); }
+    { const s = shaper(3.9), a = filt('peaking', 1500, 1.2, null, 2), b = filt('lowpass', 4200, .7, lOut), f = gain(.28); lPre.connect(s); s.connect(a); a.connect(b); lDl.delayTime.value = .31; b.connect(lDl); lDl.connect(f); f.connect(lDl); lDl.connect(gain(.3, lOut)); }
     const kick = (t, v) => { const o = osc('sine', 230, t, t + .3, hit(drums, t, v * 1.1, .24)); o.frequency.setValueAtTime(230, t); o.frequency.exponentialRampToValueAtTime(52, t + .09); noise(t, t + .03, filt('highpass', 1500, .7, hit(drums, t, v * .35, .02))); };
     const snare = (t, v) => { noise(t, t + .22, filt('bandpass', 2000, .7, hit(drums, t, v * .85, .17))); osc('triangle', 205, t, t + .14, hit(drums, t, v * .45, .1)); };
     const hat = (t, v, open) => noise(t, t + (open ? .3 : .06), filt('bandpass', 3800, 1.1, hit(drums, t, v * .32, open ? .26 : .04)));
     const crash = (t, v) => noise(t, t + 1.6, filt('bandpass', 3100, .4, hit(drums, t, v * .5, 1.5)));
     const tom = (t, f, v) => { const o = osc('sine', f, t, t + .3, hit(drums, t, v, .24)); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .6, t + .2); };
-    const bass = (t, m, d, v) => { const g = gain(0, bassB), f = filt('lowpass', 1300, 1, g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.setTargetAtTime(v * .7, t + .006, .08); g.gain.setTargetAtTime(0, t + d, .02); f.frequency.setValueAtTime(1500, t); f.frequency.setTargetAtTime(600, t, .09); osc('sawtooth', hz(m), t, t + d + .15, f); osc('square', hz(m + 12), t, t + d + .15, gain(.35, f)); };
-    const gtr = (t, ms, d, v, mute) => { const g = gain(0, gPre), f = filt('lowpass', mute ? 850 : 5200, .7, g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .3, t + .004); if (mute) g.gain.setTargetAtTime(0, t + .01, .045); else { g.gain.setTargetAtTime(v * .22, t + .004, .12); g.gain.setTargetAtTime(0, t + d, .025); } for (const m of ms) for (const det of [-6, 6]) osc('sawtooth', hz(m), t, t + (mute ? .3 : d + .2), f, det); };
+    const bass = (t, m, d, v) => { const g = gain(0, bassB), f = filt('lowpass', 1300, 1, g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.setTargetAtTime(v * .7, t + .006, .08); g.gain.setTargetAtTime(0, t + d, .02); f.frequency.setValueAtTime(1500, t); f.frequency.setTargetAtTime(600, t, .09); osc('bass', hz(m), t, t + d + .15, f); osc('wire', hz(m + 12), t, t + d + .15, gain(.23, f)); };
+    const gtr = (t, ms, d, v, mute) => { const g = gain(0, gPre), f = filt('lowpass', mute ? 850 : 5200, .7, g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .3, t + .004); if (mute) g.gain.setTargetAtTime(0, t + .01, .045); else { g.gain.setTargetAtTime(v * .22, t + .004, .12); g.gain.setTargetAtTime(0, t + d, .025); } for (const m of ms) for (const det of [-6, 6]) osc('wire', hz(m), t, t + (mute ? .3 : d + .2), f, det); };
     const lead = (t, m, d, v, bend, vib) => {
-      const g = gain(0, lPre), f = hz(m), end = t + d + .12, os = [osc('sawtooth', f, t, end, g), osc('square', f, t, end, gain(.5, g))]; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .3, t + .01); g.gain.setTargetAtTime(v * .24, t + .01, .2); g.gain.setTargetAtTime(0, t + d, .03);
+      const g = gain(0, lPre), f = hz(m), end = t + d + .12, os = [osc('wire', f, t, end, g), osc('reed', f, t, end, gain(.2, g), 4)]; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .3, t + .01); g.gain.setTargetAtTime(v * .24, t + .01, .2); g.gain.setTargetAtTime(0, t + d, .03);
       for (const o of os) if (bend) { o.frequency.setValueAtTime(hz(m - 2), t); o.frequency.exponentialRampToValueAtTime(f, t + Math.min(.14, d * .5)); }
       if (vib && d > .3) { const vg = gain(0); vg.gain.setValueAtTime(0, t + .16); vg.gain.linearRampToValueAtTime(f * .012, t + .4); osc('sine', 5.6, t, end, vg); for (const o of os) vg.connect(o.frequency); }
     };
@@ -1635,7 +1758,7 @@ function makeScore(ac, dest, seed) {
     return {
       out, pan, dist, get song() { return S; }, start(t) { tN = t + .4; },
       /* 0: the set on the control desk · 1: the jukebox in the bar, the same band at full width */
-      voice(k, t, tau = .3) { set.gain.setTargetAtTime(.4 * (1 - k), t, tau); juke.gain.setTargetAtTime(.56 * k, t, tau); },
+      voice(k, t, tau = .3) { set.gain.setTargetAtTime(.5 * (1 - k), t, tau); juke.gain.setTargetAtTime(.56 * k, t, tau); },
       shift(d) { tN += d; if (S) S.t0 += d; }, next: () => S ? S.t0 + S.step * S.sd : tN,
       beat(now) { return S && now >= S.t0 && S.step < S.bars * 16 ? ((now - S.t0) / (S.sd * 4)) % 1 : -1; },
       /* the level never moves on its own: no dropouts, no fades. The only break is the gap between two songs */
@@ -1643,11 +1766,7 @@ function makeScore(ac, dest, seed) {
         for (let guard = 0; guard < 4000; guard++) {
           if (!S) { if (tN > until) break; S = newSong(tN); }
           const t = S.t0 + S.step * S.sd; if (t > until) break;
-          if (S.step >= S.bars * 16) {   /* between songs the station drifts for a moment: a breath of static, a whistle sliding past, then the next number */
-            const d = rr(1.5, 2.4), a = t + .9; stat.gain.setValueAtTime(.03, a); stat.gain.linearRampToValueAtTime(.14, a + .4); stat.gain.setValueAtTime(.14, a + d - .4); stat.gain.linearRampToValueAtTime(.03, a + d);
-            wh.gain.setValueAtTime(0, a + .3); wh.gain.linearRampToValueAtTime(.05, a + .6); wh.gain.linearRampToValueAtTime(0, a + d - .2); who.frequency.setValueAtTime(rr(1400, 3000), a + .3); who.frequency.exponentialRampToValueAtTime(rr(350, 1200), a + d - .2);
-            tN = a + d + .2; S = null; continue;
-          }
+          if (S.step >= S.bars * 16) { tN = t + rr(1.6, 2.4); S = null; continue; }
           play(S, S.step, t + (S.sw && (S.step & 3) === 2 ? S.sd * .667 : 0)); S.step++;
         }
       },
@@ -1661,35 +1780,60 @@ function makeScore(ac, dest, seed) {
     const drum = (B, t, f, v, d = .26) => { const o = osc('sine', f * 1.3, t, t + d + .05, hit(B, t, v, d)); o.frequency.setValueAtTime(f * 1.3, t); o.frequency.exponentialRampToValueAtTime(f * .78, t + d * .8); };
     const snr = (B, t, v, f = 1900, d = .2) => { nz(B, t, v * .8, d, 'bandpass', f, .6); osc('triangle', 190, t, t + .13, hit(B, t, v * .4, .1)); };
     const note = (B, t, m, d, v, type = 'triangle', cut = 2400, a = .006, rel = .06) => { const f = filt('lowpass', cut, .8, env(B, t, a, v, d, rel)); osc(type, hz(m), t, t + a + d + rel * 6 + .05, f); return f; };
-    const pluck = (B, t, m, v, type = 'sawtooth', cut = 3000, dec = .2) => { const f = filt('lowpass', cut, 1.4, hit(B, t, v, dec * 2.4)); f.frequency.setValueAtTime(cut, t); f.frequency.exponentialRampToValueAtTime(Math.max(180, cut * .16), t + dec); osc(type, hz(m), t, t + dec * 2.5, f); };
-    const pad = (B, t, ms, d, v, type = 'sawtooth', cut = 1200, a = 1.2) => { const g = gain(0, B), f = filt('lowpass', cut, .6, g), e = t + d + a + .05; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setValueAtTime(v, t + d); g.gain.linearRampToValueAtTime(0, t + d + a); for (const m of ms) { osc(type, hz(m), t, e, f, -7); osc(type, hz(m), t, e, f, 7); } };
+    const pluck = (B, t, m, v, type = 'sawtooth', cut = 3000, dec = .2) => { const f = filt('lowpass', cut, .7, hit(B, t, v, dec * 2.4)); f.frequency.setValueAtTime(cut, t); f.frequency.exponentialRampToValueAtTime(Math.max(180, cut * .16), t + dec); osc(type, hz(m), t, t + dec * 2.5, f); };
+    const pad = (B, t, ms, d, v, type = 'sawtooth', cut = 1200, a = 1.2) => { const g = gain(0, B), f = filt('lowpass', cut, .6, g), e = t + d + a + .05; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setValueAtTime(v, t + d); g.gain.linearRampToValueAtTime(0, t + d + a); const timbre = type === 'sawtooth' ? 'strings' : type; for (const m of ms) { osc(timbre, hz(m), t, e, f, -5); osc(timbre, hz(m), t + .018, e, f, 5); } };
     const bell = (B, t, m, v, dec = 1.1) => { const f = hz(m); osc('sine', f, t, t + dec * 3, hit(B, t, v, dec * 3)); osc('sine', f * 2.76, t, t + dec, hit(B, t, v * .3, dec * .8)); osc('sine', f * 5.4, t, t + .3, hit(B, t, v * .1, .22)); };
     const wood = (B, t, m, v, dec = .22) => { const f = hz(m); osc('sine', f, t, t + dec + .05, hit(B, t, v, dec)); osc('sine', f * 4, t, t + .06, hit(B, t, v * .35, .05)); };
-    const clank = (B, t, v, f = 520) => { for (const k of [1, 1.47, 2.09, 2.83, 3.9]) osc('square', f * k, t, t + .5, hit(B, t, v * .15, .1 + .34 / k)); nz(B, t, v * .5, .07, 'highpass', 3200); };
+    const clank = (B, t, v, f = 520) => { for (const k of [1, 1.47, 2.09, 2.83, 3.9]) osc('sine', f * k, t, t + .5, hit(B, t, v * .15, .1 + .34 / k)); nz(B, t, v * .5, .07, 'highpass', 3200); };
     const voice = (B, t, m, d, v, type = 'sine', cut = 3200, vib = 5.2) => { const f = filt('lowpass', cut, .7, env(B, t, .05, v, d, .1)), o = osc(type, hz(m), t, t + d + .75, f); if (vib && d > .3) { const vg = gain(0); vg.gain.setValueAtTime(0, t + .14); vg.gain.linearRampToValueAtTime(hz(m) * .007, t + .45); osc('sine', vib, t, t + d + .75, vg); vg.connect(o.frequency); } };
     const swell = (B, t, d, v, f, q = 1) => { const g = gain(0, B), b = filt('bandpass', f, q, g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + d * .55); g.gain.linearRampToValueAtTime(0, t + d); b.frequency.setValueAtTime(f, t); b.frequency.linearRampToValueAtTime(f * 1.6, t + d); noise(t, t + d + .05, b); };
-    /* brass: two saws a few cents apart over a square an octave down, the filter opening with the breath */
-    const brass = (B, t, m, d, v, cut = 1900, a = .035) => { const f = filt('lowpass', cut * .3, 1.1, env(B, t, a, v, d, .07)), e = t + a + d + .55; f.frequency.setValueAtTime(cut * .3, t); f.frequency.linearRampToValueAtTime(cut, t + a * 1.6); f.frequency.setTargetAtTime(cut * .62, t + a * 1.6, .18); osc('sawtooth', hz(m), t, e, f, -9); osc('sawtooth', hz(m), t, e, f, 8); osc('square', hz(m - 12), t, e, gain(.22, f)); };
+    /* Each desk enters a little apart. A short scoop, then a bloom of upper harmonics on the accent. */
+    const brass = (B, t, m, d, v, cut = 1900, a = .035) => {
+      const f = filt('lowpass', cut, .45, env(B, t, a, v, Math.max(.02, d - a), .075)), e = t + d + .6;
+      f.frequency.setValueAtTime(cut * .32, t); f.frequency.linearRampToValueAtTime(cut, t + a * 1.7); f.frequency.setTargetAtTime(cut * .65, t + a * 1.7, .22);
+      for (const det of [-5, 6]) {
+        const x = t + (det < 0 ? 0 : .013), o = osc('horn', hz(m), x, e, f);
+        o.detune.setValueAtTime(det - 22, x); o.detune.setTargetAtTime(det, x, a * .48);
+      }
+    };
+    /* A soft electric piano. The tine rings briefly above the much longer body of the note. */
+    const keys = (B, t, m, v, d = 1.4) => {
+      const f = hz(m);
+      osc('felt', f, t, t + d * 2, hit(B, t, v, d * 2));
+      osc('sine', f * 3.008, t, t + .46, hit(B, t, v * .23, .44));
+    };
     /* shaker, a low impact, a cymbal */
     const shk = (B, t, v, d = .07, f = 6200) => { const g = gain(0, B); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + d * .35); g.gain.exponentialRampToValueAtTime(.0008, t + d); noise(t, t + d + .03, filt('bandpass', f, 1.2, g)); };
     const boom = (B, t, v, d = 1.4) => { const o = osc('sine', 78, t, t + d + .1, hit(B, t, v, d)); o.frequency.setValueAtTime(78, t); o.frequency.exponentialRampToValueAtTime(31, t + .5); noise(t, t + .5, filt('lowpass', 240, .7, hit(B, t, v * .8, .4))); };
     const crash = (B, t, v, d = 1.5) => { noise(t, t + d + .05, filt('highpass', 4200, .5, hit(B, t, v, d))); noise(t, t + d * .5 + .05, filt('bandpass', 2700, .6, hit(B, t, v * .5, d * .45))); };
-    /* a plucked steel string, worked out sample by sample (Karplus-Strong) and kept per pitch; the playback rate trims the tuning and bends the note */
-    const strings = {}, nd = nbuf.getChannelData(0).slice();   /* a copy of our own: a view taken from a buffer goes dead in Firefox once the buffer is playing */
+    /* Plucked steel. The pick and pickup positions leave gaps in the spectrum. Stiffness
+       sharpens the upper partials slightly and they die away first. Cache one body per minor third.
+       Use a damped sine recurrence so there is no trigonometry in the sample loop. */
+    const strings = {};
     const string = m => {
       if (strings[m]) return strings[m];
-      const f = hz(m), L = Math.max(2, Math.round(SR / f - .5)), n = (SR * 2.6) | 0, b = ac.createBuffer(1, n, SR), d = b.getChannelData(0), g = Math.pow(.001, 1 / (f * (m < 50 ? 9 : m < 64 ? 7 : 5.5))), pk = Math.max(1, (L * .17) | 0), o = (m * 977) % 40000;
-      let lp = 0, mx = 0; for (let i = 0; i < L; i++) { lp += (nd[o + i] - lp) * .7; d[i] = lp; } for (let i = L - 1; i >= pk; i--) d[i] -= d[i - pk] * .85;   /* the comb is the pick, a sixth of the way along the string */
-      for (let i = 0; i < L; i++) mx = Math.max(mx, Math.abs(d[i])); for (let i = 0; i < L; i++) d[i] /= mx || 1; d[L] = g * d[0];
-      for (let i = L + 1; i < n; i++) d[i] = g * .5 * (d[i - L] + d[i - L - 1]);
-      for (let i = 0; i < 40; i++) d[i] *= i / 40;
-      return strings[m] = { b, tune: f * (L + .5) / SR };
+      const f = hz(m), n = Math.floor(SR * 3.8), b = ac.createBuffer(1, n, SR), data = b.getChannelData(0);
+      for (let h = 1; h <= 22; h++) {
+        const freq = f * h * Math.sqrt(1 + .000065 * h * h);
+        if (freq > Math.min(10000, SR * .36)) break;
+        const w = 2 * Math.PI * freq / SR, decay = (1.04 + freq / 1750 + h * h * .018) / SR;
+        const r = Math.exp(-decay), c = 2 * r * Math.cos(w), end = Math.min(n, Math.ceil(8 / decay));
+        let x = 0, y = -.43 * Math.sin(h * .59) * Math.sin(h * .37) * Math.sin(w) / h ** 1.15;
+        for (let i = 0; i < end; i++) { const z = c * x - r * r * y; data[i] += z; y = x; x = z; }
+      }
+      for (let i = 0; i < n; i++) data[i] *= Math.min(1, i / (SR * .004), (n - i) / (SR * .15));
+      return strings[m] = b;
     };
-    /* o.from: slide in from that many semitones away; o.d: damp the string after so long; o.cut: tone */
-    const twang = (B, t, m, v, o = {}) => {
-      const k = m - m % 3, S = string(k), r = S.tune * 2 ** ((m - k) / 12), s = ac.createBufferSource(), d = o.d || 2.2, g = gain(0, B); s.buffer = S.b; s.connect(filt('lowpass', o.cut || 4200, .6, g));   /* one string serves three semitones */
-      s.playbackRate.setValueAtTime(r * 2 ** ((o.from || 0) / 12), t); if (o.from) s.playbackRate.exponentialRampToValueAtTime(r, t + (o.sl || .13));
-      g.gain.setValueAtTime(v, t); g.gain.setTargetAtTime(0, t + d, .14); s.start(t); s.stop(Math.min(t + d + 1, t + 2.5));
+    const twang = (B, t, m, v, { d = 2.2, from = 0, sl = .13, cut = 4200, bend = 0 } = {}) => {
+      const k = m - m % 3, s = ac.createBufferSource(), g = env(B, t, .003, v, d, .115);
+      s.buffer = string(k); s.playbackRate.value = 2 ** ((m - k) / 12);
+      s.connect(filt('lowpass', cut, .42, g));
+      s.detune.setValueAtTime(from ? from * 100 : 7, t); s.detune.linearRampToValueAtTime(0, t + (from ? sl : .055));
+      if (bend) {
+        const depth = gain(0, s.detune); depth.gain.setTargetAtTime(bend, t + .32, .18);
+        osc('sine', 4.25, t, t + d + .7, depth);
+      }
+      s.start(t); s.stop(t + d + .7);
     };
     /* one voice carried through a whole phrase, [[midi, steps], ...], sliding from note to note */
     const glide = (B, t, ns, sd, v, type = 'triangle', cut = 2200, port = .05) => {
@@ -1698,16 +1842,19 @@ function makeScore(ac, dest, seed) {
       for (const [m, n] of ns) { if (x === t) o.frequency.setValueAtTime(hz(m), t); else o.frequency.setTargetAtTime(hz(m), x - port, port); x += n * sd; }
       vg.gain.setValueAtTime(0, t + .25); vg.gain.linearRampToValueAtTime(hz(ns[0][0]) * .006, t + .8); osc('sine', 4.7, t, t + tot + 1.2, vg); vg.connect(o.frequency);
     };
-    return { env, kick, nz, drum, snr, note, pluck, pad, bell, wood, clank, voice, swell, brass, shk, boom, crash, twang, glide };
+    return { env, kick, nz, drum, snr, note, pluck, pad, bell, wood, clank, voice, swell, brass, shk, boom, crash, twang, glide, keys };
   })();
   /* ---------- the field: seven scores, one for each theatre. Each is one song in two arrangements, patrol and combat, and hands over between them on the beat ---------- */
   const field = (() => {
-    const { kick, nz, drum, snr, note, pluck, pad, bell, wood, clank, voice, swell, brass, boom, crash } = KIT;
-    const out = gain(0, dest), mix = gain(.9, out), rev = verb(3.6, 1.05, 1.5), echo = ac.createDelay(2), efb = gain(.36), eIn = gain(1, echo); rev.connect(gain(.55, out)); echo.connect(filt('lowpass', 2600, .5, efb)); efb.connect(echo); echo.connect(gain(.5, mix)); echo.connect(gain(.3, rev));
+    const { kick, nz, drum, snr, note, pluck, pad, bell, wood, clank, voice, swell, brass, boom, crash, keys, twang, shk } = KIT;
+    const out = gain(0, dest), mix = gain(.9, out), rev = verb(3.6, 1.05, 1.5), echo = ac.createDelay(2), efb = gain(.36), eIn = gain(1, echo); rev.connect(gain(.55, out)); echo.connect(filt('lowpass', 2600, .5, efb)); efb.connect(echo); echo.connect(gain(.26, rev));
     /* buses: patrol only (D), combat only (H), what both arrangements share (C) — each dry, and with echo (E) — and X for the hand-over itself */
     const bus = (v, wet, ech) => { const g = gain(v, mix); g.connect(gain(wet, rev)); if (ech) g.connect(eIn); return g; };
     const D = bus(1, .22), DE = bus(1, .4, 1), H = bus(0, .18), HE = bus(0, .34, 1), C = bus(1, .2), CE = bus(1, .36, 1), X = bus(1, .3);
-    const grit = to => { const g = gain(1), s = shaper(5, .1); g.connect(s); s.connect(filt('lowpass', 2400, .7, gain(.3, to))); return g; }, GD = grit(D), GH = grit(H);
+    const GH = gain(1), amp = shaper(3.1, .04);
+    GH.connect(amp); amp.connect(filt('lowpass', 2150, .6, gain(.34, H)));
+    /* A little separation between the dry instrument and its delayed answer. */
+    const pan = ac.createStereoPanner(); pan.pan.value = .43; echo.connect(pan); pan.connect(gain(.38, mix));
     /* scale degree to pitch; and a line: rhythm cells strung along the grid, the pitch a random walk that comes home on long notes */
     const dg = (S, i) => { const n = S.sc.length; return S.key + 12 * Math.floor(i / n) + S.sc[((i % n) + n) % n]; };
     const line = (steps, cells, lo, hi, home, start) => { const L = []; let s = 0, i = start; while (s < steps) { const c = rp(cells); for (const [o, d] of c[1]) { if (s + o >= steps) break; i = clamp(i + rp([-2, -1, -1, 1, 1, 2, 0]), lo, hi); if (d >= 4) i = home.reduce((b, x) => Math.abs(x - i) < Math.abs(b - i) ? x : b, home[0]); L.push([s + o, d, i]); } s += c[0]; } return L; };
@@ -1716,126 +1863,160 @@ function makeScore(ac, dest, seed) {
     /* in every play(): the patrol arrangement is always written out; the combat one only while `hot`. hg trims the combat buses, dk is how much of the patrol stays under them */
     const TR = [
       { /* desert — DUST DEVILS: a maqsum on frame drums, a drone, a plucked lead in the Phrygian dominant. Combat: the same line on a reed over a gallop */
-        bpm: 96, spb: 16, sub: 4, g: 1.25, key: 50, sc: [0, 1, 4, 5, 7, 8, 10], echo: 3,
+        bpm: 96, spb: 16, sub: 4, g: .94, hg: 1.14, key: 50, sc: [0, 1, 4, 5, 7, 8, 10], echo: 3,
         make(S) { const cells = [[8, [[0, 2], [2, 1], [3, 1], [4, 4]]], [8, [[0, 3], [3, 3], [6, 2]]], [8, [[0, 1], [1, 1], [2, 2], [4, 2], [6, 2]]], [16, [[0, 6], [6, 2], [8, 8]]], [8, [[2, 2], [4, 4]]]], home = [0, 4, 7, 11, 14]; S.a = line(32, cells, 0, 11, home, 7); S.b = line(32, cells, 3, 14, home, 9); S.tk = rp(['..t...t.....t.t.', '..t.t.t.....t...', '..t...t...t.t.t.']); },
         play(S, bar, s, t, hot) {
           const ph = bar % 8, sd = S.sd, L = ph < 4 ? S.a : S.b, at = (bar & 1) * 16 + s, sing = (ph !== 3 && ph !== 7) || s < 8;
-          if (s === 0 && !(bar & 1)) pad(C, t, [S.key - 24, S.key - 12, S.key - 5], sd * 30, .05, 'sawtooth', 420, 1.6);
-          if (s === 0 || s === 8) drum(D, t, 84, s ? .34 : .46, .3); if (S.tk[s] === 't') { nz(D, t, .16, .05, 'bandpass', 2600, 2); drum(D, t, 330, .1, .06); }
-          if (!(s & 3)) pluck(D, t, S.key - 12 + (s & 4 ? 7 : 0), .05, 'sawtooth', 900, .5);
-          if (sing) for (const e of L) if (e[0] === at) { const m = dg(S, e[2]), orn = e[1] >= 3 && R() < .5; if (orn) pluck(DE, t, m + (R() < .5 ? 1 : 2), .05, 'sawtooth', 2400, .05); pluck(DE, t + (orn ? .055 : 0), m, .15, 'sawtooth', 2700, .1 + e[1] * .05); pluck(D, t, m - 12, .07, 'triangle', 1500, .16); }
+          if (s === 0 && !(bar & 1)) pad(C, t, [S.key - 24, S.key - 12, S.key - 5], sd * 30, .05, 'strings', 420, 1.6);
+          if (s === 0 || s === 10) drum(D, t, 84, s ? .15 : .25, .4);
+          if (S.tk[s] === 't') shk(D, t + .016, .072, .11, 3800);
+          if (s === 0 || s === 6) twang(D, t, S.key - 12 + (s ? 7 : 0), .63, { d: sd * 8, cut: 1300 });
+          if (sing) for (const [pos, len, deg] of L) if (pos === at && (len >= 3 || !(s & 3))) {
+            twang(DE, t + .018, dg(S, deg), .76, { d: (len + 2) * sd, from: len > 3 ? -1 : 0, bend: 9, cut: 2800 });
+          }
           if (hot) {
-            nz(H, t, s & 1 ? .05 : s & 3 ? .09 : .14, .035, 'highpass', 6500); if (S.tk[s] === 't') drum(H, t, 330, .12, .06);
-            if (s === 0 || s === 3 || s === 6 || s === 10 || s === 12) note(H, t, S.key - 24 + (s === 10 ? 1 : s === 12 ? 7 : 0), sd * 1.6, .14, 'sawtooth', 620, .005, .04);
-            if (s === 0 || s === 6 || s === 10) kick(H, t, .42, 130, 48, .22); if (s === 4 || s === 12) drum(H, t, 190, .3, .12); if (s >= 14) drum(H, t, 250, .18, .08);
-            if (s === 0 && !(bar & 1)) pad(H, t, [S.key, S.key + 7, S.key + 12], sd * 6, .06, 'sawtooth', 1100, .05); if (s === 8 && (ph === 3 || ph === 7)) for (const m of [1, 8, 13]) brass(H, t, S.key + m, sd * 6, .05, 1500);
-            if (sing) for (const e of L) if (e[0] === at) { const m = dg(S, e[2]) + 12, d = e[1] * sd; voice(HE, t, m, d * .9, .13, 'sawtooth', 2100, 6.2); note(GH, t, m - 12, d * .8, .05, 'square', 1500, .008, .05); }
+            nz(H, t, s & 1 ? .05 : s & 3 ? .09 : .14, .035, 'bandpass', 5400); if (S.tk[s] === 't') drum(H, t, 330, .12, .06);
+            if (s === 0 || s === 3 || s === 6 || s === 10 || s === 12) note(H, t, S.key - 24 + (s === 10 ? 1 : s === 12 ? 7 : 0), sd * 1.6, .14, 'strings', 620, .005, .04);
+            if (s === 0 || s === 6 || s === 10) kick(H, t, .42, 130, 48, .22); if (s === 4 || s === 12) snr(H, t, .32, 1600, .19); if (s >= 14) drum(H, t, 250, .18, .08);
+            if (s === 0 && !(bar & 1)) pad(H, t, [S.key, S.key + 7, S.key + 12], sd * 6, .06, 'strings', 1100, .05); if (s === 8 && (ph === 3 || ph === 7)) for (const m of [1, 8, 13]) brass(H, t, S.key + m, sd * 6, .05, 1500);
+            if (sing) for (const e of L) if (e[0] === at) { const m = dg(S, e[2]) + 12, d = e[1] * sd; voice(HE, t, m, d * .86, .115, 'reed', 2100, 5.8); note(GH, t, m - 12, d * .8, .05, 'reed', 1500, .008, .05); }
           }
         },
       },
-      { /* urban — NEON RAIN: a night drive; eighth-note bass, an arpeggio in the echo, gated snare. Combat: four on the floor, the arpeggio doubled, stabs, and a lead over the top */
-        bpm: 118, spb: 16, sub: 4, g: 1, hg: 1.2, key: 45, sc: [0, 2, 3, 5, 7, 8, 10], echo: 3,
+      { /* urban — NEON RAIN: electric piano over a half-time beat. Combat: four on the floor, the arpeggio doubled, stabs, and a lead over the top */
+        bpm: 118, spb: 16, sub: 4, g: 1, hg: .98, key: 45, sc: [0, 2, 3, 5, 7, 8, 10], echo: 3,
         make(S) { S.pr = rp([[0, 5, 2, 6], [0, 3, 5, 4], [0, 5, 3, 4], [0, 2, 5, 6]]); S.ap = rp([[0, 2, 4, 7, 4, 2], [0, 4, 7, 4, 9, 7, 4, 2], [7, 4, 2, 0, 2, 4], [0, 2, 4, 2, 7, 4, 9, 4]]); const cells = [[8, [[0, 4], [4, 2], [6, 2]]], [8, [[0, 2], [2, 2], [4, 4]]], [16, [[0, 6], [6, 6], [12, 4]]], [8, [[0, 3], [3, 3], [6, 2]]], [16, [[0, 8], [10, 2], [12, 4]]]]; S.mel = S.pr.map(r => line(32, cells, 4, 13, [r + 7, r + 9, r + 11, r + 14].map(x => x > 13 ? x - 7 : x), r + 7)); },
         play(S, bar, s, t, hot) {
           const ci = (bar >> 1) % 4, r = S.pr[ci], sd = S.sd, root = dg(S, r) - 12, ch = [dg(S, r), dg(S, r + 2), dg(S, r + 4)], ap = dg(S, r + S.ap[(bar * 16 + s) % S.ap.length]) + 12;
-          if (s === 0 && !(bar & 1)) pad(D, t, ch.map(m => m + 12), sd * 30, .035, 'sawtooth', 1500, .5);
-          if (s === 0 || s === 8) kick(C, t, .5, 150, 46, .26); if (s === 4 || s === 12) snr(C, t, .26, 1700, .22); if (!(s & 1)) nz(C, t, s & 3 ? .05 : .03, .03, 'highpass', 7500);
-          if (!(s & 1)) { note(C, t, root, sd * 1.5, .17, 'sawtooth', 780, .004, .04); pluck(DE, t, ap, .055, 'square', 2200, .09); }
+          if (s === 0 && !(bar & 1)) pad(C, t, ch.map(m => m + 12), sd * 30, .027, 'air', 1500, .9);
+          if (!s || s === 11) note(D, t, root, sd * (s ? 4 : 9), .13, 'bass', 440, .035, .13);
+          if (!s) kick(D, t, .25, 96, 46, .32);
+          if (s === 8) snr(D, t + .022, .14, 1450, .25);
+          if (s === 2 || s === 6 || s === 14) keys(DE, t + .023, ap, .093, .98);
+          if (s === 3 || s === 12 && bar & 1) ch.forEach((m, i) => keys(D, t + i * .021, m + 12, .073, 1.31));
           if (hot) {
-            if (s === 4 || s === 12) { kick(H, t, .5, 150, 46, .24); nz(H, t, .13, .1, 'bandpass', 1300, 1); nz(H, t + .014, .1, .09, 'bandpass', 1500, 1); } if (s & 1) nz(H, t, .05, .025, 'highpass', 8000); if ((s & 3) === 2) nz(H, t, .09, .14, 'highpass', 6000);
-            if (s & 1) note(H, t, root + 12, sd * .8, .1, 'sawtooth', 1100, .004, .03); pluck(HE, t, ap + (s & 1 ? 0 : 12), .05, 'sawtooth', 2900, .08);
-            if (s === 0 || s === 3 || s === 6 || s === 11) for (const m of ch) pluck(H, t, m + 12, .05, 'sawtooth', 2500, .13);
-            for (const e of S.mel[ci]) if (e[0] === (bar & 1) * 16 + s) voice(HE, t, dg(S, e[2]) + 12, e[1] * sd * .9, .09, 'sawtooth', 2600, 5.5);
+            if (s === 0 || s === 8) kick(H, t, .5, 150, 46, .26);
+            if (s === 4 || s === 12) snr(H, t, .28, 1700, .22);
+            if (!(s & 1)) note(H, t, root, sd * 1.5, .17, 'bass', 780, .004, .04);
+            if (s === 4 || s === 12) { kick(H, t, .5, 150, 46, .24); nz(H, t, .13, .1, 'bandpass', 1300, 1); nz(H, t + .014, .1, .09, 'bandpass', 1500, 1); } if (s & 1) nz(H, t, .05, .025, 'bandpass', 6400); if ((s & 3) === 2) nz(H, t, .09, .14, 'bandpass', 5600);
+            if (s & 1) note(H, t, root + 12, sd * .8, .1, 'strings', 1100, .004, .03); pluck(HE, t, ap + (s & 1 ? 0 : 12), .05, 'strings', 2900, .08);
+            if (s === 0 || s === 3 || s === 6 || s === 11) for (const m of ch) pluck(H, t, m + 12, .05, 'strings', 2500, .13);
+            for (const e of S.mel[ci]) if (e[0] === (bar & 1) * 16 + s) voice(HE, t, dg(S, e[2]) + 12, e[1] * sd * .9, .09, 'strings', 2600, 5.5);
           }
         },
       },
       { /* forest — TIMBERLINE: six-eight; a harp figure, a wooden flute, drums a long way off. Combat: the drums arrive, and horns take the flute's tune */
-        bpm: 84, spb: 12, sub: 6, g: 1, key: 52, sc: [0, 2, 3, 5, 7, 9, 10], echo: 4,
+        bpm: 84, spb: 12, sub: 6, g: 1, hg: .81, key: 52, sc: [0, 2, 3, 5, 7, 9, 10], echo: 4,
         make(S) { S.pr = rp([[0, 3, 0, 6], [0, 2, 6, 3], [0, 6, 3, 0], [0, 4, 3, 6]]); S.hp = rp([[0, 4, 7, 9, 7, 4], [0, 4, 7, 4, 9, 7], [7, 4, 0, 4, 7, 9]]); S.mel = line(96, [[12, [[0, 6], [6, 6]]], [12, [[0, 6], [6, 2], [8, 4]]], [12, [[0, 4], [4, 2], [6, 6]]], [24, [[0, 12], [12, 6], [18, 6]]]], 5, 14, [7, 9, 11, 14], 9); S.wd = rp(['x..x.xx..x.x', 'x.xx..x..x.x', 'x..x.xx.xx..']); },
         play(S, bar, s, t, hot) {
           const r = S.pr[(bar >> 1) % 4], sd = S.sd, ch = [dg(S, r), dg(S, r + 2), dg(S, r + 4)], ph = bar % 16, at = ((ph + 4) % 8) * 12 + s;
           if (s === 0 && !(bar & 1)) pad(D, t, [ch[0] - 12, ch[2] - 12, ch[1]], sd * 22, .05, 'triangle', 1000, 1.4);
-          if (!(s & 1)) pluck(CE, t, dg(S, r + S.hp[(s >> 1) % 6]), s ? .085 : .12, 'triangle', 2600, .32);
-          if (s === 0) drum(D, t, 70, .4, .4); if (s === 6) drum(D, t, 96, .16, .3); if (!(s & 1)) nz(D, t, s % 6 ? .025 : .05, .05, 'highpass', 5200);
-          if (ph >= 4 && ph < 12) for (const e of S.mel) if (e[0] === at) voice(DE, t, dg(S, e[2]) + 12, e[1] * sd * .85, .07, 'sine', 3000, 4.6);
+          if (!(s & 1)) {
+            const m = dg(S, r + S.hp[s >> 1]);
+            if (s !== 4 && s !== 10) twang(CE, t, m, s ? .39 : .53, { cut: 1950, d: sd * 7 });
+            else if (hot) pluck(HE, t, m, .11, 'wire', 2500, .25);
+          }
+          if (s === 0) drum(D, t, 70, .25, .52);
+          if (s === 6 && bar & 1) drum(D, t, 96, .11, .31);
+          if (ph >= 4 && ph < 12) for (const e of S.mel) if (e[0] === at) voice(DE, t, dg(S, e[2]), e[1] * sd * .85, .088, 'air', 2600, 4.6);
           if (hot) {
-            if (S.wd[s] === 'x') drum(H, t, s % 6 ? (s & 1 ? 150 : 118) : 88, s % 6 ? .22 : .34, .2); if (s === 0 || s === 6) kick(H, t, .45, 120, 42, .3); if (s === 3 || s === 9) nz(H, t, .1, .06, 'bandpass', 2400, 1);
-            if (!(s & 1)) note(H, t, ch[0] - 24, sd * 1.5, .18, 'sawtooth', 520, .005, .04); pluck(H, t, ch[s % 3 === 1 ? 2 : 0] + (s % 3 === 2 ? 12 : 0), .055, 'sawtooth', 1900, .07);
-            if (s === 0 && !(bar & 3)) pad(H, t, [ch[0], ch[2], ch[0] + 12], sd * 44, .035, 'sawtooth', 1300, .3);
+            if (S.wd[s] === 'x') drum(H, t, s % 6 ? (s & 1 ? 150 : 118) : 88, s % 6 ? .22 : .34, .2); if (s === 0 || s === 6) kick(H, t, .45, 120, 42, .3); if (s === 3 || s === 9) snr(H, t, .21, 2300, .14);
+            if (!(s & 1)) note(H, t, ch[0] - 24, sd * 1.5, .18, 'strings', 520, .005, .04); pluck(H, t, ch[s % 3 === 1 ? 2 : 0] + (s % 3 === 2 ? 12 : 0), .055, 'strings', 1900, .07);
+            if (s === 0 && !(bar & 3)) pad(H, t, [ch[0], ch[2], ch[0] + 12], sd * 44, .035, 'strings', 1300, .3);
             for (const e of S.mel) if (e[0] === at) { const m = dg(S, e[2]), d = e[1] * sd * .85; brass(HE, t, m, d, .085, 1700); brass(H, t, m - 12, d, .05, 1100); }
           }
         },
       },
       { /* jungle — CANOPY: marimba in threes over a bar in four, log drums, something calling in the trees. Combat: the marimba keeps going while congas, a kick and low horns close in */
-        bpm: 108, spb: 16, sub: 4, g: 1, hg: 1.2, key: 43, sc: [0, 3, 5, 7, 10], echo: 3,
+        bpm: 108, spb: 16, sub: 4, g: 1, hg: 1.28, key: 43, sc: [0, 3, 5, 7, 10], echo: 3,
         make(S) { S.m1 = many(5, i => i ? rp([5, 6, 7, 8, 9, 7, 5]) : 5); S.m2 = many(4, () => rp([10, 11, 12, 13, 14])); S.lg = rp(['h..l..h...l.h...', 'h..h..l.l...h.l.', 'l..h....l.h...h.']); S.cg = rp(['x.xx.x.xx.x.xx.x', 'xx.x.xx.x.xx.x.x']); S.bs = rp([[0, 0, 3, 2], [0, 2, 0, 4], [0, 0, 4, 3]]); },
         play(S, bar, s, t, hot) {
           const n = bar * 16 + s, sd = S.sd, b = S.bs[(bar >> 1) % 4];
           if (n % 3 === 0) wood(CE, t, dg(S, S.m1[(n / 3) % 5]) + 12, .13, .2);
           if ((s === 2 || s === 5 || s === 10 || s === 13) && (bar & 2 || hot)) wood(hot ? H : D, t, dg(S, S.m2[(bar + (s > 8 ? 2 : 0) + (s & 1)) % 4]), .08, .16);
-          const g = S.lg[s]; if (g !== '.') drum(D, t, g === 'h' ? 240 : 170, .2, .1); nz(D, t, (s & 3) === 2 ? .06 : .022, .03, 'highpass', 6800);
+          const g = S.lg[s]; if (g !== '.') drum(D, t + .018, g === 'h' ? 240 : 170, .13, .15);
+          if ((s & 3) === 2) shk(D, t, .076, .13, 4900);
+          if (s === 6 || s === 14) keys(DE, t + .027, dg(S, S.m1[(bar + (s >> 2)) % 5]), .09, 1.4);
           if (s === 0) note(D, t, dg(S, b) - 12, sd * 7, .17, 'sine', 500, .01, .12); if (s === 10) note(D, t, dg(S, b), sd * 3, .1, 'sine', 500, .01, .1);
           if (s === 0 && !(bar & 3)) pad(D, t, [S.key + 12, S.key + 19, S.key + 22], sd * 56, .02, 'triangle', 900, 2);
           if (R() < .012) { const f = rr(2200, 3400), o = osc('sine', f, t, t + .22, hit(DE, t, .03, .2)); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * rr(1.15, 1.5), t + .09); o.frequency.exponentialRampToValueAtTime(f * .9, t + .2); }
           if (hot) {
-            if (S.cg[s] === 'x') drum(H, t, [200, 262, 320][(n * 7) % 3], (s & 3) === 0 ? .28 : .18, .11); if (s === 0 || s === 6 || s === 12) kick(H, t, .45, 140, 46, .24); if (s === 4 || s === 12) nz(H, t, .16, .09, 'bandpass', 2200, .8); nz(H, t, s & 1 ? .03 : .05, .03, 'highpass', 7800);
-            if (s === 3 || s === 6 || s === 11) for (const m of [0, 2, 4]) pluck(H, t, dg(S, b + m + 5), .05, 'sawtooth', 2300, .1);
-            if (!(s & 1)) note(H, t, dg(S, b) - 12, sd * 1.2, .17, 'sawtooth', 560, .004, .03); if ((s & 3) === 2) clank(H, t, .08, 820);
+            if (S.cg[s] === 'x') drum(H, t, [200, 262, 320][(n * 7) % 3], (s & 3) === 0 ? .28 : .18, .11); if (s === 0 || s === 6 || s === 12) kick(H, t, .45, 140, 46, .24); if (s === 4 || s === 12) snr(H, t, .27, 2200, .16); nz(H, t, s & 1 ? .03 : .05, .03, 'bandpass', 6200);
+            if (s === 3 || s === 6 || s === 11) for (const m of [0, 2, 4]) pluck(H, t, dg(S, b + m + 5), .05, 'strings', 2300, .1);
+            if (!(s & 1)) note(H, t, dg(S, b) - 12, sd * 1.2, .17, 'strings', 560, .004, .03); if ((s & 3) === 2) clank(H, t, .08, 820);
             if (s === 0 || s === 6 || s === 12) brass(HE, t, dg(S, S.m1[(bar + (s >> 2)) % 5]), sd * (s === 12 ? 3 : 5), .075, 1500); if (n % 3 === 0) wood(HE, t, dg(S, S.m1[(n / 3) % 5]) + 24, .09, .14);
           }
         },
       },
       { /* glacial — WHITEOUT: almost nothing; open fifths, glass a long way apart, wind, a slow heart. Combat: a pulse under the ice, the glass turned to an alarm, low strings */
-        bpm: 66, spb: 16, sub: 4, g: 1.15, hg: .8, key: 49, sc: [0, 2, 3, 7, 8], echo: 6, bd: [0, 4, 8, 12],
+        bpm: 66, spb: 16, sub: 4, g: 1.08, hg: .73, key: 49, sc: [0, 2, 3, 7, 8], echo: 6, bd: [0, 4, 8, 12],
         make(S) { S.pr = rp([[0, 3, 4, 0], [0, 4, 2, 3], [0, 2, 4, 3]]); S.bl = many(12, () => [(R() * 64) | 0, 10 + (R() * 8 | 0)]); S.os = rp([[0, 3, 5, 3], [0, 3, 0, 4], [5, 3, 0, 3]]); },
         play(S, bar, s, t, hot) {
           const sd = S.sd, c = S.pr[(bar >> 2) % 4], root = dg(S, c), n = (bar % 4) * 16 + s;
-          if (s === 0 && !(bar & 3)) { pad(C, t, [root - 12, root - 5, root + 2], sd * 60, .05, 'sawtooth', 640, 3); pad(DE, t, [root + 24, root + 31], sd * 58, .012, 'sine', 4000, 4); }
-          if (s === 0 && !(bar & 1)) swell(D, t, sd * 30, .045, rr(380, 900), 1.4);
+          if (s === 0 && !(bar & 3)) { pad(C, t, [root - 12, root - 5, root + 2], sd * 60, .05, 'strings', 640, 3); pad(DE, t, [root + 24, root + 31], sd * 58, .012, 'sine', 4000, 4); }
+          if (s === 0 && !(bar & 1)) swell(D, t, sd * 30, .015, rr(380, 900), 1.4);
+          if (s === 0 || s === 6 || s === 12 && bar & 1) keys(DE, t, dg(S, c + 5 + S.os[(s >> 2) & 3]), .12, 2.7);
           for (const e of S.bl) if (e[0] === n) bell(CE, t, dg(S, e[1]), .07, 1.5);
           if (s === 0) kick(D, t, .34, 90, 38, .5); if (s === 3) kick(D, t, .2, 80, 38, .4);
           if (hot) {
-            if (!(s & 1)) note(H, t, root - 12, sd * 1.4, .24, 'sawtooth', s & 3 ? 380 : 540, .005, .05); nz(H, t, (s & 3) === 0 ? .09 : .035, .025, 'highpass', 7000);
-            pluck(H, t, dg(S, c + 5 + S.os[s & 3]), .045, 'sawtooth', 1700, .08); if (s === 4 || s === 12) nz(HE, t, s === 12 ? .2 : .12, .3, 'bandpass', 1500, .5); if (s === 0 || s === 6 || s === 10) kick(H, t, .5, 110, 40, .34);
-            if (s === 0 && !(bar & 1)) pad(H, t, [root + 12, root + 15, root + 19], sd * 28, .035, 'sawtooth', 1100, .4);
+            if (!(s & 1)) note(H, t, root - 12, sd * 1.4, .24, 'strings', s & 3 ? 380 : 540, .005, .05); nz(H, t, (s & 3) === 0 ? .09 : .035, .025, 'bandpass', 5800);
+            pluck(H, t, dg(S, c + 5 + S.os[s & 3]), .045, 'strings', 1700, .08); if (!(s & 3)) snr(H, t, s & 4 ? .26 : .12, 1770, .28); if (s === 0 || s === 6 || s === 10) kick(H, t, .5, 110, 40, .34);
+            if (s === 0 && !(bar & 1)) pad(H, t, [root + 12, root + 15, root + 19], sd * 28, .035, 'strings', 1100, .4);
             if (!(s & 3)) bell(HE, t, dg(S, c + 10 + S.os[(s >> 2) & 3]), .07, .6); if (s === 0) brass(HE, t, dg(S, c + (bar & 1 ? 7 : 8)), sd * 13, .09, 1300, .5);
           }
         },
       },
-      { /* volcanic — FORGE: half-time; a kick like a drop hammer, anvils, a bass riff through a blown amplifier. Combat: the hammer goes to full time, the amplifier opens up, a lead in fifths */
-        bpm: 88, spb: 16, sub: 4, g: .6, hg: 1.1, key: 36, sc: [0, 1, 3, 5, 7, 8, 10], echo: 3,
+      { /* volcanic — FORGE: a low steel guitar over a banked fire. Combat: the riff hits the amplifier, hammer blows and a lead in fifths */
+        bpm: 88, spb: 16, sub: 4, g: .8, hg: .84, key: 36, sc: [0, 1, 3, 5, 7, 8, 10], echo: 3,
         make(S) { S.rf = rp(['x..x..x.x...x.x.', 'x.x...x..x..x.x.', 'x..x.x....x.x..x', 'x...x.x..x.x..x.']); S.rd = many(16, i => i ? rp([0, 0, 0, 1, 3, 0, 6, 4]) : 0); S.ld = many(8, i => i ? rp([0, 1, 3, 4, 6, 7]) : 7); S.cl = rp([[4, 12], [12], [6, 12], [4, 14]]); },
         play(S, bar, s, t, hot) {
-          const sd = S.sd, up = bar % 8 >= 6 ? 1 : 0;
-          if (s === 0) { kick(C, t, .7, 170, 38, .42); nz(C, t, .12, .05, 'lowpass', 900); } if (s === 8) { snr(D, t, .42, 1300, .34); nz(DE, t, .1, .5, 'bandpass', 700, .5); }
-          if (S.cl.includes(s) && (bar & 1 || s === 12)) clank(D, t, .13, s === 12 ? 430 : 610);
-          if (S.rf[s] === 'x') { let d = 1; while (s + d < 16 && S.rf[s + d] === '.') d++; const m = S.key + up + S.sc[S.rd[s] % 7]; note(GD, t, m, d * sd * .8, .5, 'sawtooth', 420, .004, .04); if (hot) { note(GH, t, m, d * sd * .8, .5, 'sawtooth', 1000, .004, .04); note(GH, t, m + 12, d * sd * .6, .16, 'square', 1300, .004, .04); } }
-          if (s === 0 && !(bar & 1)) { const g = gain(0, C), e = t + sd * 32; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + 1); g.gain.linearRampToValueAtTime(0, e); noise(t, e + .05, filt('lowpass', 130, .7, g)); osc('sine', hz(S.key), t, e + .05, gain(.5, g)); }
-          if (s === 12 && bar % 4 === 3) swell(C, t, sd * 4, .09, 4200, .6);
+          /* The second guitar answers in the gaps, and follows the bass up into the turnaround. */
+          const sd = S.sd, ph = bar % 8, root = S.key + [0, 0, 3, 3, 0, 0, 1, 1][ph];
+          if (ph & 1 && (s === 2 || s === 7 || s === 10)) {
+            const m = root + (s === 2 ? 31 : s === 7 ? 27 : 24);
+            twang(DE, t, m, .41, { d: sd * 5, from: s === 2 ? -3 : 0, cut: 2400, bend: 15 });
+            if (hot) brass(HE, t, m - 12, sd * 3.2, .059, 1200);
+          }
+          if (!s) {
+            note(D, t, root, sd * 12, .17, 'bass', 400, .06, .26);
+            kick(D, t, .32, 120, 42, .42);
+            pad(D, t, [root + 12, root + 19, root + 27], sd * 15, .036, 'wire', 800, .9);
+          }
+          if (s === 8) drum(D, t, 124, .16, .32);
+          if (s === 12 && bar % 4 === 3) swell(C, t, sd * 4, .035, 1800, .6);
+          if (S.rf[s] === 'x') {
+            const m = root + S.sc[S.rd[s] % 7];
+            if (!s || !(ph & 1) && (s % 4 || s === 12)) twang(DE, t + .012, m + 12, .62, { d: sd * 4, from: s === 12 ? -2 : 0, cut: 1800 });
+            if (hot) {
+              let d = 1; while (s + d < 16 && S.rf[s + d] === '.') d++;
+              note(GH, t, m, d * sd * .8, .48, 'wire', 1000, .004, .04); note(GH, t, m + 12, d * sd * .6, .16, 'reed', 1300, .004, .04);
+            }
+          }
           if (hot) {
+            if (!s) kick(H, t, .64, 170, 38, .42);
+            if (S.cl.includes(s)) clank(H, t, .14, s === 12 ? 430 : 610);
             if (s === 4 || s === 12) snr(H, t, .42, 1500, .24); if (s === 6 || s === 10 || s === 14 || (s === 15 && bar & 1)) kick(H, t, .55, 160, 40, .2);
             if (!(s & 1) || bar & 1) nz(H, t, s & 3 ? .05 : .09, .03, 'bandpass', 5200, 3); if ((s & 3) === 2) clank(H, t, .08, 900);
-            if (!(s & 1)) { const m = S.key + 24 + up + S.sc[S.ld[(s >> 1) % 8] % 7]; note(GH, t, m, sd * (s % 8 === 6 ? 2 : 1.2), .24, 'square', 1500, .004, .04); note(GH, t, m + 7, sd * 1.2, .12, 'square', 1500, .004, .04); }
+            if (!(s & 1) && (!(ph & 1) || s >= 8)) { const m = root + 24 + S.sc[S.ld[((s >> 1) + (ph & 1) * 3) % 8] % 7]; note(GH, t, m, sd * (s % 8 === 6 ? 2 : 1.2), .24, 'reed', 1500, .004, .04); note(GH, t, m + 7, sd * 1.2, .12, 'reed', 1500, .004, .04); }
             if (bar % 4 === 3 && s >= 12) drum(H, t, 150 - (s - 12) * 16, .34, .2);
           }
         },
       },
-      { /* lunar — HARD VACUUM: five-four and very little air; a sonar ping, a sub, a sequencer with half its notes missing. Combat: the sequencer fills its gaps, drums in three-plus-two, a saw doubling the sub */
-        bpm: 100, spb: 20, sub: 4, g: .95, key: 40, sc: [0, 2, 3, 6, 7, 10], echo: 5, bd: [0, 6, 12, 16],
-        make(S) { S.sq = many(20, i => i ? (R() < .5 ? -1 : rp([6, 7, 8, 9, 10, 12, 8])) : 6); S.bs = rp([[0, 4], [0, 5], [0, 2]]); S.tk = many(10, () => R() < .75); },
+      { /* lunar — HARD VACUUM: five-four and very little air; a sonar ping, a sub, a sequencer with half its notes missing. Combat: the sequencer fills its gaps, drums in three-plus-two, strings doubling the sub */
+        bpm: 100, spb: 20, sub: 4, g: .85, key: 40, sc: [0, 2, 3, 6, 7, 10], echo: 5, bd: [0, 6, 12, 16],
+        make(S) { S.sq = many(20, i => i ? (R() < .5 ? -1 : rp([6, 7, 8, 9, 10, 12, 8])) : 6); S.bs = rp([[0, 4], [0, 5], [0, 2]]); },
         play(S, bar, s, t, hot) {
           const sd = S.sd, alt = (bar >> 1) & 1, q = S.sq[s];
           if (s === 0 && !(bar & 1)) { bell(CE, t, S.key + 48, .06, 1.6); pad(D, t, [S.key + 24, S.key + 31, S.key + 34 - alt * 2], sd * 34, .022, 'triangle', 2400, 2.5); }
           if (s === 0) note(C, t, S.key, sd * 11, .16, 'sine', 300, .02, .2); if (s === 12) note(C, t, dg(S, S.bs[alt]), sd * 7, .13, 'sine', 300, .02, .2);
-          if (s === 0 || s === 12) osc('sine', 880, t, t + .09, hit(D, t, .05, .07));
-          if (!(s & 1) && S.tk[s >> 1]) nz(D, t, .035, .012, 'highpass', 9000);
-          if (q >= 0) pluck(DE, t, dg(S, q), .05, 'square', 1500, .09);
+          if (q >= 0 && !(s & 1)) keys(DE, t, dg(S, q) + 12, .07, 1.25);
+          if (s === 6 || s === 16) voice(DE, t, dg(S, S.bs[alt] + 10), sd * 3, .046, 'air', 1300, 3.5);
           if (hot) {
-            pluck(HE, t, dg(S, q >= 0 ? q : s & 1 ? 0 : 3), q >= 0 ? .09 : .045, 'square', 2600, .09);
-            if (s === 0 || s === 6 || s === 12 || s === 16) kick(H, t, .55, 140, 44, .24); if (s === 8 || s === 18) nz(H, t, .22, .12, 'bandpass', 1900, .7); if (s & 1) nz(H, t, .045, .02, 'highpass', 8000);
-            if (!(s & 1)) note(H, t, (s >= 12 ? dg(S, S.bs[alt]) : S.key) + (s % 4 === 2 ? 12 : 0), sd * 1.2, .18, 'sawtooth', 700, .004, .03);
-            if (s === 0 || s === 3 || s === 12 || s === 15) for (const m of [0, 3, 4]) pluck(HE, t, dg(S, 6 + m), .055, 'sawtooth', 2800, .14);
-            if (s === 0 || s === 12) voice(HE, t, dg(S, 12 + (s ? S.bs[alt] : 0)), sd * (s ? 7 : 11), .09, 'sawtooth', 2000, 5);
+            pluck(HE, t, dg(S, q >= 0 ? q : s & 1 ? 0 : 3), q >= 0 ? .09 : .045, 'reed', 2600, .09);
+            if (s === 0 || s === 6 || s === 12 || s === 16) kick(H, t, .55, 140, 44, .24); if (s === 8 || s === 18) snr(H, t, .32, 1900, .2); if (s & 1) nz(H, t, .045, .02, 'bandpass', 6400);
+            if (!(s & 1)) note(H, t, (s >= 12 ? dg(S, S.bs[alt]) : S.key) + (s % 4 === 2 ? 12 : 0), sd * 1.2, .18, 'strings', 700, .004, .03);
+            if (s === 0 || s === 3 || s === 12 || s === 15) for (const m of [0, 3, 4]) pluck(HE, t, dg(S, 6 + m), .055, 'strings', 2800, .14);
+            if (s === 0 || s === 12) voice(HE, t, dg(S, 12 + (s ? S.bs[alt] : 0)), sd * (s ? 7 : 11), .09, 'strings', 2000, 5);
           }
         },
       },
@@ -1845,9 +2026,9 @@ function makeScore(ac, dest, seed) {
     const lvl = (v, t, th, td = th) => { const tr = S ? S.tr : TR[0], hg = v * (tr.hg || 1), dv = 1 - v * (1 - (tr.dk || 0)); for (const b of [H, HE]) b.gain.setTargetAtTime(hg, t, th); for (const b of [D, DE]) b.gain.setTargetAtTime(dv, t, td); };
     const snap = v => { for (const b of [H, HE, D, DE]) b.gain.cancelScheduledValues(0); lvl(v, 0, .01); };
     /* the way in: a roll that tightens and a rush of air, then everything lands at once. The way out: one last hit, and the room it leaves */
-    const rise = (t, n) => { const sd = S.sd; swell(X, t, n * sd, .12, 1500, .7); for (let i = 0; i < n; i++) { const k = (i + 1) / n; drum(X, t + i * sd, 105 + 75 * k, .06 + .22 * k * k, .14); if (k > .45) nz(X, t + (i + .5) * sd, .1 * k, .04, 'bandpass', 2300, .8); } };
-    const land = t => { boom(X, t, .28); crash(X, t, .12, 1.6); };
-    const fall = t => { boom(X, t, .2, 1.8); crash(X, t, .06, 2.4); };
+    const rise = (t, n) => { const sd = S.sd; swell(X, t, n * sd, .075, 1350, .7); for (let i = 0; i < n; i++) { const k = (i + 1) / n; drum(X, t + i * sd, 105 + 75 * k, .06 + .22 * k * k, .14); if (k > .45) nz(X, t + (i + .5) * sd, .1 * k, .04, 'bandpass', 2300, .8); } };
+    const land = t => { boom(X, t, .19); crash(X, t, .076, 1.6); };
+    const fall = t => { drum(X, t, 72, .16, .9); crash(X, t, .038, 2.4); };
     return {
       out, n: TR.length, mix: { D, DE, H, HE, C, CE, X }, get song() { return S; }, get state() { return st; },
       use(i, t) { const tr = TR[((i % TR.length) + TR.length) % TR.length]; S = { tr, i, t0: t, step: 0, sd: 60 / tr.bpm / tr.sub, spb: tr.spb, key: tr.key, sc: tr.sc, bpm: tr.bpm }; tr.make(S); echo.delayTime.value = Math.min(1.9, S.sd * tr.echo); mix.gain.value = .9 * tr.g; X.gain.value = 1 / tr.g; st = 0; hv = 0; snap(0); },
@@ -1860,73 +2041,85 @@ function makeScore(ac, dest, seed) {
         if (!S) return;
         for (let g = 0; g < 4000; g++) {
           const t = S.t0 + S.step * S.sd; if (t > until) break; const s = S.step % S.spb, bar = (S.step / S.spb) | 0, tr = S.tr;
-          if ((st === 0 || st === 3) && hv > .5) { const B = tr.bd || [0, S.spb / 2], lead = Math.ceil(.6 / S.sd); let n = 1; while (n < lead || !B.includes((s + n) % S.spb)) n++; st = 1; sw = S.step + n; rise(t, n); }
-          if (st === 1 && S.step === sw) { st = 2; since = S.step; land(t); lvl(1, t - .04, .012, .04); }
+          if ((st === 0 || st === 3) && hv > .5) { const B = tr.bd || [0, S.spb / 2], lead = Math.ceil(.43 / S.sd); let n = 1; while (n < lead || !B.includes((s + n) % S.spb)) n++; st = 1; sw = S.step + n; rise(t, n); }
+          if (st === 1 && S.step === sw) { st = 2; since = S.step; land(t); lvl(1, t - .04, .018, S.sd * 1.35); }
           else if (st === 3 && s === 0) st = 0;
-          else if (st === 2 && s === 0 && hv < .3 && S.step - since >= S.spb * 2) { st = 3; fall(t); lvl(0, t, S.sd * S.spb * .3); }
+          else if (st === 2 && s === 0 && hv < .3 && S.step - since >= S.spb * 2) { st = 3; fall(t); lvl(0, t, S.sd * S.spb * .26, S.sd * 1.6); }
           tr.play(S, bar, s, t, st >= 2); S.step++;
         }
       },
     };
   })();
-  /* ---------- command deck: NIGHT WATCH plays first — hand drums, a plucked string and slow synths in D minor — then the ambience above takes its turn, and round again ---------- */
+  /* ---------- command deck: NIGHT WATCH plays first — slide guitar, brushed drums and slow synths in D minor — then the ambience above takes its turn, and round again ---------- */
   const deck = (() => {
-    const { nz, drum, note, pluck, pad, bell, swell, shk, boom, twang, glide } = KIT;
+    const { nz, drum, note, pad, shk, boom, twang, glide, keys } = KIT;
     const out = gain(0, dest); amb.out.disconnect(); amb.out.connect(out); amb.out.gain.value = 0;
     const nw = gain(.9, out), rev = verb(4.6, 1.35, 1.6), dly = ac.createDelay(2), dfb = gain(.38), dIn = gain(1, dly); const pan = p => { const n = ac.createStereoPanner(); n.pan.value = p; n.connect(nw); return n; };
     rev.connect(gain(.6, nw)); dly.connect(filt('lowpass', 2300, .5, dfb)); dfb.connect(dly); dly.connect(gain(.45, pan(.45))); dly.connect(gain(.35, rev));
     /* a bus: reverb send, echo send, place in the stereo field */
     const bus = (wet, ech, p) => { const g = gain(1, p ? pan(p) : nw); g.connect(gain(wet, rev)); if (ech) g.connect(gain(ech, dIn)); return g; };
     const DR = bus(.22), HT = bus(.25, 0, .3), TL = bus(.3, 0, -.4), TR = bus(.3, 0, .4), BS = bus(.04), PD = bus(.5), PL = bus(.4, .45, -.2), LD = bus(.5, .4, .15), AR = bus(.3, .5, -.5), AR2 = bus(.3, .5, .5);
-    const SD = 60 / 84 / 4, BAR = SD * 16, BARS = 56, AMB = 150; dly.delayTime.value = SD * 3;
-    /* one letter a bar: intro 8 · A 16 · B 16 · A 8 · out 8. Each chord is its bass note and a voicing */
-    const FORM = 'ddddddbc' + 'ddbcdfga' + 'ddbcdfga' + 'bcddbcad' + 'bcddgadd' + 'ddbcdfga' + 'ddbcdddd';
-    const CH = { d: [38, [50, 57, 62, 65]], b: [34, [46, 53, 58, 62]], c: [36, [48, 55, 60, 64]], f: [41, [53, 57, 60, 65]], g: [31, [43, 55, 58, 62]], a: [33, [45, 52, 57, 60]] };
-    /* the tune on the string, eight bars: [bar, step, pitch, length]; and the four phrases the synth answers with in the middle */
-    const HOOK = [[0, 0, 62, 3], [0, 3, 69, 3], [0, 6, 72, 2], [0, 8, 69, 6], [0, 14, 67, 2], [1, 0, 65, 3], [1, 3, 67, 3], [1, 6, 69, 10],
-      [2, 0, 62, 3], [2, 3, 70, 3], [2, 6, 74, 2], [2, 8, 72, 6], [2, 14, 70, 2], [3, 0, 67, 3], [3, 3, 72, 3], [3, 6, 76, 10],
-      [4, 0, 62, 3], [4, 3, 69, 3], [4, 6, 72, 2], [4, 8, 77, 6], [4, 14, 76, 2], [5, 0, 72, 3], [5, 3, 69, 3], [5, 6, 72, 10],
-      [6, 0, 67, 3], [6, 3, 70, 3], [6, 6, 74, 2], [6, 8, 70, 6], [6, 14, 69, 2], [7, 0, 64, 3], [7, 3, 69, 3], [7, 6, 67, 6], [7, 12, 64, 4]];
-    const LEAD = [[[77, 8], [79, 8], [76, 6], [79, 6], [76, 4], [74, 20], [69, 8]], [[74, 8], [77, 8], [79, 10], [76, 6], [76, 8], [72, 4], [69, 4], [74, 14]],
-      [[77, 8], [82, 8], [79, 6], [76, 6], [79, 4], [81, 12], [77, 4], [74, 12]], [[82, 6], [81, 4], [79, 6], [81, 8], [76, 8], [74, 26]]];
-    const hookAt = b => b < 8 ? [-1, -1, 0, 1, -1, -1, 2, 3][b] : b < 24 ? (b - 8) % 8 : b < 40 ? -1 : b < 48 ? b - 40 : b < 52 ? b - 48 : b === 52 ? 0 : -1;
-    let t0 = 0, step = 0, gh = [2, 9], ao = [0, 2, 1, 3, 2, 1], part = 0, lap = false, aEnd = 0;
-    const begin = t => { t0 = t; step = 0; gh = rp([[2, 9], [7, 11], [2, 11, 15], [9, 15]]); ao = rp([[0, 2, 1, 3, 2, 1], [0, 1, 2, 3, 2, 1], [3, 2, 1, 0, 1, 2], [0, 2, 3, 1, 2, 3]]); };
+    const BPM = 78, SD = 60 / BPM / 4, BAR = SD * 16, AMB = 150; dly.delayTime.value = SD * 3;
+    /* Drop D. Keep the open A and high E ringing through changes of bass.
+       First statement, two verses, a long answer on the steel, reprise and a breakdown. */
+    const FORM = 'ddbcddga' + 'dbcfbgda' + 'dbcfbgda' + 'gbfdgbca' + 'gbfdgbca' + 'dbcfbgda' + 'ddbcdddd', BARS = FORM.length;
+    const CH = { d: [38, [50, 57, 64, 65]], b: [34, [50, 53, 57, 62]], c: [36, [48, 55, 62, 64]],
+      f: [41, [48, 57, 60, 64]], g: [31, [50, 55, 58, 65]], a: [33, [48, 55, 57, 64]] };
+    /* Each line is one bar of [sixteenth, note, length, optional slide in semitones]. */
+    const PICK = [
+      [[6, 57, 3], [9, 60, 2], [11, 62, 8, -2]],
+      [[7, 69, 4, -2], [12, 65, 2], [14, 62, 5]],
+      [[4, 53, 2], [6, 57, 3], [11, 62, 4, -1]],
+      [[2, 60, 3], [6, 55, 7, 2]],
+      [[0, 50, 5], [6, 57, 3], [9, 60, 2], [11, 62, 7, -2]],
+      [[5, 65, 5, -2], [11, 64, 3], [14, 60, 3]],
+      [[3, 57, 2], [5, 55, 5, 2], [12, 53, 2], [14, 50, 5]],
+      [[6, 52, 4], [11, 57, 5, -3]]
+    ];
+    const STEEL = [
+      [[69, 6], [70, 6], [74, 12], [69, 4], [65, 10], [64, 4], [62, 14]],
+      [[67, 10], [65, 6], [62, 12], [65, 4], [64, 10], [60, 6], [57, 10]],
+      [[74, 8], [77, 8], [74, 6], [70, 6], [69, 12], [72, 6], [69, 12]],
+      [[65, 12], [67, 8], [70, 8], [69, 4], [67, 10], [64, 6], [57, 12]]
+    ];
+    let t0 = 0, step = 0, part = 0, lap = false, aEnd = 0, picking;
+    const begin = t => { t0 = t; step = 0; picking = rp([[0, 1, 2, 1], [0, 2, 1, 3], [1, 0, 2, 1]]); };
     const play = (bar, s, t) => {
-      /* sec: 0 intro · 1 A · 2 B · 3 A again · 4 out */
-      const sec = bar < 8 ? 0 : bar < 24 ? 1 : bar < 40 ? 2 : bar < 48 ? 3 : 4, [root, ch] = CH[FORM[bar]], hb = hookAt(bar), n = bar * 16 + s, hu = () => (R() - .5) * .012, vv = () => .85 + R() * .3, full = sec >= 1 && sec <= 3, last = bar === BARS - 1;
-      if (s === 0) {
-        pad(PD, t, ch, last ? BAR * 1.7 : BAR, [.036, .04, .047, .042, .034][sec], 'sawtooth', [700, 950, 1400, 1100, 760][sec], 1.4); if (sec === 2 || sec === 3) pad(PD, t, [ch[3] + 12], BAR, .014, 'triangle', 3000, 1.6);
-        if (!(bar & 3)) swell(PD, t, BAR * 2, .03, 420, .8); if (bar === 0) boom(DR, t, .22, 2);
-        if (!full) { note(BS, t, root, SD * 13, .05, 'sine', 400, .3, .4); note(BS, t, root + 12, SD * 13, .04, 'triangle', 500, .3, .4); }
+      const [root, ch] = CH[FORM[bar]], line = bar % 8, bridge = bar >= 24 && bar < 40, last = bar === BARS - 1;
+      const beat = bar >= 4 && bar < 52, full = bar >= 8 && bar < 48, open = bridge || (bar >= 40 && bar < 48);
+      /* The right hand hangs behind the clock. The echo stays exactly three sixteenths away. */
+      const x = t + rr(0, .012) + (s & 1 ? .024 : 0), touch = rr(.89, 1.08);
+      if (!s) {
+        pad(PD, t, ch, last ? BAR * 1.6 : BAR, open ? .034 : .027, 'air', open ? 1400 : 900, 1.3);
+        if (open) pad(PD, t, [ch[1] + 12, ch[3] + 12], BAR, .012, 'sine', 2200, 1.5);
+        note(BS, t, root, SD * (beat ? 9 : 13), .101, 'bass', 340, .06, .32);
+        twang(AR, x, root + 12, .65, { cut: 1450, d: 2.1 });
+        if (!bar || last) boom(DR, t, .19, 2.4);
       }
-      /* bass and the low drum share the three-three-two */
-      if (full && (s === 0 || s === 6 || s === 12)) { const m = root + (s === 12 && bar & 1 ? 7 : 0), d = SD * (s === 12 ? 3.2 : 5.2); note(BS, t, m, d, .06, 'sine', 400, .02, .12); note(BS, t, m + 12, d, .07, 'triangle', 600, .02, .1); }
-      const dum = full ? (s === 0 ? .34 : s === 6 ? .21 : s === 12 ? .26 : s === 10 && bar & 1 ? .12 : 0) : sec === 0 ? (bar >= 4 && (s === 0 || s === 12) ? .2 : 0) : bar < 52 ? (s === 0 ? .26 : s === 6 || s === 12 ? .16 : 0) : bar < 54 && s === 0 ? .16 : 0;
-      if (dum) { const x = t + hu(), v = dum * vv(); drum(DR, x, 80, v, .32); nz(DR, x, v * .3, .03, 'bandpass', 900, 1); }
-      const tek = !full ? 0 : s === 4 ? .75 : s === 14 ? .56 : gh.includes(s) ? .24 : 0; if (tek) { const x = t + hu(), v = tek * vv(); nz(HT, x, v, .045, 'bandpass', 2500, 2.2); drum(HT, x, 310, v * .5, .06); }
-      const shv = full ? (s & 1 ? (sec === 2 ? .09 : 0) : (s & 3) === 2 ? .3 : .17) : (sec === 0 ? bar >= 4 : bar < 52) && (s & 3) === 2 ? .18 : 0; if (shv) shk(HT, t + hu(), shv * vv(), .08);
-      /* the drums of the middle section; and a fill into every new section */
-      if ((sec === 2 || (sec === 3 && bar & 1)) && (s === 0 || s === 3 || s === 6 || s === 10 || s === 12)) drum(s === 6 ? TL : s === 12 ? TR : DR, t + hu(), s === 6 ? 74 : s === 12 ? 92 : 62, (sec === 2 ? .2 : .14) * vv(), .5);
-      if ((bar === 7 || bar === 23 || bar === 39 || bar === 47) && (s === 10 || s >= 12)) drum(s & 1 ? TR : TL, t + hu(), 118 - (s - 10) * 9, .14 + (s - 10) * .04, .4);
-      /* a slow synth arpeggio, six steps against the bar's sixteen */
-      if ((sec === 1 && bar >= 16) || sec === 2 || sec === 3) pluck(n & 1 ? AR2 : AR, t, ch[ao[n % 6]] + 12, sec === 2 ? .1 : .075, 'square', (sec === 2 ? 1700 : 1150) + 520 * Math.sin(bar * .8), .09);
-      if ((sec === 0 || sec === 1 || sec === 4) && !(bar & 1) && s === 10 && !last) osc('sine', 1174.7, t, t + .09, hit(AR2, t, .04, .07));
-      /* the tune */
-      if (hb >= 0) for (const e of HOOK) if (e[0] === hb && e[1] === s && (bar !== 52 || s < 8)) {
-        const again = bar >= 16 && sec !== 4, v = (sec === 0 || sec === 4 ? .6 : .7) * vv();
-        twang(PL, t + hu(), e[2], v, { d: e[3] * SD + .5, from: sec === 3 && s === 0 ? -2 : 0, cut: sec === 4 ? 3000 : 4200 }); if (again && e[3] >= 6) bell(PL, t, e[2] + 12, .05, 1.1);
+      if (last) { if (!s) [50, 57, 62, 65, 69].forEach((m, i) => twang(PL, t + i * .055, m, .38)); return; }
+      if (s === 3 || s === 10 && bar & 1) twang(AR2, x, ch[1], .38 * touch, { cut: 1800, d: 1.4 });
+      if (beat && s === 10) note(BS, x, root + (line % 2 ? 7 : 12), SD * 4, .07, 'felt', 440, .035, .14);
+      if (bridge) {
+        if (!(line & 3) && !s) glide(LD, t, STEEL[(bar - 24) >> 2], SD, .094, 'wire', 1750, .09);
+        if (s === 6 || s === 12) twang(PL, x, ch[s === 6 ? 1 : 3], .51, { cut: 2300 });
+      } else if (bar < 52) {
+        for (const [pos, m, len, from] of PICK[line]) if (pos === s) {
+          twang(PL, x, m, .88 * touch, { d: len * SD, from, sl: .18, cut: full ? 3600 : 2600, bend: len >= 4 ? 13 : 0 });
+          if (open && len >= 4) twang(LD, x + .031, m + 12, .32, { d: len * SD, bend: 9, cut: 2700 });
+        }
+      } else if (s === 6) twang(PL, x, [65, 64, 62][bar - 52], .68, { bend: 12, cut: 2400, from: -2 });
+      if (bar >= 16 && full && (s === 2 || s === 6 || s === 11 || s === 14)) {
+        const i = picking[(s >> 2) & 3]; keys(i & 1 ? AR : AR2, x, ch[i] + 12, .041 * touch, .54);
       }
-      if (sec === 2) {
-        if (!((bar - 24) & 3) && s === 0) glide(LD, t, LEAD[(bar - 24) >> 2], SD, .14);
-        if (s === 0) twang(PL, t + hu(), ch[0], .45, { d: 2 }); else if (s === 6) twang(PL, t + hu(), ch[1], .36, { d: 1.6 }); else if (s === 12 && bar & 1) twang(PL, t + hu(), ch[2], .3, { d: 1.4 });
-      }
-      /* the last of it: two notes of the tune, then the chord it has been circling */
-      if (bar === 53 && s === 8) twang(PL, t, 69, .4, { cut: 2600 }); if (bar === 54 && s === 0) twang(PL, t, 62, .4, { from: -2, cut: 2600 });
-      if (last && s === 0) { [50, 57, 62, 65, 69].forEach((m, i) => twang(PL, t + i * .045, m, .32, { d: 2.4 })); bell(PL, t + .22, 86, .05, 1.6); boom(DR, t, .16, 2.2); }
+      if (!beat) return;
+      if (!s || s === 10 || s === 6 && full) drum(DR, x, 72, (!s ? .36 : .21) * touch, .42);
+      if (s === 8) { drum(TL, x, 182, .14, .17); nz(HT, x + .012, .19, .22, 'bandpass', 1580, .8); }
+      if ((s & 3) === 2 || open && !(s & 1)) shk(HT, x, touch * (s & 3 ? .095 : .042), .115, 4800);
+      if (full && (s === 3 || s === 12 || s === 15 && line & 1)) drum(s === 3 ? TL : TR, x, s === 12 ? 112 : 157, .11 * touch, .18);
+      if (line === 7 && s >= 12) drum(s & 1 ? TR : TL, x, 138 - (s - 12) * 21, .09 + (s - 12) * .04, .4);
     };
     return {
-      out, bars: BARS, mix: { DR, HT, TL, TR, BS, PD, PL, LD, AR, AR2 }, get part() { return part; }, get bar() { return (step / 16) | 0; },
+      out, bpm: BPM, bars: BARS, mix: { DR, HT, TL, TR, BS, PD, PL, LD, AR, AR2 }, get part() { return part; }, get bar() { return (step / 16) | 0; },
       /* p: 0 from the top of NIGHT WATCH, 1 straight to the ambience */
       start(t, p = 0) { const G = amb.out.gain; G.cancelScheduledValues(0); G.setTargetAtTime(0, 0, .25); lap = false; if (p) { part = 1; amb.start(t); aEnd = t + AMB; G.setTargetAtTime(1, t, 2.2); } else { part = 0; begin(t); } },
       shift(d) { if (part || lap) { amb.shift(d); aEnd += d; } if (!part) t0 += d; },
@@ -1972,44 +2165,66 @@ function makeScore(ac, dest, seed) {
       },
     };
   })();
-  /* ---------- the briefing room: FIRST LIGHT — a slow march in D minor. A field snare and kettledrums under low strings, a horn tune that keeps climbing and stops short of arriving,
-     then two bars of D major before the minor comes back and it goes round again. Hopeful, and not sure it should be ---------- */
+  /* ---------- FIRST LIGHT. A one-bar muster, a four-bar call and reply, a second rank
+     joining the march, a quieter string passage, then the whole company in D major. ---------- */
   const brief = (() => {
-    const { kick, snr, brass, pad, bell, boom, note, swell } = KIT;
-    const out = gain(0, dest), rev = verb(3.8, 1.2, 1.5), dry = gain(.9, out); rev.connect(gain(.55, out));
-    const pan = p => { const n = ac.createStereoPanner(); n.pan.value = p; n.connect(dry); return n; }, bus = (wet, p = 0) => { const g = gain(1, p ? pan(p) : dry); g.connect(gain(wet, rev)); return g; };
-    const SN = bus(.22, -.25), TI = bus(.35, .2), ST = bus(.5), HN = bus(.6, -.15), TP = bus(.5, .3), BL = bus(.6, .4);
-    const SD = 60 / 72 / 4, BAR = SD * 16, INTRO = 4, LOOP = 16;
-    /* one letter a bar: four of drums and drone, then the sixteen that repeat — the tune twice, a middle that ends on the dominant, the major, and a breath */
-    const FORM = 'dddd' + 'dbfc' + 'dbfc' + 'gfaa' + 'DDdd';
-    const CH = { d: [38, [50, 57, 62, 65]], b: [34, [46, 53, 58, 62]], f: [41, [48, 53, 57, 60]], c: [36, [48, 52, 55, 60]], g: [31, [46, 50, 55, 58]], a: [33, [45, 49, 52, 57]], D: [38, [50, 54, 57, 62]] };
-    const TIMP = { d: 73.4, b: 58.3, f: 87.3, c: 65.4, g: 49, a: 55, D: 73.4 };
-    /* [bar of the loop, step, pitch, length] */
-    const TUNE = [[0, 0, 62, 6], [0, 6, 65, 2], [0, 8, 69, 8], [1, 0, 70, 6], [1, 6, 69, 2], [1, 8, 65, 8], [2, 0, 69, 6], [2, 6, 72, 2], [2, 8, 72, 4], [2, 12, 69, 4], [3, 0, 67, 12], [3, 12, 64, 4],
-      [4, 0, 62, 6], [4, 6, 65, 2], [4, 8, 69, 6], [4, 14, 72, 2], [5, 0, 74, 8], [5, 8, 70, 8], [6, 0, 72, 6], [6, 6, 69, 2], [6, 8, 65, 8], [7, 0, 64, 8], [7, 8, 67, 8],
-      [8, 0, 70, 8], [8, 8, 67, 8], [9, 0, 69, 8], [9, 8, 65, 8], [10, 0, 64, 12], [10, 12, 61, 4], [11, 0, 57, 14],
-      [12, 0, 62, 4], [12, 4, 66, 4], [12, 8, 69, 8], [13, 0, 74, 14]];
-    const SNARE = [.5, 0, 0, .18, .4, 0, .2, 0, .5, 0, .2, .2, .4, 0, .28, .18];
+    const { kick, snr, brass, pad, note, boom, crash, drum, swell } = KIT;
+    const out = gain(0, dest), dry = gain(.91, out), rev = verb(3.6, 1.1, 1.5); rev.connect(gain(.52, out));
+    const bus = (wet, p) => { const g = gain(1), pan = ac.createStereoPanner(); pan.pan.value = p; pan.connect(dry); g.connect(pan); g.connect(gain(wet, rev)); return g; };
+    const SN = bus(.36, -.27), TI = bus(.38, .17), ST = bus(.44, -.41), HN = bus(.57, -.1), TP = bus(.5, .31), LO = bus(.37, .26);
+    const BPM = 112, SD = 60 / BPM / 4, BAR = SD * 16;
+    const FORM = 'd' + 'dgba' + 'dbfc' + 'gbda' + 'DGAD' + 'bbad', LOOP = FORM.length - 1;
+    const CH = { d: [38, 50, 57, 62, 65], b: [34, 46, 53, 58, 62], f: [41, 48, 53, 57, 60], c: [36, 48, 52, 55, 60],
+      g: [31, 46, 50, 55, 58], a: [33, 45, 52, 57, 61], D: [38, 50, 54, 57, 62], G: [31, 47, 50, 55, 62], A: [33, 49, 52, 57, 64] };
+    /* Horn calls in [sixteenth, pitch, length]. Leave the tail of each phrase for the field drums. */
+    const TUNE = [
+      [[8, 50, 3], [12, 57, 2], [14, 60, 2]],
+      [[0, 65, 7], [7, 64, 1], [8, 62, 3], [12, 57, 4]], [[0, 58, 6], [6, 62, 2], [8, 67, 6]],
+      [[0, 65, 3], [4, 62, 3], [8, 58, 2], [10, 60, 2], [12, 62, 3]], [[0, 64, 9], [12, 57, 2], [14, 61, 2]],
+      [[0, 65, 7], [7, 64, 1], [8, 62, 4], [12, 69, 3]], [[0, 70, 7], [8, 69, 3], [12, 65, 3]],
+      [[0, 72, 6], [6, 69, 2], [8, 65, 3], [12, 60, 4]], [[0, 67, 11]],
+      [[4, 62, 6], [10, 58, 6]], [[0, 53, 7], [8, 58, 4], [12, 62, 4]],
+      [[0, 57, 10], [10, 53, 5]], [[0, 52, 7], [8, 57, 4], [12, 61, 3]],
+      [[0, 66, 7], [7, 64, 1], [8, 62, 3], [12, 69, 4]], [[0, 71, 6], [6, 69, 2], [8, 67, 6]],
+      [[0, 64, 3], [4, 69, 3], [8, 73, 7]], [[0, 74, 12]],
+      [[4, 70, 7], [12, 65, 3]], [[0, 62, 11]], [[0, 64, 7], [8, 61, 6]], [[0, 62, 8], [12, 57, 2], [14, 60, 2]]
+    ];
+    const SNARE = [.17, 0, .065, .055, .125, 0, .076, 0, .16, 0, 0, .052, .125, 0, .084, .058];
     let t0 = 0, step = 0;
     const play = (bar, s, t) => {
-      const fb = bar < INTRO ? -1 : bar - INTRO, k = FORM[bar], [root, ch] = CH[k], hu = () => (R() - .5) * .008, major = k === 'D';
-      if (s === 0) {
-        pad(ST, t, ch, BAR, bar < INTRO ? .02 + bar * .004 : major ? .042 : .034, 'sawtooth', major ? 1300 : 850, 1.1); note(ST, t, root, BAR * .95, .06, 'sine', 300, .4, .5); note(ST, t, root + 12, BAR * .95, .03, 'triangle', 500, .4, .5);
-        kick(TI, t + hu(), major ? .3 : .24, TIMP[k] * 1.5, TIMP[k], .7); if (bar === 0 || fb === 0 || fb === 12) boom(TI, t, .16, 1.8); if (fb === 12) bell(BL, t, 86, .035, 1.4);
+      const [root, ...ch] = CH[FORM[bar]], quiet = bar >= 9 && bar <= 11 || bar > 16, tutti = bar >= 13 && bar <= 16;
+      const x = t + rr(0, .008), strength = quiet ? .59 : tutti ? 1.12 : 1;
+      if (!s) {
+        pad(ST, t, ch, BAR, quiet ? .026 : .021, 'strings', tutti ? 2200 : 1380, .28);
+        note(LO, t, root, BAR * .88, .065, 'bass', 460, .045, .19);
+        kick(TI, x, .32 * strength, hz(root) * 1.25, hz(root), .82);
+        if (!bar || bar === 1 || bar === 13 || bar === 16) { boom(TI, t, .18, 1.6); crash(TI, x, .055, 1.9); }
+        if (bar === 12) swell(ST, t, BAR, .043, 1700, .7);
       }
-      if (s === 8 && fb !== 14 && bar >= 2) kick(TI, t + hu(), .13, TIMP[k] * 2.25, TIMP[k] * 1.5, .5);
-      if (fb === 11 && s === 8) swell(ST, t, BAR * .5, .02, 900, .8);
-      /* the snare: a march heard from across the parade ground, a roll into every fourth bar, and nothing at all while the last chord rings */
-      const lv = (bar < 2 ? .5 : fb === 14 ? 0 : 1) * (major ? 1.15 : 1), v = SNARE[s] * lv;
-      if ((bar & 3) === 3 && s >= 12) { for (let i = 0; i < 2; i++) snr(SN, t + i * SD / 2 + hu(), (.1 + (s - 12) * .035 + i * .015) * lv, 2200, .06); } else if (v) snr(SN, t + hu(), v * .26 * (.88 + R() * .24), 2100, s & 3 ? .07 : .11);
-      /* the tune: horns, with a trumpet an octave up the second time round and through the major bars; the middle is chords only underneath */
-      if (fb >= 0) for (const e of TUNE) if (e[0] === fb && e[1] === s) { const d = e[3] * SD * .93; brass(HN, t, e[2], d, .1, 1150, .07); brass(HN, t, e[2] - 12, d, .05, 800, .09); if ((fb >= 4 && fb < 8) || fb >= 12) brass(TP, t, e[2] + 12, d, fb >= 12 ? .05 : .032, 2300, .05); }
-      if (fb >= 8 && fb < 12 && s === 0) for (const m of ch.slice(1)) brass(HN, t, m, BAR * .9, .028, 900, .25);
+      if (!quiet && !(s & 1)) {
+        const m = ch[[0, 1, 2, 1, 0, 2, 1, 2][s >> 1]];
+        note(LO, x, m, SD * .91, s % 4 ? .044 : .07, 'strings', 1450, .026, .046);
+      }
+      if (s === 8 && !quiet) { drum(TI, x, hz(root) * 1.5, .19, .42); brass(LO, x, ch[1], SD * 4, .047, 850); }
+      const roll = (bar % 4 === 0 || bar === 15) && s >= 12;
+      if (roll) for (let i = 0; i < 2; i++) snr(SN, x + i * SD / 2, (.055 + (s - 12) * .022) * (i ? .84 : 1), 2450, .092);
+      else if (SNARE[s] && bar !== 16) {
+        const v = SNARE[s] * strength * rr(.9, 1.07);
+        if (s % 8 === 0) snr(SN, x, v * .48, 1800, .09);
+        snr(SN, x + .017, v, 2450, s % 4 ? .1 : .16);
+      }
+      for (const [pos, m, len] of TUNE[bar]) if (s === pos) {
+        const d = SD * len * .92;
+        brass(HN, t, m, d, .107 * strength, tutti ? 2400 : 1660, .042);
+        brass(LO, x, m - 12, d, .057, 1050, .067);
+        if (bar >= 5 && bar < 9 || tutti) brass(TP, x, m + 12, d * .95, tutti ? .043 : .029, 3200);
+        if (quiet) note(ST, x, m + 12, d * .88, .05, 'strings', 2300, .12, .14);
+      }
     };
     return {
-      out, mix: { SN, TI, ST, HN, TP, BL }, bpm: 72,
+      out, mix: { SN, TI, ST, HN, TP, LO }, bpm: BPM,
       start(t) { t0 = t; step = 0; }, shift(d) { t0 += d; }, next: () => t0 + step * SD,
-      tick(until) { for (let g = 0; g < 4000; g++) { const t = t0 + step * SD; if (t > until) break; play((step / 16) | 0, step & 15, t); step++; if (step >= (INTRO + LOOP) * 16) { step = INTRO * 16; t0 += LOOP * 16 * SD; } } },
+      tick(until) { for (let g = 0; g < 4000; g++) { const t = t0 + step * SD; if (t > until) break; play((step / 16) | 0, step & 15, t); step++; if (step >= FORM.length * 16) { step = 16; t0 += LOOP * BAR; } } },
     };
   })();
   /* ---------- the opening: THE GROUND SHAKES — one cue, eleven seconds, cut to the picture in src/js/447_intro.js at 120 beats a minute. Four beats of a machine walking, a drum under
@@ -2028,7 +2243,7 @@ function makeScore(ac, dest, seed) {
     return {
       out,
       play(t) {
-        const at = b => t + b * B; out.gain.cancelScheduledValues(0); out.gain.setValueAtTime(1, Math.max(0, t - .06));
+        const at = b => t + b * B; out.gain.cancelScheduledValues(0); out.gain.setValueAtTime(.76, Math.max(0, t - .06));
         /* 0-4: the walk. A low D that is felt more than heard, a pad opening, a drum where each foot comes down, air rushing up into the first cut */
         note(LO, at(0), 26, 7.3, .13, 'sine', 200, .6, .12); note(LO, at(0), 38, 7.3, .05, 'sawtooth', 230, 1.2, .12); pad(ST, at(0), [50, 57, 62], 1.6, .028, 'sawtooth', 620, 1.5);
         boom(DR, at(0), .16, 1.8); for (const b of [1, 2, 3]) { boom(DR, at(b), .24 + b * .03, 1.2); kick(DR, at(b), .46 + b * .04, 118, 36, .42); clank(FX, at(b), .025 + b * .008, 300); }
@@ -2067,7 +2282,7 @@ const music = (() => {
   let ac = null, sc = null, mg = null, trk = -1, want = 0, pvK = null, pvT = 0, pvI = 0, pvHot = 0, pvNew = false, pvWas = null, stQ = null, stT = 0, slips = 0, voiceK = -1;
   const lv = { deck: -1, radio: -1, field: -1, brief: -1 }, idle = { deck: 9, radio: 9, field: 9, brief: 9 }, KEYS = ['deck', 'radio', 'field', 'brief'];
   /* which rooms hear which player, and how far ahead each is written. The radio answers to nothing in the game, so it is written well ahead: a slow frame in the bay cannot make it stumble */
-  const _r = V3(), _d = V3(), LV = { deck: .95, radio: .6, field: .85, brief: .62 }, ROOM = { deck: ['hq', 'aar'], radio: ['hangar', 'bar'], field: ['field'], brief: ['brief'] }, EN = { deck: 'amb', radio: 'radio', field: 'score', brief: 'score' }, AHEAD = { deck: .3, radio: .9, field: .3, brief: .4 }, vol = () => .85 * CFG.vol * CFG.mus;
+  const _r = V3(), _d = V3(), LV = { deck: .95, radio: .6, field: .85, brief: .62 }, ROOM = { deck: ['hq', 'aar'], radio: ['hangar', 'bar'], field: ['field'], brief: ['brief'] }, EN = { deck: 'amb', radio: 'radio', field: 'score', brief: 'score' }, AHEAD = { deck: .68, radio: .9, field: .34, brief: .64 }, vol = () => .85 * CFG.vol * CFG.mus;
   return {
     get dbg() { return sc && { state: ac.state, t: +ac.currentTime.toFixed(2), lv, trk, slips, fight: sc.field.state, deck: [sc.deck.part, sc.deck.bar], sting: +stT.toFixed(1), radioNext: +sc.radio.next().toFixed(2), deckNext: +sc.deck.next().toFixed(2), song: sc.radio.song && { bpm: sc.radio.song.bpm | 0, key: sc.radio.song.key, step: sc.radio.song.step } }; },
     get previewing() { return pvT > 0 ? pvK : null; },
@@ -2090,16 +2305,23 @@ const music = (() => {
     update(dt, room, cam, src, heat = 0) {
       if (!sc || ac.state !== 'running') return; const now = ac.currentTime; if (pvT > 0) pvT -= dt; if (stT > 0) stT -= dt; const pv = pvT > 0 ? pvK : null, wt = pv === 'field' ? pvI : want;
       if (pvWas === 'deck' && pv !== 'deck' && room !== 'hq') idle.deck = 99;   /* a deck preview heard from elsewhere leaves no bookmark */
-      pvWas = pv; if (pvNew) { pvNew = false; if (pv === 'deck') sc.deck.start(now + .15, pvI); else if (pv === 'sting') sc.sting.play('win', now + .15); else if (pv === 'field') trk = -1; }
+      pvWas = pv;
+      if (pvNew) {
+        pvNew = false;
+        if (pv === 'deck') sc.deck.start(now + .15, pvI);
+        else if (pv === 'brief' && lv.brief > 0) sc.brief.start(now + .15);
+        else if (pv === 'sting') sc.sting.play('win', now + .15);
+        else if (pv === 'field') trk = -1;
+      }
       if (stQ) { stT = sc.sting.play(stQ, now + .25) + .25; sc.deck.start(now + stT - 1.6); stQ = null; }
       if (wt !== trk && (room === 'field' || pv === 'field')) { trk = wt; sc.field.use(trk, now + .1); }
+      sc.field.heat(pv ? pvHot : heat);
       for (const k of KEYS) {
         const on = pv ? k === pv : CFG[EN[k]] && ROOM[k].includes(room), w = on ? 1 : 0, P = sc[k];
-        if (w !== lv[k]) { if (w && k === 'brief') P.start(now + .9); if (w && k === 'deck' && !pv && idle.deck > 30 && stT <= 0) P.start(now + .4);   /* back on the deck after a while away: NIGHT WATCH from the top */
+        if (w !== lv[k]) { if (w && k === 'brief') P.start(now + .32); if (w && k === 'deck' && !pv && idle.deck > 30 && stT <= 0) P.start(now + .4);   /* back on the deck after a while away: NIGHT WATCH from the top */
           lv[k] = w; P.out.gain.setTargetAtTime(w * LV[k], now, w ? .6 : .35); }
         idle[k] = w ? 0 : idle[k] + dt; if (idle[k] > 2.5) continue; const n = P.next(); if (n < now + .02) { P.shift(now + .06 - n); if (w) slips++; } P.tick(now + AHEAD[k]);
       }
-      if (lv.field > 0) sc.field.heat(pv ? pvHot : heat);
       /* the same band in both rooms: through the small set on the control desk in the bay, at full width from the jukebox in the bar. Its level holds steady wherever the camera goes; only its place between the speakers moves */
       const bar = room === 'bar'; if (bar || room === 'hangar') { const v = bar ? 1 : 0; if (v !== voiceK) { sc.radio.voice(v, now, voiceK < 0 ? .01 : .3); voiceK = v; } }
       if ((bar || room === 'hangar') && cam && src) { _d.subVectors(src, cam.position); const d = _d.length(); _r.setFromMatrixColumn(cam.matrixWorld, 0); sc.radio.pan.pan.setTargetAtTime(clamp(_d.dot(_r) / (d || 1) * .35, -.35, .35), now, .4); sc.radio.dist.gain.setTargetAtTime(clamp(1.06 - d / (bar ? 90 : 420), .86, 1), now, .4); }
@@ -8708,7 +8930,7 @@ function startField() {
   $('objW').classList.toggle('hid', !!c); $('objM').classList.toggle('hid', !c); $('btnHangar').textContent = c ? 'WITHDRAW — ABANDON CONTRACT' : 'RETURN TO HANGAR'; $('navs').innerHTML = ''; $('tgt').classList.add('hid');
   $('pauseTxt').innerHTML = c ? `<b style="color:#fff">OP. ${c.op} — ${BIOMES[c.biome].name} · ${EV.sky}</b><br>${c.brief}` : 'Proving grounds: free skirmish against endless waves.<br>Mouse aims the torso; the legs steer separately.'; $('pauseTxt').innerHTML += barSortie(!!c);
   PE.cy = player.chestY; PE.r = player.radius * .7 + 1.5; PE.hs = mechHs(player, PE.cy, PE.r); PE.ecm = player.stats.fx === 'ecm'; PE.shF = 0;
-  P.lost = {}; P.zones = zonesFor(player, P.max, 1.45); P.sh = P.shMax = player.stats.fx === 'shield' ? P.max * .3 : 0; P.shT = 0; P.burnT = 0; P.burnD = 0; player.gait.sag = 0; player.off = false;
+  P.lost = {}; P.zones = zonesFor(player, P.max, 1.45); P.sh = P.shMax = player.stats.fx === 'shield' ? P.max * .3 : 0; scoreArm = P.armor + P.sh; P.shT = 0; P.burnT = 0; P.burnD = 0; player.gait.sag = 0; player.off = false;
   talSortie(c); kcamEnd(); KCAM.n = 0; KCAM.dn = 0; KCAM.cool = 0;
   player.onStep = L => { tal('m.step'); L.ankP.getWorldPosition(_v); puff(FD.fx, _v, 4, 2, .55, .3, 1.2, 2.5); sfx.play('step', .8); P.shake += .06 * player.stats.tons / 60; if (!P.dead) stompFoot(player, _v, true, 0, Math.abs(P.v) / (player.stats.speed * RUN)); };   /* and whatever hostile is under that foot takes her weight (165_stomp.js) */
   P.lance = sunKey() ? 1 : 0; buildWepHud(); sunHud(); $('hangarUI').classList.add('hid'); $('fieldUI').classList.remove('hid'); $('pause').classList.remove('hid');
@@ -14601,13 +14823,14 @@ function settingsDraw() {
   $('setTabs').querySelectorAll('button').forEach(b => b.onclick = () => { sfx.play('ui'); SET.tab = b.dataset.k; SET.wipe = false; SET.msg = ''; settingsDraw(); });
   $('setClose').textContent = F ? 'SIGN THE CHARTER — BEGIN' : fld ? 'BACK TO THE SORTIE' : 'CLOSE'; $('setInfo').textContent = F ? 'You can change all of this later under SETTINGS · COMPANY.' : tab === 'stats' ? 'The record is the company\'s own. It is kept in the save file and goes wherever that goes.' : tab === 'news' ? 'What has changed, newest first. A NEW marker on SETTINGS says when there is something you have not read.' : 'Settings are kept on this machine, apart from the save file.';
   if (tab === 'audio') {
-    /* a preview button; data-p names what it plays: p3 / c3 a mission score on patrol or in combat, night, amb, win */
+    /* a preview button; data-p names what it plays: p3 / c3 a mission score on patrol or in combat, night, amb, brief, win */
     const pvb = (k, label) => `<button data-p="${k}" class="${SET.pv === k ? 'on' : ''}">${SET.pv === k ? '■ STOP' : '▶ ' + label}</button>`;
     const fxd = (k, name, sub, label) => `<div class="trk fxd"><u>♪</u><div><b>${name}</b><small>${sub}</small></div><span class="pvb">${pvb(k, label)}</span></div>`;
     B.innerHTML = `<div class="sh">LEVELS</div><div class="sg">${rng('sVol', 'MASTER VOLUME', CFG.vol * 100, 0, 100, 1, pc)}${rng('sSfx', 'EFFECTS', CFG.sfx * 100, 0, 100, 1, pc)}${rng('sMus', 'MUSIC', CFG.mus * 100, 0, 100, 1, pc)}${rng('sVox', 'VOICES', CFG.voice * 100, 0, 100, 1, pc)}</div>
 <div class="sh">WHAT PLAYS WHERE</div><div class="sg">${tog('sAmb', 'COMMAND DECK MUSIC', CFG.amb)}${tog('sJin', 'VICTORY JINGLE', CFG.jingle)}${tog('sRad', 'BAY RADIO · BAR JUKEBOX', CFG.radio)}${tog('sScr', 'MISSION SCORE', CFG.score)}</div>
 <div class="sh">COMMAND DECK <small>NIGHT WATCH FIRST · THEN THE AMBIENCE · AND ROUND AGAIN</small></div><div class="dkl">
-${fxd('night', 'NIGHT WATCH', 'hand drums, a plucked string and slow synths · 84 bpm', 'PREVIEW')}${fxd('amb', 'DECK AMBIENCE', 'slow pads over a low D, glass, a distant pulse', 'PREVIEW')}${fxd('win', 'CONTRACT WON', 'the jingle at the debrief after a completed contract', 'PLAY')}</div>
+${fxd('night', 'NIGHT WATCH', 'slide guitar, brushed drums and slow synths · 78 bpm', 'PREVIEW')}${fxd('amb', 'DECK AMBIENCE', 'slow pads over a low D, glass, a distant pulse', 'PREVIEW')}${fxd('win', 'CONTRACT WON', 'the jingle at the debrief after a completed contract', 'PLAY')}</div>
+<div class="sh">BRIEFING ROOM</div><div class="dkl">${fxd('brief', 'FIRST LIGHT', 'brass, strings and field drums · 112 bpm', 'PREVIEW')}</div>
 <div class="sh">MISSION SCORE <small>SEVEN TRACKS · EACH SHIFTS TO ITS COMBAT VERSION UNDER FIRE</small></div><div id="trks">
 <div class="trk${CFG.track ? '' : ' on'}" data-i="0"><u></u><div><b>AUTO — MATCH THE THEATRE</b><small>Every biome plays its own score</small></div></div>
 ${SCORES.map(([bk, n, d], i) => `<div class="trk${CFG.track === i + 1 ? ' on' : ''}" data-i="${i + 1}"><u></u><div><b>${String(i + 1).padStart(2, '0')} · ${n}</b><small><span>${BIOMES[bk].name}</span> · ${d}</small></div><span class="pvb">${pvb('p' + i, 'PATROL')}${pvb('c' + i, 'COMBAT')}</span></div>`).join('')}</div>`;
@@ -14617,8 +14840,8 @@ ${SCORES.map(([bk, n, d], i) => `<div class="trk${CFG.track === i + 1 ? ' on' : 
       sfx.init(); const k = e.target.dataset.p;
       if (k != null) {
         clearTimeout(SET.pvT); if (SET.pv === k) { SET.pv = -1; music.preview(null); return settingsDraw(); }
-        const secs = k === 'win' ? 7.5 : k === 'night' ? 46 : k === 'amb' ? 30 : k[0] === 'c' ? 20 : 16; SET.pv = k; SET.pvT = setTimeout(() => { SET.pv = -1; settingsDraw(); }, secs * 1000);
-        if (k === 'win') music.preview('sting', 0, secs); else if (k === 'night' || k === 'amb') music.preview('deck', k === 'amb' ? 1 : 0, secs); else music.preview('field', +k.slice(1), secs, k[0] === 'c');
+        const secs = k === 'win' ? 7.5 : k === 'night' ? 46 : k === 'brief' ? 45 : k === 'amb' ? 30 : k[0] === 'c' ? 20 : 16; SET.pv = k; SET.pvT = setTimeout(() => { SET.pv = -1; settingsDraw(); }, secs * 1000);
+        if (k === 'win') music.preview('sting', 0, secs); else if (k === 'brief') music.preview('brief', 0, secs); else if (k === 'night' || k === 'amb') music.preview('deck', k === 'amb' ? 1 : 0, secs); else music.preview('field', +k.slice(1), secs, k[0] === 'c');
         return settingsDraw();
       }
       if (r.dataset.i == null) return; CFG.track = +r.dataset.i; cfgSave(); sfx.play('ui'); if (fld) music.track(scoreFor(EV.key)); settingsDraw();
@@ -14856,12 +15079,19 @@ function mapLoop() { if (!MAPV.open) return; MAPV.raf = requestAnimationFrame(ma
   $('mapGo').onclick = () => mapClose(true); $('mapEsc').onclick = () => mapClose(false); $('mapCtr').onclick = () => { MAPV.cx = P.pos.x; MAPV.cz = P.pos.z; sfx.play('ui'); }; $('mapWp').onclick = () => { mapWaypoint(null); sfx.play('ui'); mapSide(); };
   $('mapLeg').innerHTML = [['<i style="background:#8dff6a;clip-path:polygon(50% 100%,100% 0,50% 25%,0 0)"></i>', 'Your mech · amber line is the torso'], ['<i style="background:#ff4a2a;clip-path:polygon(50% 0,100% 100%,0 100%)"></i>', 'Hostile mech'], ['<i style="background:#ff4a2a;border-radius:50%"></i>', 'Hostile vehicle, turret or drone'], ['<i style="background:#ff4a2a"></i>', 'Hostile structure'], ['<i style="background:#5ac8ff;border-radius:50%"></i>', 'Friendly'], ['<i style="background:#d2d2d2;border-radius:50%"></i>', 'Neutral'], ['<i style="border:2px solid #ffb21a;transform:rotate(45deg) scale(.75)"></i>', 'Objective marker'], ['<i style="border:2px solid #c9a0ff;transform:rotate(45deg) scale(.75)"></i>', 'Your waypoint'], ['<i style="border:1px dashed #8dff6a;border-radius:50%"></i>', 'Sensor range'], ['<i style="background:#1c1e22;border:1px solid #ddd"></i>', 'Building or rock']].map(([i, l]) => `${i}<span>${l}</span>`).join('');
 }
-/* how hot the fight is, 0..1, for the mission score: hostiles close and awake, one you have just hit, or armour coming off. Above a half the score crosses to its combat arrangement */
+/* Ignore units under a ceasefire. A shield strike counts as contact. Let a short lull
+   pass before handing the score back to patrol, even if the last attacker just went down. */
 let scoreH = 0, scoreArm = 0, scoreT = 0;
 function scoreHeat(dt) {
-  let k = 0; if (!P.dead && !MS.over) for (const e of FD.ents) if (e.team === 1 && e.kind !== 'struct' && !e.dead && (e.hitP > 0 || Math.hypot(e.pos.x - P.pos.x, e.pos.z - P.pos.z) < (e.alert ? 380 : 250))) { k = 1; break; }
-  if (P.armor < scoreArm - .01) scoreT = 7; scoreArm = P.armor; if (locked) scoreT -= dt; if (scoreT > 0 && !P.dead) k = 1;
-  scoreH += (k - scoreH) * Math.min(1, dt * (k ? 1.2 : .22)); return scoreH;
+  const armor = P.armor + P.sh;
+  if (armor < scoreArm - .01) scoreT = 4;
+  scoreArm = armor;
+  if (locked) scoreT = Math.max(0, scoreT - dt);
+  const fighting = !P.dead && !MS.over && (scoreT > 0 || FD.ents.some(e =>
+    e.team === 1 && e.kind !== 'struct' && !e.dead && !e.pacify &&
+    (e.hitP > 0 || Math.hypot(e.pos.x - P.pos.x, e.pos.z - P.pos.z) < (e.alert ? 380 : 250))));
+  scoreH += ((fighting ? 1 : 0) - scoreH) * Math.min(1, dt * (fighting ? 2.5 : .27));
+  return scoreH;
 }
 
 /* ============ UI WIRING ============ */

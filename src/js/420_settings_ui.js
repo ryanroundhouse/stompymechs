@@ -46,13 +46,14 @@ function settingsDraw() {
   $('setTabs').querySelectorAll('button').forEach(b => b.onclick = () => { sfx.play('ui'); SET.tab = b.dataset.k; SET.wipe = false; SET.msg = ''; settingsDraw(); });
   $('setClose').textContent = F ? 'SIGN THE CHARTER — BEGIN' : fld ? 'BACK TO THE SORTIE' : 'CLOSE'; $('setInfo').textContent = F ? 'You can change all of this later under SETTINGS · COMPANY.' : tab === 'stats' ? 'The record is the company\'s own. It is kept in the save file and goes wherever that goes.' : tab === 'news' ? 'What has changed, newest first. A NEW marker on SETTINGS says when there is something you have not read.' : 'Settings are kept on this machine, apart from the save file.';
   if (tab === 'audio') {
-    /* a preview button; data-p names what it plays: p3 / c3 a mission score on patrol or in combat, night, amb, win */
+    /* a preview button; data-p names what it plays: p3 / c3 a mission score on patrol or in combat, night, amb, brief, win */
     const pvb = (k, label) => `<button data-p="${k}" class="${SET.pv === k ? 'on' : ''}">${SET.pv === k ? '■ STOP' : '▶ ' + label}</button>`;
     const fxd = (k, name, sub, label) => `<div class="trk fxd"><u>♪</u><div><b>${name}</b><small>${sub}</small></div><span class="pvb">${pvb(k, label)}</span></div>`;
     B.innerHTML = `<div class="sh">LEVELS</div><div class="sg">${rng('sVol', 'MASTER VOLUME', CFG.vol * 100, 0, 100, 1, pc)}${rng('sSfx', 'EFFECTS', CFG.sfx * 100, 0, 100, 1, pc)}${rng('sMus', 'MUSIC', CFG.mus * 100, 0, 100, 1, pc)}${rng('sVox', 'VOICES', CFG.voice * 100, 0, 100, 1, pc)}</div>
 <div class="sh">WHAT PLAYS WHERE</div><div class="sg">${tog('sAmb', 'COMMAND DECK MUSIC', CFG.amb)}${tog('sJin', 'VICTORY JINGLE', CFG.jingle)}${tog('sRad', 'BAY RADIO · BAR JUKEBOX', CFG.radio)}${tog('sScr', 'MISSION SCORE', CFG.score)}</div>
 <div class="sh">COMMAND DECK <small>NIGHT WATCH FIRST · THEN THE AMBIENCE · AND ROUND AGAIN</small></div><div class="dkl">
-${fxd('night', 'NIGHT WATCH', 'hand drums, a plucked string and slow synths · 84 bpm', 'PREVIEW')}${fxd('amb', 'DECK AMBIENCE', 'slow pads over a low D, glass, a distant pulse', 'PREVIEW')}${fxd('win', 'CONTRACT WON', 'the jingle at the debrief after a completed contract', 'PLAY')}</div>
+${fxd('night', 'NIGHT WATCH', 'slide guitar, brushed drums and slow synths · 78 bpm', 'PREVIEW')}${fxd('amb', 'DECK AMBIENCE', 'slow pads over a low D, glass, a distant pulse', 'PREVIEW')}${fxd('win', 'CONTRACT WON', 'the jingle at the debrief after a completed contract', 'PLAY')}</div>
+<div class="sh">BRIEFING ROOM</div><div class="dkl">${fxd('brief', 'FIRST LIGHT', 'brass, strings and field drums · 112 bpm', 'PREVIEW')}</div>
 <div class="sh">MISSION SCORE <small>SEVEN TRACKS · EACH SHIFTS TO ITS COMBAT VERSION UNDER FIRE</small></div><div id="trks">
 <div class="trk${CFG.track ? '' : ' on'}" data-i="0"><u></u><div><b>AUTO — MATCH THE THEATRE</b><small>Every biome plays its own score</small></div></div>
 ${SCORES.map(([bk, n, d], i) => `<div class="trk${CFG.track === i + 1 ? ' on' : ''}" data-i="${i + 1}"><u></u><div><b>${String(i + 1).padStart(2, '0')} · ${n}</b><small><span>${BIOMES[bk].name}</span> · ${d}</small></div><span class="pvb">${pvb('p' + i, 'PATROL')}${pvb('c' + i, 'COMBAT')}</span></div>`).join('')}</div>`;
@@ -62,8 +63,8 @@ ${SCORES.map(([bk, n, d], i) => `<div class="trk${CFG.track === i + 1 ? ' on' : 
       sfx.init(); const k = e.target.dataset.p;
       if (k != null) {
         clearTimeout(SET.pvT); if (SET.pv === k) { SET.pv = -1; music.preview(null); return settingsDraw(); }
-        const secs = k === 'win' ? 7.5 : k === 'night' ? 46 : k === 'amb' ? 30 : k[0] === 'c' ? 20 : 16; SET.pv = k; SET.pvT = setTimeout(() => { SET.pv = -1; settingsDraw(); }, secs * 1000);
-        if (k === 'win') music.preview('sting', 0, secs); else if (k === 'night' || k === 'amb') music.preview('deck', k === 'amb' ? 1 : 0, secs); else music.preview('field', +k.slice(1), secs, k[0] === 'c');
+        const secs = k === 'win' ? 7.5 : k === 'night' ? 46 : k === 'brief' ? 45 : k === 'amb' ? 30 : k[0] === 'c' ? 20 : 16; SET.pv = k; SET.pvT = setTimeout(() => { SET.pv = -1; settingsDraw(); }, secs * 1000);
+        if (k === 'win') music.preview('sting', 0, secs); else if (k === 'brief') music.preview('brief', 0, secs); else if (k === 'night' || k === 'amb') music.preview('deck', k === 'amb' ? 1 : 0, secs); else music.preview('field', +k.slice(1), secs, k[0] === 'c');
         return settingsDraw();
       }
       if (r.dataset.i == null) return; CFG.track = +r.dataset.i; cfgSave(); sfx.play('ui'); if (fld) music.track(scoreFor(EV.key)); settingsDraw();

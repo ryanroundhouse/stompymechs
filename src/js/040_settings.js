@@ -12,7 +12,7 @@ const CFG = { ...CFG_DEF };
 }
 const cfgSave = () => lsSet('cfg', JSON.stringify(CFG));
 /* the seven mission scores, in theatre order: [biome, title, liner note] */
-const SCORES = [['desert', 'DUST DEVILS', 'frame drums and a plucked lead · 96 bpm'], ['urban', 'NEON RAIN', 'night-drive synths · 118 bpm'], ['forest', 'TIMBERLINE', 'harp and low drums in 6/8 · 84 bpm'], ['jungle', 'CANOPY', 'marimba three against four · 108 bpm'],
-  ['glacial', 'WHITEOUT', 'slow glass and wind · 66 bpm'], ['volcanic', 'FORGE', 'half-time anvils and grit · 88 bpm'], ['lunar', 'HARD VACUUM', 'sparse pulses in 5/4 · 100 bpm']];
+const SCORES = [['desert', 'DUST DEVILS', 'frame drums and a plucked lead · 96 bpm'], ['urban', 'NEON RAIN', 'electric piano and night-drive synths · 118 bpm'], ['forest', 'TIMBERLINE', 'harp and low drums in 6/8 · 84 bpm'], ['jungle', 'CANOPY', 'marimba three against four · 108 bpm'],
+  ['glacial', 'WHITEOUT', 'slow glass and wind · 66 bpm'], ['volcanic', 'FORGE', 'steel guitar and hammer blows · 88 bpm'], ['lunar', 'HARD VACUUM', 'sparse pulses in 5/4 · 100 bpm']];
 const scoreFor = biome => CFG.track ? CFG.track - 1 : Math.max(0, SCORES.findIndex(s => s[0] === biome));
 

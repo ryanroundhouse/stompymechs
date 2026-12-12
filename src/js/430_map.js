@@ -99,11 +99,18 @@ function mapLoop() { if (!MAPV.open) return; MAPV.raf = requestAnimationFrame(ma
   $('mapGo').onclick = () => mapClose(true); $('mapEsc').onclick = () => mapClose(false); $('mapCtr').onclick = () => { MAPV.cx = P.pos.x; MAPV.cz = P.pos.z; sfx.play('ui'); }; $('mapWp').onclick = () => { mapWaypoint(null); sfx.play('ui'); mapSide(); };
   $('mapLeg').innerHTML = [['<i style="background:#8dff6a;clip-path:polygon(50% 100%,100% 0,50% 25%,0 0)"></i>', 'Your mech · amber line is the torso'], ['<i style="background:#ff4a2a;clip-path:polygon(50% 0,100% 100%,0 100%)"></i>', 'Hostile mech'], ['<i style="background:#ff4a2a;border-radius:50%"></i>', 'Hostile vehicle, turret or drone'], ['<i style="background:#ff4a2a"></i>', 'Hostile structure'], ['<i style="background:#5ac8ff;border-radius:50%"></i>', 'Friendly'], ['<i style="background:#d2d2d2;border-radius:50%"></i>', 'Neutral'], ['<i style="border:2px solid #ffb21a;transform:rotate(45deg) scale(.75)"></i>', 'Objective marker'], ['<i style="border:2px solid #c9a0ff;transform:rotate(45deg) scale(.75)"></i>', 'Your waypoint'], ['<i style="border:1px dashed #8dff6a;border-radius:50%"></i>', 'Sensor range'], ['<i style="background:#1c1e22;border:1px solid #ddd"></i>', 'Building or rock']].map(([i, l]) => `${i}<span>${l}</span>`).join('');
 }
-/* how hot the fight is, 0..1, for the mission score: hostiles close and awake, one you have just hit, or armour coming off. Above a half the score crosses to its combat arrangement */
+/* Ignore units under a ceasefire. A shield strike counts as contact. Let a short lull
+   pass before handing the score back to patrol, even if the last attacker just went down. */
 let scoreH = 0, scoreArm = 0, scoreT = 0;
 function scoreHeat(dt) {
-  let k = 0; if (!P.dead && !MS.over) for (const e of FD.ents) if (e.team === 1 && e.kind !== 'struct' && !e.dead && (e.hitP > 0 || Math.hypot(e.pos.x - P.pos.x, e.pos.z - P.pos.z) < (e.alert ? 380 : 250))) { k = 1; break; }
-  if (P.armor < scoreArm - .01) scoreT = 7; scoreArm = P.armor; if (locked) scoreT -= dt; if (scoreT > 0 && !P.dead) k = 1;
-  scoreH += (k - scoreH) * Math.min(1, dt * (k ? 1.2 : .22)); return scoreH;
+  const armor = P.armor + P.sh;
+  if (armor < scoreArm - .01) scoreT = 4;
+  scoreArm = armor;
+  if (locked) scoreT = Math.max(0, scoreT - dt);
+  const fighting = !P.dead && !MS.over && (scoreT > 0 || FD.ents.some(e =>
+    e.team === 1 && e.kind !== 'struct' && !e.dead && !e.pacify &&
+    (e.hitP > 0 || Math.hypot(e.pos.x - P.pos.x, e.pos.z - P.pos.z) < (e.alert ? 380 : 250))));
+  scoreH += ((fighting ? 1 : 0) - scoreH) * Math.min(1, dt * (fighting ? 2.5 : .27));
+  return scoreH;
 }
 

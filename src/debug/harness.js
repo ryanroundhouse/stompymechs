@@ -11,7 +11,15 @@ window.__see = (h, d = 1.6, a = 0, y = 1.45, ly = 1.3) => { const p = h.g.positi
 /* for 'field': track 0-6, and heat 0 = the patrol arrangement, 1 = combat, or [[seconds, heat], ...] to hear the hand-over */
 /* solo: bus names to keep (the mix of s.deck or s.field); everything else on that score is disconnected */
 window.__render = async (which, secs = 20, seed = 7, track = 0, heat = 0, solo = null) => {
-  const SRT = 44100, oc = new OfflineAudioContext(2, SRT * secs, SRT), s = makeScore(oc, oc.destination, seed);
+  const SRT = 44100, oc = new OfflineAudioContext(2, SRT * secs, SRT);
+  /* For effects, track is a list of [seconds, cue, volume, playback rate]. */
+  if (which === 'effects') {
+    const master = oc.createGain(); master.gain.value = .45; master.connect(oc.destination);
+    const fx = makeEffects(oc, master, mulberry(seed));
+    for (const [at, cue, volume, rate] of track) fx.play(cue, volume, rate, at);
+    return { b: await oc.startRendering() };
+  }
+  const s = makeScore(oc, oc.destination, seed);
   if (solo) { const M = (which === 'field' ? s.field : s.deck).mix; for (const k in M) if (!solo.includes(k)) M[k].disconnect(); }
   if (which === 'kit') { const m = +track; s.KIT.twang(oc.destination, .1, m, .5, { d: secs - .3 }); }
   else if (which === 'field') { s.field.out.gain.value = .85; s.field.use(track, .05); if (Array.isArray(heat)) for (let t = 0; t < secs; t += .1) { let h = 0; for (const [a, v] of heat) if (t >= a) h = v; s.field.heat(h); s.field.tick(t + .1); } else { s.field.force(heat > .5); s.field.tick(secs); } }
@@ -28,7 +36,7 @@ window.__mus = async (which, secs = 20, seed = 7, track = 0, heat = 0) => {
   let pk = 0, sq = 0, bad = 0; const rms = []; for (let i = 0; i < L.length; i++) { const v = (L[i] + Rr[i]) / 2; if (!isFinite(v)) bad++; pk = Math.max(pk, Math.abs(L[i]), Math.abs(Rr[i])); sq += v * v; if (i % SRT === SRT - 1) { rms.push(+Math.sqrt(sq / SRT).toFixed(3)); sq = 0; } }
   const bands = [60, 120, 250, 500, 1000, 2000, 3000, 4000, 6000, 9000].map(f => { let e = 0; for (let w = 0; w < 12; w++) { const o = Math.floor((w + 1) * (L.length - 4096) / 14); let re = 0, im = 0; for (let i = 0; i < 4096; i++) { const v = L[o + i] * (.5 - .5 * Math.cos(TAU * i / 4096)), p = TAU * f * i / SRT; re += v * Math.cos(p); im += v * Math.sin(p); } e += re * re + im * im; } return f + ':' + (10 * Math.log10(e / 12 + 1e-12)).toFixed(0); }).join(' ');
   const hop = 441, env = []; for (let i = 0; i + hop < L.length; i += hop) { let e = 0; for (let j = 0; j < hop; j++) e += L[i + j] * L[i + j]; env.push(Math.sqrt(e / hop)); } const fl = env.map((v, i) => Math.max(0, v - (env[i - 1] || 0)));
-  const ac2 = lag => { let c = 0; for (let i = lag; i < fl.length; i++) c += fl[i] * fl[i - lag]; return c; }, song = which === 'field' ? s.field.song : which === 'radio' || which === 'juke' ? s.radio.song : which === 'night' || which === 'deck' ? { bpm: 84 } : which === 'brief' ? { bpm: 72 } : which === 'win' ? { bpm: 126 } : which === 'intro' ? { bpm: 120 } : null, beat = song ? Math.round(60 / song.bpm * 100) : 0;
+  const ac2 = lag => { let c = 0; for (let i = lag; i < fl.length; i++) c += fl[i] * fl[i - lag]; return c; }, song = which === 'field' ? s.field.song : which === 'radio' || which === 'juke' ? s.radio.song : which === 'night' || which === 'deck' ? s.deck : which === 'brief' ? s.brief : which === 'win' ? { bpm: 126 } : which === 'intro' ? { bpm: 120 } : null, beat = song ? Math.round(60 / song.bpm * 100) : 0;
   let best = 0, bl = 0; for (let lag = 20; lag < 130; lag++) { const c = ac2(lag); if (c > best) { best = c; bl = lag; } }
   return { peak: +pk.toFixed(3), bad, rms: rms.join(' '), bands, envPeakLagSec: bl / 100, rmsAll: +Math.sqrt(rms.reduce((a, v) => a + v * v, 0) / (rms.length || 1)).toFixed(3), fight: which === 'field' ? s.field.state : undefined, song: song && { bpm: +song.bpm.toFixed(1), key: song.key, swing: song.sw, riff: !!song.riff, beatSec: beat / 100, acAtBeat: +(ac2(beat) / best).toFixed(2), acAtHalf: +(ac2(Math.round(beat / 2)) / best).toFixed(2) } };
 };
