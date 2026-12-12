@@ -60,16 +60,50 @@ function shockAt(p, s) {
 const SHOCK_RING = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { col: { value: new THREE.Color(0xffc890).multiplyScalar(1.6) }, fade: { value: 1 } },
   vertexShader: `varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader: `uniform vec3 col;uniform float fade;varying vec2 vU;void main(){float r=length(vU-.5)*2.;gl_FragColor=vec4(col*fade*(smoothstep(.55,.94,r)*smoothstep(1.,.96,r)+.12*smoothstep(1.,.2,r)),1.);}`
+  fragmentShader: `uniform vec3 col;uniform float fade;varying vec2 vU;void main(){vec2 p=vU-.5;float a=atan(p.y,p.x);
+    float w=sin(a*13.)*.5+.25*sin(a*27.)+.14*sin(a*51.);
+    float r=length(p)*2.+.022*w;
+    float front=1.-smoothstep(.005,.036,abs(r-.948));
+    float tail=smoothstep(.46,.92,r)*(1.-smoothstep(.91,.958,r));
+    gl_FragColor=vec4(col*fade*(front*.84+tail*(.36+.26*w)+.34*(1.-smoothstep(.01,.06,abs(r-.72)))),1.);}`
 });
 
+/* Billows have opaque interiors, so a chain of explosions still has some colour at its centre.
+   Their opacity curve is the cooling clock, from incandescent gas to soot. */
+{
+  const fire = FD.fx.fire = new Particles(FD.scene, 320, false), N = 256;
+  const a = hfNoise(N, 5, 5, 991, .67), b = hfNoise(N, 11, 5, 788, .64);
+  fire.mat.uniforms.uS = FD.fx.spark.mat.uniforms.uS;
+  fire.mat.uniforms.embers = { value: dtex(N, d => {
+    for (let i = 0; i < a.length; i++) { d[4*i] = a[i]*255; d[4*i+1] = b[i]*255; d[4*i+3] = 255; }
+  }) };
+  fire.mat.fragmentShader = `varying vec4 vC; varying float vK; uniform sampler2D embers;
+    void main(){
+      vec2 p=gl_PointCoord-.5;
+      vec2 w=texture2D(embers,p*.82+vec2(vK*.27,vK*.72-vC.a*.28)).rg;
+      float t=length(p)+(w.r-.5)*.52+(w.g-.5)*.23;
+      float a=(1.-smoothstep(.32,.47,t))*(1.-smoothstep(.42,.5,length(p)))*vC.a;
+      if(a<.01)discard;
+      float k=.77*vC.a-t+.63*(w.g-.5);
+      vec3 col=mix(vec3(.084,.048,.04),vec3(1.7,.13,.007),smoothstep(.04,.35,k));
+      col=mix(col,vec3(3.2,1.35,.14),smoothstep(.33,.66,k));
+      gl_FragColor=vec4(col,a);
+    }`;
+  fire.pts.renderOrder = 6;
+}
 /* ---- a field explosion: explode() calls this for anything that goes off out there. Small ones (a missile, a plasma round) get the flash and a lick of fire;
    from s = 1.2 up (a machine, a shell) there is a fireball, embers, a column of smoke, dust thrown along the ground, a blast wave and a mark left behind ---- */
 function fieldBoom(p, s) {
+  FX_RIB.burst(p, 0xff932c, Math.min(3, s * 1.36), Math.min(52, 16 * s), true);
   const S = FD.fx.spark, K = FD.fx.smoke; flashAt(p, 0xffa050, 170 * s ** 1.5, 60 + 50 * s, .3 + .12 * s);
-  for (let i = 0; i < 3 + 4 * s; i++) S.emit(p.x + rand(-1, 1) * s, p.y + rand(-.5, 1) * s, p.z + rand(-1, 1) * s, rand(-2, 2) * s, rand(1, 5) * s, rand(-2, 2) * s, rand(.22, .5), rand(2.4, 4.4) * s, 6, 2.5, .55, .85, -2, 1.5, 1.2);
+  const size = Math.sqrt(s);
+  for (let i = 0; i < 4 + 3 * size; i++) S.emit(p.x + rand(-1, 1)*s, p.y + rand(-.5, 1)*s, p.z + rand(-1, 1)*s, rand(-2,2)*s, rand(1,5)*s, rand(-2,2)*s, rand(.12,.25), rand(1.7,3.5)*size, 4,1.32,.18,.76,-2,1.5,.5);
+  for (let i = 0; i < 8 * size; i++) {
+    const a = rand(TAU), r = rand(.38,2.1), x = Math.cos(a)*r, z = Math.sin(a)*r;
+    FD.fx.fire.emit(p.x + x*s,p.y + rand(-.4,1.4)*s,p.z + z*s,x*s,rand(1.8,5.3)*s,z*s,rand(.42,1.04)*size,rand(3.1,5.4)*size,1,1,1,1,-2,1.1,.88);
+  }
+  puff(FD.fx, p, 5 * s, 3.2 * s, .16, .56, 5, 4 * s);
   if (s < 1.2) { if (s > .7 && Math.random() < .6) scarAt(p, 2.2 * s, .5); return; }
-  for (let i = 0; i < 7 * s; i++) S.emit(p.x + rand(-1.5, 1.5) * s, p.y + rand(0, 1.5) * s, p.z + rand(-1.5, 1.5) * s, rand(-2.5, 2.5) * s, rand(3, 9) * s, rand(-2.5, 2.5) * s, rand(.5, 1.15), rand(1.6, 3.2) * s, 4.5, 1.3, .22, .8, -3, .9, 1.6);
   for (let i = 0; i < 12 * s; i++) { const a = rand(TAU), v = rand(9, 26) * Math.sqrt(s); S.emit(p.x, p.y, p.z, Math.cos(a) * v, rand(4, 22) * Math.sqrt(s), Math.sin(a) * v, rand(1, 2.3), rand(.16, .34), 5, 2.4, .5, 1, 16, .25); }
   for (let i = 0; i < 6 * s; i++) K.emit(p.x + rand(-2, 2) * s, p.y + rand(0, 2) * s, p.z + rand(-2, 2) * s, rand(-1.4, 1.4), rand(2.5, 6), rand(-1.4, 1.4), rand(2.6, 5), rand(3, 5) * s, .09, .085, .08, .55, -.25, .35, 2.4);
   const g = groundAt(p, 4 * s);
@@ -78,16 +112,20 @@ function fieldBoom(p, s) {
 }
 /* what leaves a muzzle with the round: a flare the colour of the weapon, a jet of sparks down the line of fire, and its light */
 function muzzleAt(O, D, hex, pow, big = 1) {
+  FX_RIB.put(O, O, 3.6 * big, hex, .094, 2.2, 2);
+  FX_RIB.put(O, _p.copy(O).addScaledVector(D, 4.8 * big), .76 * big, hex, .092, 4);
   const c = _c1.setHex(hex), S = FD.fx.spark; S.emit(O.x + D.x * .6, O.y + D.y * .6, O.z + D.z * .6, D.x * 4, D.y * 4, D.z * 4, rand(.05, .09), rand(1.5, 2.3) * big, c.r * 5 + 1.4, c.g * 5 + 1.4, c.b * 5 + 1.4, .9, 0, 0, .8);
   for (let i = 0; i < 3; i++) { const v = rand(14, 34); S.emit(O.x, O.y, O.z, (D.x + rand(-.14, .14)) * v, (D.y + rand(-.14, .14)) * v, (D.z + rand(-.14, .14)) * v, rand(.08, .2), rand(.16, .32) * big, c.r * 4 + 1, c.g * 4 + 1, c.b * 4 + 1, 1, 4, 2); }
   flashAt(_p.copy(O).addScaledVector(D, 2), hex, pow, 60, .1);
 }
 function glowTick(dt) {
+  FX_RIB.tick(dt); FD.fx.fire.update(dt);
   for (const s of GLOWL.L) { if (s.t <= 0) continue; s.t -= dt; s.l.intensity = s.t > 0 ? s.pow * (s.t / s.life) ** 1.4 : 0; }
   if (SCAR.hot.length) { for (let k = SCAR.hot.length - 1; k >= 0; k--) { const h = SCAR.hot[k]; h.t -= dt / h.life; const v = Math.max(0, h.t) ** 2.2 * h.k; SCAR.g.setColorAt(h.i, _c1.setRGB(5.5 * v, 1.9 * v * v + .5 * v, .28 * v * v)); if (h.t <= 0) SCAR.hot.splice(k, 1); } SCAR.g.instanceColor.needsUpdate = true; }
   for (let k = SHOCK.length - 1; k >= 0; k--) { const w = SHOCK[k]; w.t += dt / w.life; const u = Math.min(1, w.t), e = 1 - (1 - u) ** 2.4; w.m.scale.setScalar(lerp(w.r0, w.r1, e)); w.m.material.uniforms.fade.value = (1 - u) ** 1.6; if (u >= 1) { FD.scene.remove(w.m); w.m.material.dispose(); SHOCK.splice(k, 1); } }
 }
 function glowClear() {
+  FX_RIB.clear(); FD.fx.fire.life.fill(0); FD.fx.fire.siz.fill(0); FD.fx.fire.col.fill(0); FD.fx.fire.update(0);
   for (const s of GLOWL.L) { s.t = 0; s.l.intensity = 0; } for (const w of SHOCK) { FD.scene.remove(w.m); w.m.material.dispose(); } SHOCK.length = 0;
   SCAR.n = 0; SCAR.hot.length = 0; SCAR.m.count = SCAR.g.count = 0;
 }

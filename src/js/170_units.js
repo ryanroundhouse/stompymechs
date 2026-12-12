@@ -19,9 +19,8 @@ function airCrash(e, big = 1) {
 }
 const AIR = {
   hunter(x, z, team) {
-    const g = grp(FD.scene, x, heightAt(x, z) + 18, z), rot = []; sph(g, M.dark, 1.3, 0, 0, 0, 1, .7, 1.4); box(g, teamMat(team), 4.4, .2, 1.1, 0, .25, 0); cyl(g, M.black, .14, .14, 1.8, 0, -.5, 1.1, Z); noShadow(sph(g, teamGlow(team), .32, 0, .1, 1.5));
-    for (const s of [-1, 1]) { cyl(g, M.girder, 1, 1, .3, s * 2.3, .35, 0, 0, 0, 0, 12); const r = grp(g, s * 2.3, .55, 0); box(r, M.black, 1.9, .05, .2); box(r, M.black, .2, .05, 1.9); rot.push(r); }
-    const e = { kind: 'drone', team, name: 'HUNTER DRONE', obj: g, pos: g.position, cy: 0, r: 2.6, hp: 34, max: 34, ang: rand(TAU), rad: rand(55, 95), fireT: rand(1, 3), dir: pick([-1, 1]), home: V3(x, 0, z) };
+    const { g, rot } = fleetAir('hunter', team, x, z, 18);
+    const e = { kind: 'drone', rot, team, name: 'HUNTER DRONE', obj: g, pos: g.position, cy: 0, r: 2.6, hp: 34, max: 34, ang: rand(TAU), rad: rand(55, 95), fireT: rand(1, 3), dir: pick([-1, 1]), home: V3(x, 0, z) };
     e.update = (dt, t) => {
       for (const r of rot) r.rotation.y += dt * 40; e.ang += e.dir * dt * 15 / e.rad; const tg = seek(e, dt), chase = tg && (e.alert || e.pos.distanceTo(tg.pos) < 420), c = chase ? tg.pos : e.home;
       const tx = c.x + Math.sin(e.ang) * e.rad, tz = c.z + Math.cos(e.ang) * e.rad, ty = Math.max(heightAt(tx, tz), chase ? c.y : -99) + 15 + Math.sin(t * 1.3 + e.rad) * 3;
@@ -33,8 +32,7 @@ const AIR = {
   },
   /* SCREAMER: a flying bomb. It comes straight at you, and the only answer is to shoot it first */
   scr(x, z, team) {
-    const g = grp(FD.scene, x, heightAt(x, z) + 26, z); cyl(g, M.dark, .2, .7, 3.4, 0, 0, .6, Z, 0, 0, 8); cyl(g, teamMat(team), .72, .5, 1.2, 0, 0, -1.6, Z, 0, 0, 8); box(g, teamMat(team), 3.6, .1, 1.3, 0, 0, -.9); box(g, M.dark, .1, 1.5, 1.1, 0, .4, -1.5);
-    for (const s of [-1, 1]) box(g, M.hazard, .6, .12, 1.3, s * 1.5, 0, -.9); noShadow(sph(g, teamGlow(team), .36, 0, 0, -2.3)); noShadow(sph(g, M.amber, .2, 0, 0, 2.3));
+    const { g } = fleetAir('scr', team, x, z, 26);
     const e = { kind: 'drone', team, name: 'SCREAMER', obj: g, pos: g.position, cy: 0, r: 2.3, hp: 14, max: 14, home: V3(x, 0, z), ang: rand(TAU), vel: V3(), scrT: 0 };
     e.update = dt => {
       const tg = seek(e, dt), chase = tg && !e.pacify && (e.alert || e.pos.distanceTo(tg.pos) < 380);
@@ -49,14 +47,10 @@ const AIR = {
   },
   /* SHRIKE: a gunship. It circles close and fast and hoses whatever it is circling */
   shr(x, z, team) {
-    const g = grp(FD.scene, x, heightAt(x, z) + 24, z), rot = grp(g, 0, 2.2, -.4); tbox(g, M.dark, 2.6, 2.2, 8, .7, .5, 0, 0, 0); tbox(g, teamMat(team), 2.2, 1.4, 3, .7, .6, 0, .5, 3.4, .25); noShadow(box(g, M.cyan, 1.6, .7, .1, 0, 1, 4.6, -.5));
-    cyl(g, M.girder, .5, .22, 6, 0, .6, -6, Z, 0, 0, 8); box(g, teamMat(team), .16, 2.4, 1.6, 0, 1.6, -8.4); box(g, M.dark, 3.2, .14, 1, 0, .8, -8.4); cyl(g, M.girder, .3, .3, 1.2, 0, 1.6, -.4);
-    for (let i = 0; i < 3; i++) box(rot, M.black, 13, .08, .5, 0, 0, 0, 0, i * PI / 3, 0);
-    for (const s of [-1, 1]) { box(g, M.girder, 3.4, .25, 1.6, s * 2.4, -.2, .2); cyl(g, M.black, .5, .5, 2.6, s * 3.6, -.6, .4, Z, 0, 0, 8); cyl(g, M.redGlow, .3, .3, .06, s * 3.6, -.6, 1.72, Z, 0, 0, 8); box(g, M.girder, .2, .2, 5, s * 1.4, -1.9, 0); box(g, M.girder, .16, 1, .16, s * 1.4, -1.4, 1.6); }
-    const gun = grp(g, 0, -1.4, 3.2); sph(gun, M.black, .7); cyl(gun, M.black, .13, .13, 2.4, 0, 0, 1.3, Z);
+    const { g, rot, tail, gun } = fleetAir('shr', team, x, z, 24);
     const e = { kind: 'drone', team, name: 'SHRIKE GUNSHIP', obj: g, pos: g.position, cy: 0, r: 3.8, hp: 95, max: 95, yaw: rand(TAU), home: V3(x, 0, z), side: pick([-1, 1]), fireT: rand(2, 4), burst: 0 }; airCrash(e, 1.2);
     e.update = dt => {
-      rot.rotation.y += dt * 30; const tg = seek(e, dt), chase = tg && (e.alert || e.pos.distanceTo(tg.pos) < 430), c = chase ? tg.pos : e.home, dx = c.x - e.pos.x, dz = c.z - e.pos.z, d = Math.hypot(dx, dz), to = Math.atan2(dx, dz);
+      rot.rotation.y += dt * 30; tail.rotation.y -= dt * 49; const tg = seek(e, dt), chase = tg && (e.alert || e.pos.distanceTo(tg.pos) < 430), c = chase ? tg.pos : e.home, dx = c.x - e.pos.x, dz = c.z - e.pos.z, d = Math.hypot(dx, dz), to = Math.atan2(dx, dz);
       airFly(e, g, dt, d > 150 ? to : to + e.side * clamp(1.57 + (95 - d) * .02, .7, 2.3), chase ? 34 : 18, 1.5, 24 + (chase ? tg.pos.y - heightAt(tg.pos.x, tg.pos.z) : 0) * .5);
       if (!chase || e.pacify) return; gun.lookAt(tg.pos.x, tg.pos.y + tg.cy, tg.pos.z); e.fireT -= dt;
       if (e.fireT < 0 && d < 190) { e.burst = (e.burst + 1) % 7; e.fireT = e.burst ? .1 : rand(2.8, 4.4); gun.getWorldPosition(_o); fireFrom(_o, aimAt(tg, d * .05, d * .03), { type: 'bullet', dmg: 3.5, speed: 170, small: 1, snd: 'mg', off: 1 }, e); }
@@ -65,9 +59,7 @@ const AIR = {
   },
   /* VULTURE: a bomber. It flies over, and the ground it flew over goes up a couple of seconds later: watch for the rings and do not be standing in them */
   vul(x, z, team) {
-    const g = grp(FD.scene, x, heightAt(x, z) + 46, z); tbox(g, M.dark, 4, 2.6, 13, .7, .6, 0, 0, 0); cyl(g, M.dark, .5, 2, 4, 0, 0, 8.4, Z, 0, 0, 8); noShadow(box(g, M.cyan, 2.2, .8, .1, 0, 1, 6.2, -.6));
-    for (const s of [-1, 1]) { tbox(g, teamMat(team), 12, .5, 6, .25, .5, s * 7.6, .3, -1.5, 0, 0, s * .06); cyl(g, M.girder, 1.1, 1.3, 4.4, s * 5, -.6, -1, Z, 0, 0, 10); noShadow(cyl(g, M.amber, .9, .9, .08, s * 5, -.6, -3.24, Z, 0, 0, 10)); tbox(g, M.dark, .3, 3, 3.4, 1, .4, s * 2.2, 2, -5.6, 0, 0, s * -.3); box(g, M.hazard, 2.4, .1, 6.02, s * 11, .62, -1.5); }
-    box(g, M.black, 2.6, .5, 6, 0, -1.5, 0); for (let i = 0; i < 3; i++) cyl(g, M.rust, .45, .45, 1.8, 0, -2, -2 + i * 2, Z, 0, 0, 8);
+    const { g } = fleetAir('vul', team, x, z, 46);
     const e = { kind: 'drone', team, name: 'VULTURE BOMBER', obj: g, pos: g.position, cy: 0, r: 5.6, hp: 160, max: 160, yaw: rand(TAU), home: V3(x, 0, z), egr: 0, wob: rand(TAU) }; airCrash(e, 1.6);
     e.update = dt => {
       const tg = seek(e, dt), chase = tg && (e.alert || e.pos.distanceTo(tg.pos) < 480), c = chase ? tg.pos : e.home, dx = c.x - e.pos.x, dz = c.z - e.pos.z, d = Math.hypot(dx, dz), to = Math.atan2(dx, dz);
@@ -81,9 +73,7 @@ const AIR = {
   },
   /* HARPY: a missile carrier that hangs back out of reach and sends salvos in */
   hrp(x, z, team) {
-    const g = grp(FD.scene, x, heightAt(x, z) + 30, z), rot = []; tbox(g, M.dark, 2.8, 2, 5.4, .7, .7, 0, 0, 0); tbox(g, teamMat(team), 2.2, 1.2, 2, .6, .5, 0, .2, 3.2, .3); noShadow(box(g, M.cyan, 1.4, .5, .1, 0, .7, 3.9, -.5)); box(g, M.girder, 9, .3, 1.2, 0, .9, -.4);
-    for (const s of [-1, 1]) { cyl(g, M.girder, 1.9, 1.9, .5, s * 4.6, 1, -.4, 0, 0, 0, 14); cyl(g, M.black, 1.7, 1.7, .52, s * 4.6, 1, -.4, 0, 0, 0, 14); const r = grp(g, s * 4.6, 1.3, -.4); box(r, M.black, 3.2, .06, .3); box(r, M.black, .3, .06, 3.2); rot.push(r); tbox(g, teamMat(team), 1.5, 1.2, 2.6, .95, .95, s * 2.2, -1, .4); for (let i = 0; i < 4; i++) cyl(g, M.redGlow, .2, .2, .06, s * 2.2 + (i % 2 - .5) * .6, -1 + (i > 1 ? .28 : -.28), 1.72, Z, 0, 0, 6); }
-    box(g, M.dark, .2, 1.6, 1.6, 0, .9, -3.2); noShadow(sph(g, teamGlow(team), .28, 0, -.9, 2.6));
+    const { g, rot } = fleetAir('hrp', team, x, z, 30);
     const e = { kind: 'drone', team, name: 'HARPY', obj: g, pos: g.position, cy: 0, r: 3.8, hp: 75, max: 75, yaw: 0, ang: rand(TAU), rad: rand(135, 175), fireT: rand(3, 6), dir: pick([-1, 1]), home: V3(x, 0, z) }; airCrash(e, 1.1);
     e.update = (dt, t) => {
       for (const r of rot) r.rotation.y += dt * 36; e.ang += e.dir * dt * 9 / e.rad; const tg = seek(e, dt), chase = tg && (e.alert || e.pos.distanceTo(tg.pos) < 460), c = chase ? tg.pos : e.home, R = chase ? e.rad : 50;
@@ -99,8 +89,7 @@ function mkDrone(x, z, team = 1, v = 'hunter') { const e = (AIR[v] || AIR.hunter
 
 const TUR = {
   sentry(x, z, team) {
-    const g = grp(FD.scene, x, heightAt(x, z), z); cyl(g, M.girder, 2.6, 3.2, 3, 0, .5, 0, 0, 0, 0, 8); cyl(g, M.dark, 1.6, 1.8, 1, 0, 2.4, 0); const hd = grp(g, 0, 3.4, 0); tbox(hd, teamMat(team), 3, 1.8, 3.4, .8, .8, 0, .3, 0); noShadow(box(hd, teamGlow(team), 1.2, .25, .1, 0, .5, 1.72));
-    const br = grp(hd, 0, .2, 1.2); for (const s of [-1, 1]) { cyl(br, M.black, .2, .24, 3.6, s * .8, 0, 1.6, Z); box(br, M.girder, .6, .7, 1.4, s * .8, 0, .2); }
+    const { g, hd, br } = fleetTower('sentry', team, x, z);
     const e = { kind: 'turret', team, name: 'SENTRY TURRET', obj: g, pos: g.position, cy: 3.2, r: 3.2, hp: 80, max: 80, fireT: rand(2), burst: 0, col: addCol({ x, z, r: 3, top: g.position.y + 5 }) };
     e.update = dt => {
       const tg = seek(e, dt); if (!tg) return; const dx = tg.pos.x - x, dz = tg.pos.z - z, d = Math.hypot(dx, dz); if (d > 260 && !e.alert) return;
@@ -111,9 +100,7 @@ const TUR = {
   },
   /* HYDRA: a missile battery. Four at a time, and they follow */
   hydra(x, z, team) {
-    const g = grp(FD.scene, x, heightAt(x, z), z); cyl(g, M.girder, 3.4, 3.9, 1.6, 0, .6, 0, 0, PI / 6, 0, 6); cyl(g, M.dark, 1.5, 1.9, 2.2, 0, 2.4, 0, 0, 0, 0, 10); const hd = grp(g, 0, 4, 0); box(hd, M.dark, 1.2, 1.4, 1.2); const br = grp(hd, 0, .6, 0, -.5);
-    for (const s of [-1, 1]) { tbox(br, teamMat(team), 2, 1.8, 3.6, .95, .95, s * 1.7, 0, .4); box(br, M.black, 1.8, 1.6, .1, s * 1.7, 0, 2.21); for (let i = 0; i < 4; i++) cyl(br, M.redGlow, .26, .26, .06, s * 1.7 + (i % 2 - .5) * .8, (i > 1 ? .4 : -.4), 2.27, Z, 0, 0, 8); box(br, M.hazard, 2.02, .22, 3.62, s * 1.7, -.8, .4); }
-    noShadow(sph(hd, teamGlow(team), .3, 0, 1, .6)); cyl(g, M.chrome, .05, .05, 4, -2, 4, -2);
+    const { g, hd, br } = fleetTower('hydra', team, x, z);
     const e = { kind: 'turret', team, name: 'HYDRA BATTERY', obj: g, pos: g.position, cy: 3.6, r: 3.6, hp: 115, max: 115, fireT: rand(3, 6), col: addCol({ x, z, r: 3.4, top: g.position.y + 6.5 }) };
     e.update = dt => {
       const tg = seek(e, dt); if (!tg) return; const dx = tg.pos.x - x, dz = tg.pos.z - z, d = Math.hypot(dx, dz); if (d > 320 && !e.alert) return;
@@ -124,10 +111,7 @@ const TUR = {
   },
   /* PRISM: a laser tower. It lights up for a second before it fires, and then the beam walks after you */
   prism(x, z, team) {
-    const g = grp(FD.scene, x, heightAt(x, z), z), core = glowMat(team === 1 ? 0xff5030 : 0x60c8ff, 1.5); cyl(g, M.girder, 2.8, 3.6, 1.4, 0, .5, 0, 0, 0, 0, 8);
-    for (let i = 0; i < 3; i++) { const a = i * TAU / 3; box(g, M.girder, .5, 10.6, .5, Math.sin(a) * 1.9, 5.6, Math.cos(a) * 1.9, Math.cos(a) * .12, 0, -Math.sin(a) * .12); }
-    cyl(g, M.dark, .9, 1.1, 9, 0, 5.4, 0, 0, 0, 0, 8); for (const y of [3, 6, 9]) cyl(g, teamMat(team), 1.5, 1.5, .3, 0, y, 0, 0, 0, 0, 10);
-    const hd = grp(g, 0, 11.2, 0); cyl(hd, M.dark, 1.7, 1.2, 1, 0, -.4, 0, 0, 0, 0, 10); const lens = noShadow(sph(hd, core, 1.15, 0, .8, 0, 1, 1.25, 1)); for (let i = 0; i < 4; i++) { const a = i * PI / 2 + PI / 4; box(hd, M.chrome, .14, 2.4, .14, Math.sin(a) * 1.3, .8, Math.cos(a) * 1.3); }
+    const { g, hd, core, lens } = fleetTower('prism', team, x, z);
     const e = { kind: 'turret', team, name: 'PRISM TOWER', obj: g, pos: g.position, cy: 8, r: 4.4, hp: 130, max: 130, fireT: rand(3, 5), chg: 0, lase: 0, aimP: V3(), col: addCol({ x, z, r: 3, top: g.position.y + 12.5 }) };
     e.update = (dt, t) => {
       const tg = seek(e, dt), dx = tg ? tg.pos.x - x : 0, dz = tg ? tg.pos.z - z : 0, d = Math.hypot(dx, dz), on = tg && !e.pacify && (d < 300 || e.alert) && d < 330; core.emissiveIntensity = 1.5 + e.chg * 9 + (e.lase > 0 ? 8 : 0); lens.scale.setScalar(1 + e.chg * .25);
@@ -139,9 +123,7 @@ const TUR = {
   },
   /* BASILISK: a mortar pit. It cannot hit what is on top of it, and it cannot miss what stands still */
   bas(x, z, team) {
-    const g = grp(FD.scene, x, heightAt(x, z), z); for (let i = 0; i < 10; i++) { const a = i * TAU / 10; tbox(g, EM.conc, 2.4, 1.9, 1.3, .8, .7, Math.sin(a) * 4.2, .9, Math.cos(a) * 4.2, 0, a, 0); }
-    cyl(g, M.dark, 3.6, 3.6, .4, 0, .2, 0, 0, 0, 0, 12); cyl(g, M.girder, 1.5, 1.8, 1.2, 0, .9, 0, 0, 0, 0, 8); const br = grp(g, 0, 1.6, 0, -1.1); cyl(br, M.black, .75, .9, 4.4, 0, 0, 1.8, Z, 0, 0, 12); cyl(br, teamMat(team), 1, 1, .5, 0, 0, .4, Z, 0, 0, 12); cyl(br, M.hazard, .92, .92, .3, 0, 0, 3.8, Z, 0, 0, 12);
-    for (const [bx, bz] of [[2.2, -1.4], [-2.3, .6]]) box(g, M.rust, 1.2, .9, 1.2, bx, .85, bz, 0, .4); noShadow(box(g, teamGlow(team), .4, .4, .4, 0, 2.2, -1.4));
+    const { g, hd, br } = fleetTower('bas', team, x, z);
     const e = { kind: 'turret', team, name: 'BASILISK MORTAR', obj: g, pos: g.position, cy: 1.8, r: 4.6, hp: 150, max: 150, fireT: rand(2, 5), col: addCol({ x, z, r: 4.6, top: g.position.y + 2.2 }) };
     e.update = dt => {
       const tg = seek(e, dt); if (!tg) return; const dx = tg.pos.x - x, dz = tg.pos.z - z, d = Math.hypot(dx, dz); if (d > 380 && !e.alert) return; g.rotation.y += angDiff(g.rotation.y, Math.atan2(dx, dz)) * Math.min(1, 1.5 * dt);
@@ -168,55 +150,43 @@ function tankBrain(e, g, hd, br, K) {
 const tankEnt = (g, team, name, r, cy, hp, o) => ({ kind: 'tank', team, name, obj: g, pos: g.position, cy, r, hp, max: hp, yaw: rand(TAU), v: 0, fireT: rand(1, 3), strafe: pick([-1, 1]), lead: o.lead || null, burst: 0 });
 const TANKS = {
   striker(x, z, team, o) {
-    const g = grp(FD.scene, x, heightAt(x, z), z); tbox(g, teamMat(team), 4.6, 1.5, 7.4, .82, .8, 0, 1.5, 0); for (const s of [-1, 1]) { box(g, M.black, 1.3, 1.5, 7.8, s * 2.5, .75, 0); box(g, M.girder, 1.4, .2, 8, s * 2.5, 1.55, 0); }
-    const hd = grp(g, 0, 2.3, -.4); tbox(hd, M.dark, 3, 1.3, 3.6, .75, .75, 0, .6, 0); const br = grp(hd, 0, .7, 1.4); cyl(br, M.black, .22, .26, 4.6, 0, 0, 2.2, Z); noShadow(box(hd, teamGlow(team), .9, .2, .1, 0, .9, 1.82));
+    const { g, hd, br } = fleetMotor('striker', team, x, z);
     const e = tankEnt(g, team, 'STRIKER TANK', 4, 2, 120, o);
     tankBrain(e, g, hd, br, { sp: 15, near: 120, fire(dt, tg, d) { e.fireT -= dt; if (e.fireT < 0 && d < 220) { e.fireT = rand(2.4, 3.8); br.getWorldPosition(_o); fireFrom(_o, aimAt(tg, d * .035, d * .02), { type: 'bullet', dmg: 11, speed: 150 }, e); } } });
     return e;
   },
   /* DINGO: a scout car. Quick, thin, and never where the last shot went */
   dingo(x, z, team, o) {
-    const g = grp(FD.scene, x, heightAt(x, z), z), wh = []; tbox(g, teamMat(team), 3, 1.1, 6, .75, .8, 0, 1.5, 0); tbox(g, M.dark, 2.6, .8, 2.4, .7, .5, 0, 1.2, 3.2, .5); noShadow(box(g, M.cyan, 1.8, .4, .1, 0, 1.9, 2.3, -.6));
-    for (const s of [-1, 1]) for (const zz of [-2.1, 0, 2.1]) wh.push(cyl(g, M.black, .8, .8, .6, s * 1.75, .8, zz, 0, 0, Z, 10)); box(g, M.girder, 3.6, .2, 5.4, 0, .9, 0);
-    const hd = grp(g, 0, 2.2, -.6); cyl(hd, M.dark, 1, 1.2, .7, 0, .2, 0, 0, 0, 0, 8); const br = grp(hd, 0, .4, .4); for (const s of [-1, 1]) cyl(br, M.black, .09, .09, 2.2, s * .25, 0, 1.2, Z); cyl(g, M.chrome, .03, .03, 3, -1.1, 3.4, -2.4); noShadow(sph(hd, teamGlow(team), .16, 0, .7, .2));
+    const { g, hd, br, wh } = fleetMotor('dingo', team, x, z);
     const e = tankEnt(g, team, 'DINGO SCOUT', 3.1, 1.6, 55, o);
-    tankBrain(e, g, hd, br, { sp: 27, near: 70, tr: 2.1, rad: 2.4, gy: 2.6, tick(dt, t, v) { for (const w of wh) w.rotation.x += v * dt; }, fire(dt, tg, d) { e.fireT -= dt; if (e.fireT < 0 && d < 170) { e.burst = (e.burst + 1) % 6; e.fireT = e.burst ? .09 : rand(1.8, 3); br.getWorldPosition(_o); fireFrom(_o, aimAt(tg, d * .05, d * .03), { type: 'bullet', dmg: 2.4, speed: 170, small: 1, snd: 'mg', off: 1.4 }, e); } } });
+    tankBrain(e, g, hd, br, { sp: 27, near: 70, tr: 2.1, rad: 2.4, gy: 2.6, tick(dt, t, v) { for (const w of wh) w.rotation.x += v * dt / .78; }, fire(dt, tg, d) { e.fireT -= dt; if (e.fireT < 0 && d < 170) { e.burst = (e.burst + 1) % 6; e.fireT = e.burst ? .09 : rand(1.8, 3); br.getWorldPosition(_o); fireFrom(_o, aimAt(tg, d * .05, d * .03), { type: 'bullet', dmg: 2.4, speed: 170, small: 1, snd: 'mg', off: 1.4 }, e); } } });
     return e;
   },
   /* MAMMOTH: a heavy tank. Twin guns, explosive shells, and more armour than a light mech */
   mam(x, z, team, o) {
-    const g = grp(FD.scene, x, heightAt(x, z), z); tbox(g, teamMat(team), 7, 2.2, 11.4, .85, .82, 0, 2.3, 0); tbox(g, M.dark, 6, 1.4, 3, .9, .4, 0, 1.9, 6.4, .5);
-    for (const s of [-1, 1]) for (const zz of [-3.2, 3.2]) { box(g, M.black, 1.9, 2.2, 5.4, s * 3.9, 1.1, zz); box(g, M.girder, 2.1, .25, 5.7, s * 3.9, 2.3, zz); box(g, M.hazard, 2.12, .3, .8, s * 3.9, 2.3, zz + 2.4 * Math.sign(zz)); }
-    const hd = grp(g, 0, 3.5, -.8); tbox(hd, M.dark, 5.4, 2, 6, .78, .78, 0, .9, 0); box(hd, teamMat(team), 5.5, .3, 6.1, 0, .3, 0); const br = grp(hd, 0, 1, 2.6); for (const s of [-1, 1]) { cyl(br, M.black, .34, .4, 7.4, s * 1.1, 0, 3.6, Z, 0, 0, 10); cyl(br, M.girder, .56, .56, 1, s * 1.1, 0, 7, Z, 0, 0, 10); box(br, M.girder, 1, 1.1, 2, s * 1.1, 0, .4); }
-    noShadow(box(hd, teamGlow(team), 1.6, .3, .1, 0, 1.5, 3.02)); cyl(hd, M.dark, .9, 1, .6, 1.4, 2.2, -1.2, 0, 0, 0, 8); cyl(hd, M.chrome, .04, .04, 4, -2, 3.9, -2.4);
+    const { g, hd, br } = fleetMotor('mam', team, x, z);
     const e = tankEnt(g, team, 'MAMMOTH', 5.8, 3, 340, o), gun = { type: 'bullet', dmg: 20, speed: 165, big: 1.7, blast: 4, snd: 'ac' };
     tankBrain(e, g, hd, br, { sp: 8.5, near: 150, tr: .8, rad: 5, gy: 4.5, fire(dt, tg, d) { e.fireT -= dt; if (e.fireT < 0 && d < 260) { e.burst = (e.burst + 1) % 2; e.fireT = e.burst ? .3 : rand(3.2, 4.6); br.getWorldPosition(_o); _o.x += (e.burst ? 1 : -1) * Math.cos(e.yaw + hd.rotation.y) * 1.1; _o.z -= (e.burst ? 1 : -1) * Math.sin(e.yaw + hd.rotation.y) * 1.1; fireFrom(_o, aimAt(tg, d * .03, d * .02), gun, e); } } });
     return e;
   },
   /* HAILSTORM: a missile carrier. It stays a long way off and backs away from anything that comes for it */
   hail(x, z, team, o) {
-    const g = grp(FD.scene, x, heightAt(x, z), z); tbox(g, M.dark, 4.4, 1.3, 8.6, .9, .9, 0, 1.5, 0); for (const s of [-1, 1]) { box(g, M.black, 1.2, 1.4, 8.8, s * 2.5, .7, 0); box(g, M.girder, 1.3, .2, 9, s * 2.5, 1.45, 0); } tbox(g, teamMat(team), 3.4, 1.5, 2.4, .8, .7, 0, 2.6, 3); noShadow(box(g, M.cyan, 2.4, .5, .1, 0, 2.9, 4.1, -.4));
-    const hd = grp(g, 0, 2.3, -1.6); cyl(hd, M.girder, 1.4, 1.6, .6, 0, .2, 0, 0, 0, 0, 10); const br = grp(hd, 0, 1.4, 0, -.55); tbox(br, teamMat(team), 4.2, 2.4, 5, .96, .96, 0, 0, 0); box(br, M.black, 3.9, 2.1, .1, 0, 0, 2.52); box(br, M.hazard, 4.22, .25, 5.02, 0, -1.05, 0);
-    for (let i = 0; i < 8; i++) cyl(br, M.redGlow, .3, .3, .06, (i % 4 - 1.5) * .92, (i > 3 ? .5 : -.5), 2.58, Z, 0, 0, 8); const dish = grp(g, -1.4, 3.6, 2.6); sph(dish, M.steel, .9, 0, 0, 0, 1, 1, .25);
+    const { g, hd, br, dish } = fleetMotor('hail', team, x, z);
     const e = tankEnt(g, team, 'HAILSTORM', 4.3, 2.2, 110, o);
     tankBrain(e, g, hd, null, { sp: 11, near: 230, back: .6, tr: 1.1, rad: 3.4, tick(dt) { dish.rotation.y += dt * 2; }, fire(dt, tg, d) { e.fireT -= dt; if (e.fireT < 0 && d < 330 && d > 50) { e.fireT = rand(7, 9.5); br.getWorldPosition(_o); _o.y += 1.5; fireFrom(_o, aimAt(tg, 5, 3), { type: 'missile', dmg: 5, speed: 85, turn: 3.4, life: 8, loft: .45, blast: 5, salvo: 8, spread: .09 }, e); } } });
     return e;
   },
   /* FURNACE: a flame tank. It wants to be on top of you, and what it carries goes up when it does */
   fur(x, z, team, o) {
-    const g = grp(FD.scene, x, heightAt(x, z), z); tbox(g, teamMat(team), 5, 1.6, 7.6, .85, .85, 0, 1.6, 0); tbox(g, M.dark, 4.6, 1.6, 2.4, .9, .3, 0, 1.4, 4.4, .6); for (const s of [-1, 1]) { box(g, M.black, 1.4, 1.6, 8, s * 2.7, .8, 0); box(g, M.girder, 1.5, .2, 8.2, s * 2.7, 1.65, 0); }
-    cyl(g, M.yellow, 1.5, 1.5, 3.6, 0, 3.1, -2, 0, 0, Z, 12); cyl(g, M.hazard, 1.54, 1.54, .5, 0, 3.1, -2, 0, 0, Z, 12); for (const s of [-1, 1]) sph(g, M.yellow, 1.5, s * 1.8, 3.1, -2, .5, 1, 1);
-    const hd = grp(g, 0, 2.5, 1.4); cyl(hd, M.dark, 1.3, 1.5, .9, 0, .3, 0, 0, 0, 0, 8); const br = grp(hd, 0, .5, .6); cyl(br, M.girder, .3, .3, 2.6, 0, 0, 1.3, Z); cyl(br, M.black, .6, .34, 1, 0, 0, 3, Z, 0, 0, 10); const pl = noShadow(sph(br, M.amber, .2, 0, .3, 3.3)); cyl(g, M.chrome, .08, .08, 3, .8, 2.6, -.2, Z);
+    const { g, hd, br, pl } = fleetMotor('fur', team, x, z);
     const e = tankEnt(g, team, 'FURNACE', 4.4, 2.2, 200, o); e.blast = 13;
     tankBrain(e, g, hd, br, { sp: 17, near: 26, tr: 1.4, rad: 3.4, gy: 3, tick() { pl.scale.setScalar(.8 + Math.random() * .6); }, fire(dt, tg, d) { e.fireT -= dt; if (e.fireT < 0 && d - tg.r < 48) { e.fireT = .1; br.getWorldPosition(_o); fireFrom(_o, aimAt(tg, 1, 1), { type: 'flame', dmg: 2.6, range: 52, burn: 4, off: 3.4 }, e); } } });
     return e;
   },
   /* PIKE: a hover tank destroyer. One long gun fixed in the hull: it has to stop and point all of itself at you, and it shows a line before it fires */
   pike(x, z, team, o) {
-    const g = grp(FD.scene, x, heightAt(x, z), z), body = grp(g, 0, 1.3, 0), lm = hot(team === 1 ? 0xff4030 : 0x60c8ff, 3); lm.transparent = true; lm.opacity = .55; lm.depthWrite = false;
-    tbox(body, teamMat(team), 4.8, 1.2, 8.6, .7, .7, 0, .8, 0); tbox(body, M.dark, 5.2, .7, 9.2, .92, .94, 0, 0, 0, PI); cyl(body, M.dark, .5, 2.4, 3.4, 0, .5, 5.6, Z, 0, 0, 6); noShadow(box(body, M.cyan, 1.6, .4, .1, 0, 1.5, 1.6, -.5));
-    for (const s of [-1, 1]) { tbox(body, M.dark, .3, 2, 2.6, 1, .4, s * 2.1, 1.9, -3.2, 0, 0, s * -.25); noShadow(box(body, M.cyan, 1.4, .1, 6, s * 1.6, -.42, 0)); cyl(body, M.girder, .8, .9, 1.8, s * 1.5, .7, -4.4, Z, 0, 0, 8); noShadow(cyl(body, M.amber, .6, .6, .06, s * 1.5, .7, -5.32, Z, 0, 0, 8)); }
-    cyl(body, M.black, .3, .36, 9.5, 0, 1.2, 5, Z, 0, 0, 10); for (let i = 0; i < 4; i++) cyl(body, teamGlow(team), .5, .5, .14, 0, 1.2, 3 + i * 1.8, Z, 0, 0, 10); const mz = grp(body, 0, 1.2, 10), line = noShadow(new THREE.Mesh(UB, lm)); line.visible = false; FD.scene.add(line); FD.misc.push(line);
+    const { g, body, mz } = fleetMotor('pike', team, x, z), lm = hot(team === 1 ? 0xff4030 : 0x60c8ff, 3); lm.transparent = true; lm.opacity = .55; lm.depthWrite = false;
+    const line = noShadow(new THREE.Mesh(UB, lm)); line.visible = false; FD.scene.add(line); FD.misc.push(line);
     const e = tankEnt(g, team, 'PIKE', 4.2, 2.2, 100, o); e.chg = 0; e.fireT = rand(3, 6); e.onDead = () => { line.visible = false; };
     tankBrain(e, g, null, null, { sp: 22, near: 215, face: 1, tr: 1.5, rad: 3.2,
       tick(dt, t, v) { body.position.y = 1.3 + Math.sin(t * 2.3 + e.strafe) * .16; body.rotation.x = -v * .006; if (e.chg <= 0 || e.dead) line.visible = false; if (Math.abs(v) > 2 && Math.random() < dt * 14) { _v.copy(e.pos); _v.x += rand(-2, 2); _v.z += rand(-2, 2); puff(FD.fx, _v, 1, 1.8, .55, .22, 1, 2); } },
@@ -247,6 +217,7 @@ function mkCentipede(x, z, team = 1, o = {}) {
       const hd = grp(g, 0, 4.3, 0); cyl(hd, M.girder, .9, 1.1, .6, 0, .2, 0, 0, 0, 0, 8); gun = grp(hd, 0, .5, 0); cyl(gun, M.black, .16, .2, 2.4, 0, 0, 1.2, Z); noShadow(sph(hd, teamGlow(team), .2, 0, .7, -.4));
     }
     for (const s of [-1, 1]) for (const zz of [-1.3, 1.3]) { const L = grp(g, s * 2, 2.3, zz); box(L, M.girder, 2.6, .34, .34, s * 1.2, .5, 0, 0, 0, s * .42); box(L, M.black, .34, 3.3, .34, s * 2.45, -.6, 0, 0, 0, s * -.1); legs.push([L, zz]); }
+    fleetCrawler(g, team, head, legs);
     const e = { kind: 'tank', team, name: head ? (o.name || 'CENTIPEDE') : 'CENTIPEDE SEGMENT', obj: g, pos: g.position, cy: 2.7, r: head ? 4.7 : 3.7, hp: (head ? 300 : 110) * hpK, yaw: y0, v: 0, fireT: rand(2, 6), biteT: 0, nw: true, big: head, seg: i, vk: 'worm' };
     e.max = e.hp; e.crash = () => FD.scene.remove(g); const walk = (dt, t, v) => { for (const [L, zz] of legs) L.rotation.x = Math.sin(t * 8 + i * 1.3 + zz) * .4 * Math.min(1, Math.abs(v) / 4); };
     if (head) {
@@ -312,10 +283,9 @@ function mkMech(x, z, cfg, team = 1, o = {}) {
   FD.ents.push(e); return e;
 }
 function mkTruck(x, z, team, path) {
-  const g = grp(FD.scene, x, heightAt(x, z), z); box(g, M.yellow, 3.2, 2.4, 2.6, 0, 2.3, 2.6); noShadow(box(g, M.cyan, 2.8, .8, .1, 0, 2.8, 3.92)); box(g, M.steel, 3.4, 3, 5.6, 0, 2.6, -1.6); box(g, M.dark, 3.5, .5, 8.6, 0, .95, 0);
-  for (const zz of [2.6, -.8, -3.2]) for (const s of [-1, 1]) cyl(g, M.black, .85, .85, .7, s * 1.6, .85, zz, 0, 0, Z, 10);
+  const { g, wh } = fleetMotor('truck', team, x, z);
   const e = { kind: 'truck', team, name: 'CARGO HAULER', obj: g, pos: g.position, cy: 2.4, r: 4.2, hp: 240, max: 240, yaw: path[0] ? Math.atan2(path[0].x - x, path[0].z - z) : 0, v: 0, path, wp: 0, halt: false, speed: 8.5 };
-  e.update = dt => { let want = e.yaw, spd = 0; const w = e.path[e.wp]; if (w && !e.halt) { const dx = w.x - e.pos.x, dz = w.z - e.pos.z; if (Math.hypot(dx, dz) < 9) e.wp++; else { want = Math.atan2(dx, dz); spd = e.speed; } } e.arrived = e.wp >= e.path.length; drive(e, want, spd, dt, 3, 1.4); g.rotation.y = e.yaw; };
+  e.update = dt => { let want = e.yaw, spd = 0; const w = e.path[e.wp]; if (w && !e.halt) { const dx = w.x - e.pos.x, dz = w.z - e.pos.z; if (Math.hypot(dx, dz) < 9) e.wp++; else { want = Math.atan2(dx, dz); spd = e.speed; } } e.arrived = e.wp >= e.path.length; drive(e, want, spd, dt, 3, 1.4); g.rotation.y = e.yaw; for (const w of wh) w.rotation.x += e.v * dt / .85; };
   FD.ents.push(e); return e;
 }
 /* destructible structures: [name, hp, hit radius, centre height, roof height, builder] */
@@ -332,7 +302,12 @@ const STRUCT = {
   wreck: ['CRASHED DROPSHIP', 9999, 10, 4, 8, g => { tbox(g, M.dark, 9, 5, 22, .75, .8, 0, 2, 0, .12, 0, .2); tbox(g, M.rust, 7, 2.4, 9, .7, .6, 2, 5.4, 4, .12, 0, .2); box(g, M.girder, 22, .8, 6, 3, 2.6, -3, 0, .3, .32); cyl(g, M.steel, 2.2, 2.6, 4, -9, 1, 7, .5, 0, .3, 12); }],
 };
 function mkStruct(sk, x, z, team = 1, o = {}) {
-  const [name, hp, r, cy, top, b] = STRUCT[sk], g = grp(FD.scene, x, heightAt(x, z) - .3, z, 0, o.ry || 0, 0); b(g); if (sk !== 'wreck') noShadow(box(g, team === 1 ? M.redGlow : team === 0 ? M.green : M.white, .7, .7, .7, 0, top + .8, 0));
+  const [name, hp, r, cy, top, b] = STRUCT[sk], g = grp(FD.scene, x, heightAt(x, z) - .3, z, 0, o.ry || 0, 0); b(g); fleetSite(g, team, sk); if (sk !== 'wreck') {
+    const y = sk === 'hab' ? 3.4 : sk === 'arty' ? 4.1 : sk === 'comm' ? 28 : sk === 'fab' ? 14 : top - 2;
+    cyl(g, M.girder, .1, .17, top + .68 - y, 0, (top + .68 + y) * .5, 0);
+    cyl(g, M.black, .4, .48, .24, 0, top + .54, 0);
+    noShadow(cyl(g, team === 1 ? M.redGlow : team === 0 ? M.green : M.white, .31, .39, .66, 0, top + .92, 0));
+  }
   const e = { kind: 'struct', sk, team, name: o.name || name, obj: g, pos: g.position, cy, r, hp: hp * (o.hpK || 1), col: addCol({ x, z, r: r * .85, top: g.position.y + top }), blast: sk === 'fuel' ? 28 : 0, update() { } };
   e.max = e.hp; FD.ents.push(e); return e;
 }
@@ -392,13 +367,14 @@ const CAPS = {
   },
 };
 function mkCapital(v, x, z, team = 1, o = {}) {
-  const S = CAPS[v], alt = o.alt || S.alt, g = grp(FD.scene, x, heightAt(x, z) + alt, z), hpK = o.hpK || 1, shot = { ...S.shot, dmg: S.shot.dmg * (o.dK || 1) }; FD.misc.push(g); const port = S.build(g, team);
+  const S = CAPS[v], alt = o.alt || S.alt, g = grp(FD.scene, x, heightAt(x, z) + alt, z), hpK = o.hpK || 1, shot = { ...S.shot, dmg: S.shot.dmg * (o.dK || 1) }; FD.misc.push(g); const port = S.build(g, team); fleetCapital(g, team, v);
   const e = { kind: 'ship', sk: 'ship', team, name: o.name || S.name, obj: g, pos: g.position, cy: 0, r: S.r, hs: S.hs, hp: S.hp * hpK, yaw: o.yaw ?? rand(TAU), v: 0, big: true, nw: true, subs: [], kids: [], fireT: rand(5, 8), bayT: rand(4, 7), alert: !!o.alert, side: pick([-1, 1]), sp: 1, vk: v, home: V3(x, 0, z), focus: o.focus || null };
   e.max = e.hp; g.rotation.y = e.yaw; g.updateMatrixWorld(true);
   for (const [type, sx, sy, sz] of S.subs) {
     const sg = grp(g, sx, sy, sz), gun = type === 'gun'; let br = null, glow = null;
     if (gun) { sph(sg, M.dark, 2.6, 0, 0, 0, 1, .7, 1); cyl(sg, teamMat(team), 2.7, 2.7, .5, 0, .9, 0, 0, 0, 0, 12); br = grp(sg, 0, -.8, 0); for (const s of [-1, 1]) cyl(br, M.black, .24, .28, 4.4, s * .7, 0, 2.2, Z); sph(br, M.girder, 1.2); }
     else { cyl(sg, M.girder, 3.6, 4, 13, 0, 0, 0, Z, 0, 0, 12); cyl(sg, M.dark, 4.2, 4.2, 2.4, 0, 0, 3, Z, 0, 0, 12); cyl(sg, M.black, 3.2, 2.4, 2, 0, 0, -7.4, Z, 0, 0, 12); glow = noShadow(cyl(sg, M.cyan, 2.3, 2.3, .2, 0, 0, -8.46, Z, 0, 0, 12)); for (let i = 0; i < 4; i++) box(sg, M.hazard, .5, 8.2, 1, 0, 0, -2 + i, 0, 0, i * PI / 4); }
+    fleetModule(sg, team, gun);
     const s = { kind: 'turret', team, name: gun ? S.gun : 'ENGINE NACELLE', obj: sg, pos: V3(), cy: 0, r: gun ? 3.6 : 4.8, hp: (gun ? 170 : 290) * hpK, nw: true, of: e, gun, fireT: rand(1, 4), burst: 0, vk: 'sub' }; s.max = s.hp; sg.getWorldPosition(s.pos);
     s.update = dt => {
       sg.getWorldPosition(s.pos); s.alert = s.alert || e.alert; if (!gun) { if (Math.random() < dt * 12) { _v.set(0, 0, -9).applyQuaternion(g.quaternion).add(s.pos); FD.fx.spark.emit(_v.x, _v.y, _v.z, rand(-1, 1), rand(-1, 1), rand(-1, 1), rand(.3, .6), rand(3, 5), 1.2, 2.8, 5, .5, 0, 0, -.6); } return; }
@@ -450,7 +426,7 @@ function dropship(x, z, cb, a = rand(TAU), team = 1, cab) {
   const g = grp(FD.scene), gy = heightAt(x, z) + 30, sx = Math.sin(a), cz = Math.cos(a), pods = []; let on = true;
   tbox(g, M.dark, 9, 5, 22, .75, .8, 0, 0, 0); tbox(g, cab || (team === 1 ? M.red : M.blue), 7, 2.4, 9, .7, .6, 0, 3.6, 4); noShadow(box(g, M.cyan, 4.4, 1, .2, 0, 3.2, 8.6, -.5)); box(g, M.girder, 24, .8, 6, 0, 1.6, -3);
   for (const [px, pz] of [[-11, 0], [11, 0], [-11, -6], [11, -6]]) { cyl(g, M.steel, 2.2, 2.6, 4, px, .6, pz, 0, 0, 0, 12); pods.push(noShadow(cyl(g, M.amber, 1.9, 1.9, .3, px, -1.5, pz, 0, 0, 0, 12))); }
-  g.rotation.y = a + PI; FD.misc.push(g); look(g, team === 1 ? 'HOSTILE DROPSHIP' : 'DROPSHIP', true);
+  fleetDrop(g, team); g.rotation.y = a + PI; FD.misc.push(g); look(g, team === 1 ? 'HOSTILE DROPSHIP' : 'DROPSHIP', true);
   FD.tick.push(() => { if (!on) return false; for (const p of pods) { p.getWorldPosition(_v); FD.fx.spark.emit(_v.x + rand(-.6, .6), _v.y, _v.z + rand(-.6, .6), rand(-2, 2), rand(-30, -18), rand(-2, 2), rand(.2, .45), rand(1.6, 2.6), 4, 2.4, .8, .8, 0, .5); } return true; });
   const set = (k, x0, y0, z0, x1, y1, z1) => g.position.set(lerp(x0, x1, k), lerp(y0, y1, k), lerp(z0, z1, k));
   set(0, x + sx * 560, gy + 170, z + cz * 560, x, gy, z); sfx.play('ship');

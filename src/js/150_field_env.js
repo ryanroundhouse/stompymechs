@@ -26,7 +26,13 @@ function genRaw(x, z) {
   const B = EV.B, n = B.n, X = x + EV.ox, Zz = z + EV.oz;
   let h = vnoise(X * n[1] + 3, Zz * n[1] + 7) * n[0] + vnoise(X * n[3], Zz * n[3]) * n[2] + vnoise(X * n[5], Zz * n[5]) * n[4] + n[6];
   if (B.shape) h = B.shape(h, x, z, X, Zz);
-  return h + smooth(clamp((Math.hypot(x, z) - 360 * FD.k) / 130, 0, 1)) * n[7];
+  /* Only beyond the play boundary. Break the lip of the bowl up into eroded ridges. */
+  const r = Math.hypot(x, z);
+  if (r > 440 * FD.k) {
+    const peak = 1 - Math.abs(2 * vnoise(X * .023, Zz * .023) - 1);
+    h += smooth(clamp((r - 440 * FD.k) / 55, 0, 1)) * (n[7] * (vnoise(X * .009, Zz * .009) * .98 - .39) + peak * 23 + 8 * vnoise(X * .08, Zz * .08));
+  }
+  return h + smooth(clamp((r - 360 * FD.k) / 130, 0, 1)) * n[7];
 }
 function genH(x, z) {
   let h = genRaw(x, z); const Q = EV.pads;
@@ -54,19 +60,21 @@ function floorAt(p) {
     fragmentShader: `varying vec3 vP;uniform vec3 sun,hz,zn,sg,cc,cs,gd;uniform float st,sk,cv,tm,mo,ec,eg;float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.07+vec2(13.7,7.1);a*=.5;}return s;}
-void main(){vec3 d=normalize(vP);float h=max(d.y,0.);vec3 c=mix(hz,zn,pow(h,.5));float s=max(dot(d,sun),0.);float ca=0.;vec3 cl=vec3(0.);
-if(cv>0.&&d.y>0.){vec2 q=d.xz/(d.y+.16)*1.25+vec2(tm*.004,tm*.0017);float n=fbm(q)+.2*(fbm(q*3.3+7.)-.5),e=1.-cv;ca=smoothstep(e,e+.22,n)*smoothstep(0.,.14,d.y);cl=mix(cc,cs,clamp((fbm(q+sun.xz*.09)-n)*4.+.45*ca,0.,1.))+sg*pow(s,5.)*.3*sk;}
-c+=sg*pow(s,24.)*.5*sk;
-if(st>0.){vec2 q=d.xz/(abs(d.y)+.35)*70.;vec2 f=fract(q)-.5;float r=h21(floor(q));c+=st*(1.-ca)*step(.955,r)*smoothstep(.16,0.,length(f))*(.5+2.5*fract(r*37.))*smoothstep(0.,.12,d.y);}
-c+=(mo>.5?vec3(.8,.88,1.)*smoothstep(.9993,.99955,s)*(1.3+1.4*vn(d.xy*70.+3.)):vec3(1.,.95,.85)*pow(s,1200.)*9.*(1.-ec))*sk;
+void main(){vec3 d=normalize(vP);float h=max(d.y,0.);vec3 c=mix(hz,zn,pow(h,.69));float s=max(dot(d,sun),0.);float ca=0.;vec3 cl=vec3(0.);
+float low=1.-smoothstep(.14,.61,sun.y);
+if(cv>0.&&d.y>0.){vec2 q=d.xz/(d.y+.09)*vec2(1.08,1.54)+vec2(tm*.004,tm*.0017);float n=fbm(q)+.2*(fbm(q*3.3+7.)-.5),e=1.-cv;ca=smoothstep(e,e+.17,n)*smoothstep(0.,.14,d.y);cl=mix(cc,cs,clamp((fbm(q+sun.xz*.09)-n)*4.+.45*ca,0.,1.))+sg*pow(s,5.)*(.09+.47*(1.-ca))*sk;}
+c+=sg*(pow(s,23.)*.42+pow(s,170.)*.34+low*pow(s,4.)*.58*exp(-h*6.))*sk;
+if(st>0.){vec2 q=d.xz/(abs(d.y)+.35)*70.;vec2 f=fract(q)-.5;float r=h21(floor(q));c+=st*(1.-ca)*step(.955,r)*(1.-smoothstep(0.,.16,length(f)))*(.5+2.5*fract(r*37.))*smoothstep(0.,.12,d.y);}
+c+=(mo>.5?vec3(.8,.88,1.)*smoothstep(.9993,.99955,s)*(1.3+1.4*vn(d.xy*70.+3.)):mix(vec3(1.,.95,.85),sg,low*.74)*(pow(s,900.)*1.9+smoothstep(.99956,.99972,s)*7.)*(1.-ec))*sk;
 if(ec>.01){float rg=smoothstep(.99895,.9993,s)*(1.-smoothstep(.99935,.9996,s));c=c*(1.-ec*smoothstep(.99935,.9995,s))+(vec3(1.,.66,.34)*rg*3.6+vec3(1.,.42,.16)*pow(s,180.)*.7)*ec*max(sk,.5);}
-c=mix(c,cl,ca*.9);c=mix(c,gd,smoothstep(0.,-.12,d.y));gl_FragColor=vec4(c*eg,1.);}`
+c=mix(c,cl,ca*.87);c=mix(gd,c,smoothstep(-.12,0.,d.y));gl_FragColor=vec4(c*eg,1.);}`
   })); FD.sky.frustumCulled = false; sc.add(FD.sky);
   const pt = labelTex(128, 128, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#f2ead8'); gr.addColorStop(.5, '#b9763c'); gr.addColorStop(1, '#1a0f0a'); g.fillStyle = gr; g.fillRect(0, 0, w, h); for (let i = 0; i < 22; i++) { g.fillStyle = `rgba(${pick([255, 120, 60])},${pick([220, 90, 40])},${pick([180, 60, 30])},.22)`; g.fillRect(0, rand(h), w, rand(2, 9)); } });
   FD.planet = new THREE.Mesh(new THREE.SphereGeometry(190, 32, 20), new THREE.MeshBasicMaterial({ map: pt, fog: false })); FD.planet.position.set(-520, 430, -900); FD.planet.rotation.z = .4; FD.planet.visible = false; FD.sky.add(FD.planet);
   FD.hemi = new THREE.HemisphereLight(0xc4d6ee, 0x7a5c3c, 1.15); sc.add(FD.hemi);
   const sun = FD.sun = new THREE.DirectionalLight(0xffdfb5, 3.4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0005; sun.shadow.normalBias = .05;
   Object.assign(sun.shadow.camera, { left: -75, right: 75, top: 75, bottom: -75, near: 10, far: 420 }); sc.add(sun, sun.target);
+  FD.skyRim = new THREE.DirectionalLight(0x8dbdff, .5); sc.add(FD.skyRim);
   FD.lamp = new THREE.SpotLight(0xdfeaff, 0, 280, .5, .6, 1.25); sc.add(FD.lamp, FD.lamp.target);
   const rn = 1200, rgeo = new THREE.BufferGeometry(); rgeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(rn * 6), 3));
   FD.rain = new THREE.LineSegments(rgeo, new THREE.LineBasicMaterial({ color: 0xa8c0d0, transparent: true, opacity: .3, depthWrite: false })); FD.rain.frustumCulled = false; FD.rain.visible = false; sc.add(FD.rain); FD.rainP = Float32Array.from({ length: rn * 3 }, () => Math.random());
@@ -75,16 +83,8 @@ c=mix(c,cl,ca*.9);c=mix(c,gd,smoothstep(0.,-.12,d.y));gl_FragColor=vec4(c*eg,1.)
      Close to, the picture is seen at its own size; further off the same picture is used four times larger, so that the eye never finds the grid it repeats on */
   const blank = (r, g2, b) => { const t = new THREE.DataTexture(new Uint8Array([r, g2, b, 255]), 1, 1); t.needsUpdate = true; return t; }, tm = new THREE.MeshStandardMaterial({ vertexColors: true, map: blank(185, 185, 185), normalMap: blank(128, 128, 255), roughness: .96, metalness: 0, envMapIntensity: .15 });
   tm.map.colorSpace = THREE.SRGBColorSpace;
-  tm.onBeforeCompile = sh => {
-    sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP
-	vec4 tNear = texture2D( map, vMapUv ), tFar = texture2D( map, vMapUv * .23 + .37 ); float tK = smoothstep( 30., 150., vViewPosition.z );
-	diffuseColor *= mix( tNear * ( .55 + .9 * tFar.g ), tFar, tK );
-#endif`).replace('#include <normal_fragment_maps>', `#ifdef USE_NORMALMAP_TANGENTSPACE
-	vec3 mapN = mix( texture2D( normalMap, vNormalMapUv ).xyz, texture2D( normalMap, vNormalMapUv * .23 + .37 ).xyz, smoothstep( 30., 150., vViewPosition.z ) ) * 2.0 - 1.0;
-	mapN.xy *= normalScale * ( 1. - .6 * smoothstep( 250., 700., vViewPosition.z ) );
-	normal = normalize( tbn * mapN );
-#endif`);
-  };
+  const capShine = matShine(tm, .18).onBeforeCompile;
+  tm.onBeforeCompile = sh => { capShine(sh); terrainFinish(sh); };
   FD.ter = new THREE.Mesh(g, tm); FD.ter.receiveShadow = true; FD.ter.frustumCulled = false; sc.add(FD.ter);
   const flatPlane = m => { const p = new THREE.Mesh(new THREE.PlaneGeometry(S * 1.4, S * 1.4), m); p.rotation.x = -PI / 2; p.visible = false; sc.add(p); return p; };
   /* water takes its ripples from a normal map that drifts (updateEnvFx), and its colour from the sky it reflects */
@@ -112,21 +112,22 @@ const flatM = (c, o) => new THREE.MeshStandardMaterial({ color: c, roughness: 1,
 const rockM = (c, o) => { const m = flatM(c, { map: TX.rock, normalMap: TX_MATE.get(TX.rock.source).nm, ...o }); m.color.multiplyScalar(1.6); return m; };
 const EM = {
   rock: rockM(0x6a5b4c), bark: flatM(0x3b2a1c), pine: flatM(0x1f4424, { side: 2 }), jleaf: flatM(0x1f5a24), palm: flatM(0x417f2c, { side: 2 }), fern: flatM(0x2f6a28, { side: 2 }),
-  ice: flatM(0xa9daf2, { roughness: .2, metalness: .1, emissive: 0x0e3a55, emissiveIntensity: .5 }), basalt: rockM(0x1d1a1b), moon: rockM(0x7b7b80), snow: rockM(0xd9e4ec, { roughness: .8 }),
+  ice: flatM(0xa9daf2, { roughness: .2, metalness: .1, emissive: 0x0e3a55, emissiveIntensity: .5 }), basalt: rockM(0x363239), shale: flatM(0x363239), moon: rockM(0x7b7b80), snow: rockM(0xd9e4ec, { roughness: .8 }),
   lamp: glowMat(0xffd9a0, 4), stone: std({ map: TX.concrete, color: 0x6f7a5a, roughness: .95 }), conc: std({ map: TX.concrete, color: 0x8a8378, roughness: .95 }),
 };
 const GEO = {};
 {
   const up = (g, y) => { g.translate(0, y, 0); return g; }, lump = (g, k) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const s = 1 + (hash2(p.getX(i) * 9.1, p.getY(i) * 7.3 + p.getZ(i) * 3.7) - .5) * k; p.setXYZ(i, p.getX(i) * s, p.getY(i) * s, p.getZ(i) * s); } g.computeVertexNormals(); return g; };
   GEO.rock = lump(new THREE.IcosahedronGeometry(1, 1), .5);
-  GEO.spire = up(new THREE.ConeGeometry(1, 1, 5), .5);
+  for (const m of [EM.pine, EM.jleaf, EM.palm, EM.fern, EM.ice, EM.shale]) { m.side = THREE.DoubleSide; m.vertexColors = true; }
+  GEO.spire = terrainCrown('spire');
   GEO.pineT = up(new THREE.CylinderGeometry(.25, .42, 3.4, 6), 1.7);
-  GEO.pineL = new THREE.LatheGeometry([[0, 13], [1.7, 9.4], [.8, 9.4], [2.5, 6.1], [1.2, 6.1], [3.2, 2.6], [0, 2.6]].map(p => new THREE.Vector2(p[0], p[1])), 7);
+  GEO.pineL = terrainCrown('pine');
   GEO.jT = up(new THREE.CylinderGeometry(.3, .55, 9.5, 6), 4.75);
-  GEO.jL = lump(new THREE.IcosahedronGeometry(1, 1), .35); GEO.jL.scale(4.8, 2.5, 4.8); GEO.jL.translate(0, 10.8, 0);
+  GEO.jL = terrainCrown('jungle');
   GEO.pT = up(new THREE.CylinderGeometry(.18, .32, 11, 5), 5.5);
-  GEO.pL = up(new THREE.ConeGeometry(4.4, 1.6, 7, 1, true), 11.5);
-  GEO.fern = new THREE.ConeGeometry(1.4, 1.5, 5, 1, true); GEO.fern.rotateX(PI); GEO.fern.translate(0, .7, 0);
+  GEO.pL = terrainCrown('palm');
+  GEO.fern = terrainCrown('fern');
   GEO.pole = up(new THREE.CylinderGeometry(.12, .2, 9, 5), 4.5);
   GEO.head = up(new THREE.BoxGeometry(1.8, .25, .6), 9);
 }
@@ -200,16 +201,16 @@ function plant(R, n, tg, lg, tm, lm, s0, s1, dens = .34) {
 function building(x, z, w, h, d, mat) {
   const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv;
   for (let i = 0; i < 24; i++) { const f = i >> 2; if (f === 2 || f === 3) uv.setXY(i, .02, .02); else uv.setXY(i, uv.getX(i) * (f < 2 ? d : w) / 24, uv.getY(i) * h / 24); }
-  const m = new THREE.Mesh(g, mat), y = heightAt(x, z); m.position.set(x, y + h / 2 - 1, z); m.castShadow = m.receiveShadow = true; FD.env.add(m); rect(x, z, w / 2, d / 2, y + h - 1); return m;
+  const m = new THREE.Mesh(g, mat), y = heightAt(x, z); m.position.set(x, y + h / 2 - 1, z); m.castShadow = m.receiveShadow = true; FD.env.add(m); districtTrim(x, y - 1, z, w, h, d, mat); rect(x, z, w / 2, d / 2, y + h - 1).block = true; return m;
 }
 /* ---- the hour. A biome's own sky, fog and sun are its noon, and an hour bends them: `air` multiplies the horizon and the fog and `zen` the zenith, and both then go `mix` of the way to `tone` (the zenith a
    third as far); `sun` and `sunK` tint and scale the sun (at night it is the moon), `el` is how high it stands, in radians (null: where the biome has it), and `turn` how far round from the biome's bearing;
    `amb` scales the fill from the sky, `dark` is the light level that lamps, windows and smoke read, `star` the stars, `expo` the exposure and `glow` the bloom.
    A contract carries one as `c.tod`; with none it is the fifth entry of its weather, or day ---- */
 const TOD = {
-  dawn: { name: 'DAWN', air: [1.02, .8, .7], zen: [.6, .62, .85], tone: [.78, .47, .36], mix: .4, sg: [1, .6, .34], sun: [1, .76, .56], sunK: .74, el: .2, turn: .5, amb: .66, dark: .68, star: .04, moon: 0, ring: 0, expo: 1.04, glow: .46 },
+  dawn: { name: 'DAWN', air: [1.02, .8, .7], zen: [.6, .62, .85], tone: [.78, .47, .36], mix: .48, sg: [1, .6, .34], sun: [1, .76, .56], sunK: .74, el: .261, turn: .5, amb: .66, dark: .68, star: .04, moon: 0, ring: 0, expo: 1.04, glow: .46 },
   day: { name: 'DAY', air: [1, 1, 1], zen: [1, 1, 1], tone: [1, 1, 1], mix: 0, sg: null, sun: [1, 1, 1], sunK: 1, el: null, turn: 0, amb: 1, dark: 1, star: 0, moon: 0, ring: 0, expo: 1, glow: .42 },
-  dusk: { name: 'DUSK', air: [1.05, .64, .46], zen: [.5, .42, .68], tone: [.72, .34, .2], mix: .45, sg: [1, .42, .18], sun: [1, .6, .36], sunK: .68, el: .15, turn: 2.6, amb: .58, dark: .6, star: .08, moon: 0, ring: 0, expo: 1.06, glow: .48 },
+  dusk: { name: 'DUSK', air: [.96, .53, .38], zen: [.32, .36, .69], tone: [.68, .26, .14], mix: .55, sg: [1, .42, .18], sun: [1, .6, .36], sunK: .68, el: .237, turn: 2.6, amb: .58, dark: .6, star: .08, moon: 0, ring: 0, expo: 1.06, glow: .48 },
   night: { name: 'NIGHT', air: [.1, .12, .18], zen: [.06, .08, .15], tone: [.016, .024, .05], mix: .8, sg: [.3, .4, .62], sun: [.5, .62, 1], sunK: .22, el: .62, turn: 1.9, amb: .34, dark: .13, star: 1, moon: 1, ring: 0, expo: 1.2, glow: .58 },
   /* not an hour at all: the Daybreak Array turned edge-on across the sun. Nothing deals it; the campaign puts it over the whole sector (sunDim) */
   ecl: { name: 'ECLIPSE', air: [.42, .2, .16], zen: [.1, .06, .12], tone: [.1, .05, .05], mix: .8, sg: [1, .46, .2], sun: [1, .58, .36], sunK: .3, el: .52, turn: .25, amb: .42, dark: .2, star: .7, moon: 0, ring: 1, expo: 1.2, glow: .58 },
@@ -247,6 +248,8 @@ const BIOMES = {
         if (R() < .5) building(bx, bz, 30 + R() * 16, tall, 30 + R() * 16, BLD[(R() * 3) | 0]);
         else for (const s of [-1, 1]) building(bx + s * 12.5, bz, 19 + R() * 4, tall * (.5 + R() * .8), 28 + R() * 18, BLD[(R() * 3) | 0]);
       }
+      for (const [m, parts] of districtParts) scatter(UB, m, parts, m !== EM.lamp);
+      districtParts.clear();
       scatter(GEO.pole, M.girder, L); scatter(GEO.head, EM.lamp, L, false); rocks(R, 30, EM.conc, 0);
     }
   },
@@ -277,8 +280,8 @@ const BIOMES = {
   volcanic: {
     name: 'VOLCANIC', css: '#ff6a3a', note: 'Lava channels cook anything that wades in. Cooling −35%.', n: [30, .006, 14, .02, 2, .08, -22, 95], hi: 34, lo: -99, pal: [[.12, .11, .11], [.18, .14, .13], [.21, .17, .16], [.1, .1, .1]],
     shape: (h, x, z, X, Zz) => Math.max(h + Math.abs(vnoise(X * .011 + 40, Zz * .011) * 2 - 1) * 26 - 9, -12.5), tint: (c, x, y) => lowTint(c, y, .95, .3, .05, 3), wl: -9.5, liq: 'lava',
-    sky: [[.5, .2, .1], [.08, .05, .07], [1, .45, .2]], fog: [0x4a2a22, .003], hemi: [0xa06050, 0x401808, .8], sun: [0xff9060, 2.1, [.2, .3, -.8]], wx: [['ASHFALL', 1, 1, 'ash'], ['ERUPTION', 1.5, .72, 'ash']], storm: ['PYROCLASTIC HAZE', 2.8, .55, 'ash'], cool: .65,
-    props: R => { spires(R, 150, EM.basalt, 6, 36); rocks(R, 160, EM.basalt, .14); }
+    sky: [[.5, .2, .1], [.08, .05, .07], [1, .45, .2]], fog: [0x4a2a22, .003], hemi: [0xb199a4, 0x803828, 1.18], sun: [0xff9060, 2.1, [.2, .3, -.8]], wx: [['ASHFALL', 1, 1, 'ash'], ['ERUPTION', 1.5, .72, 'ash']], storm: ['PYROCLASTIC HAZE', 2.8, .55, 'ash'], cool: .65,
+    props: R => { spires(R, 150, EM.shale, 6, 36); rocks(R, 160, EM.basalt, .14); }
   },
   lunar: {
     name: 'LUNAR', css: '#c8c8d8', note: 'Low gravity: jump jets carry three times as far. No air to shed heat: cooling −25%.', n: [22, .005, 8, .017, 1.2, .07, -8, 70], hi: 40, lo: -99, pal: [[.42, .42, .44], [.34, .34, .36], [.27, .27, .29], [.3, .3, .3]],
@@ -331,13 +334,22 @@ function applyAtmo(fk, sk, wx) {
   bend(u.hz.value.setRGB(...B.sky[0]), T.air, B.stars ? 0 : T.mix); bend(u.zn.value.setRGB(...B.sky[1]), T.zen, B.stars ? 0 : T.mix * .35);   /* no air, no colour in the sky */ u.sg.value.setRGB(...T.sg); u.st.value = B.stars ? 1 : T.star * (fk > 1.6 ? .1 : 1); u.sk.value = fk > 1.6 ? .15 : sk; u.mo.value = T.moon; u.ec.value = T.ring || 0;
   if (fk > 1.6) { const k = clamp((fk - 1.6) / 1.2, 0, .92); u.hz.value.lerp(f.color, k); u.zn.value.lerp(f.color, k * .9); }
   /* the fill takes the hour's colour but not its darkness: `amb` is what dims it */
-  const hue = _tb.setRGB(...T.tone).multiplyScalar(1 / Math.max(...T.tone, .001)); FD.hemi.color.setHex(B.hemi[0]).lerp(hue, T.mix * .6); FD.hemi.groundColor.setHex(B.hemi[1]).lerp(hue, T.mix * .4); FD.hemi.intensity = B.hemi[2] * lerp(.3, 1, sk) * T.amb;
+  const hue = _tb.setRGB(...T.tone).multiplyScalar(1 / Math.max(...T.tone, .001)); FD.hemi.color.setHex(B.hemi[0]).lerp(hue, T.mix * .23); FD.hemi.groundColor.setHex(B.hemi[1]).lerp(hue, T.mix * .31); FD.hemi.intensity = B.hemi[2] * lerp(.3, 1, sk) * T.amb;
   FD.sun.color.setHex(B.sun[0]).multiply(_tb.setRGB(...T.sun)); FD.sun.intensity = B.sun[1] * T.sunK * Math.max(sk, .1) * (fk > 2 ? .7 : 1);
   const b = B.sun[2], az = Math.atan2(b[0], b[2]) + T.turn; FD.sunDir.set(Math.sin(az) * Math.cos(T.el), Math.sin(T.el), Math.cos(az) * Math.cos(T.el));
+  /* Sky light opposite the sun separates shaded silhouettes from the haze. */
+  FD.skyRim.position.set(-FD.sunDir.x, .37, -FD.sunDir.z);
+  FD.skyRim.intensity = (B.stars ? .19 : .54) * (.5 + .5 * sk) * (1.15 - .54 * T.dark);
+  u.zn.value.multiplyScalar(.65);
+  if (!B.stars) u.zn.value.lerp(_tb.setRGB(.05,.11,.28).multiplyScalar(dk), .64 * (1 - T.moon) * T.mix * (1 - T.ring));
+  terrainWeather.landWet.value = wx === 'rain' ? 1 : 0;
+  terrainWeather.landDark.value = smooth(clamp((.8 - lit) / .62, 0, 1));
   /* cloud: more of it in bad weather, none where there is no air. Lit by the sun and the horizon, shaded by the sky above */
-  u.cv.value = B.stars ? 0 : clamp(EV.cv + (fk - 1) * .4 + (wx === 'rain' || wx === 'snow' ? .25 : 0), 0, .96);
+  u.cv.value = B.stars ? 0 : clamp(EV.cv + .052 + (fk - 1) * .4 + (wx === 'rain' || wx === 'snow' ? .25 : 0), 0, .96);
   cAdd(u.cc.value.copy(u.hz.value).multiplyScalar(.5), _tb.copy(FD.sun.color).multiplyScalar(.5).addScalar(.5), .72 * lit); u.cs.value.copy(u.hz.value).add(u.zn.value).multiplyScalar(.35); u.gd.value.copy(f.color).multiplyScalar(.6);
-  FD.lamp.intensity = lit < .3 ? 1300 : 0; for (const m of BLD) m.emissiveIntensity = lit < .3 ? 1.35 : lit < .7 ? .95 : .12; EM.lamp.emissiveIntensity = lit < .7 ? 2.6 : .2;
+  FD.lamp.intensity = 1300 * smooth(clamp((.42 - lit) / .18, 0, 1));
+  for (const m of BLD) m.emissiveIntensity = .12 + 1.23 * smooth(clamp((.94 - lit) / .58, 0, 1));
+  EM.lamp.emissiveIntensity = .2 + 2.4 * terrainWeather.landDark.value;
   /* smoke and weather are not lit by anything, so they are told how bright the day is */
   const L = cAdd(_tb.copy(FD.hemi.color).multiplyScalar(FD.hemi.intensity * .55), FD.sun.color, FD.sun.intensity * .22); for (const k of ['smoke', 'wx']) FD.fx[k].mat.uniforms.uL.value.set(Math.min(1.1, L.r), Math.min(1.1, L.g), Math.min(1.1, L.b));
   FD.fogK = fk; FD.sunK = sk; FD.wx = wx; FD.lit = lit; FD.expo = T.expo; FD.glow = T.glow; SKYENV.dirty = true;
@@ -372,6 +384,7 @@ function buildEnv(key, seed, o = {}) {
     c.setRGB(...p[0]).lerp(_c1.setRGB(...p[2]), clamp(sl * 3.2 + (y > B.hi ? (y - B.hi) / 40 : 0), 0, 1)).lerp(_c2.setRGB(...p[1]), n * .5); if (y < B.lo) c.lerp(_c1.setRGB(...p[3]), clamp((B.lo - y) / 10, 0, .7));
     if (B.tint) B.tint(c, x, y, z, sl); ca.setXYZ(i, c.r, c.g, c.b);
   }
+  terrainWeather.landKind.value = BIOME_KEYS.indexOf(key); terrainWeather.landRadius.value = FD.k * 300;
   ca.needsUpdate = true; FD.ter.material.roughness = B.rough ?? .96; { const G = groundTex(GROUND_OF[key] || 'sand'), tm = FD.ter.material; for (const t of [G.map, G.nm]) t.repeat.set(GROUND_REP * FD.k, GROUND_REP * FD.k); tm.map = G.map; tm.normalMap = G.nm; }
   FD.water.visible = B.liq === 'water'; FD.lava.visible = B.liq === 'lava';
   if (B.liq === 'water') { FD.water.position.y = EV.wl; FD.water.material.color.setHex(B.wcol); } else if (B.liq === 'lava') FD.lava.position.y = EV.wl;
@@ -379,6 +392,7 @@ function buildEnv(key, seed, o = {}) {
   EV.mood = B.wx[o.mood || 0] || B.wx[0]; EV.tod = todFor(o.tod || EV.mood[4]); EV.sky = `${EV.tod.name} · ${EV.mood[0]}`; EV.cv = .3 + hash2(seed * .37, 7.7) * .26; applyAtmo(EV.mood[1], EV.mood[2], EV.mood[3]); skyEnv();
   FD.grav = B.grav || 24; FD.coolK = B.cool || 1;
   if (o.home) propsHome(); else B.props(R);
+  if (key !== 'urban') terrainScatter(seed);
 }
 
 /* per-frame environment effects: weather around the camera, lava embers, falling trees */
@@ -423,6 +437,7 @@ function propsHome() {
   const hb = grp(sc, 0, 0, 95); box(hb, std({ map: TX.corr, color: 0x8d939a, metalness: .6, roughness: .6 }), 96, 40, 62, 0, 20, 0); box(hb, M.girder, 100, 2, 66, 0, 41, 0);
   noShadow(box(hb, new THREE.MeshBasicMaterial({ color: 0x050607 }), 44, 30, .6, 0, 15, -31.1)); for (const s of [-1, 1]) box(hb, repMat(TX.hazard, 1, 14), 2, 31, 2, s * 23, 15.5, -31.4); box(hb, M.yellow, 48, 2, 2, 0, 31.5, -31.4);
   for (const s of [-1, 1]) noShadow(box(hb, M.amber, .8, .8, .8, s * 23, 33.2, -31.4)); rect(0, 95, 49, 32);
+  fleetHangar(hb);
   const apron = new THREE.Mesh(new THREE.PlaneGeometry(120, 90), std({ map: TX.concrete, color: 0x9d9a94, roughness: .85 })); apron.rotation.x = -PI / 2; apron.position.set(0, .06, 20); apron.receiveShadow = true; sc.add(apron);
   for (const s of [-1, 1]) { noShadow(box(sc, repMat(TX.hazard, 1, 30), 1.2, .05, 60, s * 13, .1, 28)); const p = grp(sc, s * 40, 0, 10); cyl(p, M.girder, .3, .45, 22, 0, 11, 0); box(p, M.dark, 4, .5, 1.4, -s * 1.5, 22, 0); noShadow(box(p, M.white, 3.4, .12, 1, -s * 1.5, 21.7, 0)); circ(s * 40, 10, 1); }
   crates(-36, 44, 5, R); crates(38, 40, 4, R); tank(-50, 20, 5, 9, M.steel); tank(-50, 33, 5, 9, M.steel);

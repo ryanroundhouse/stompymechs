@@ -246,8 +246,9 @@ float a=smoothstep(.5,.06,d+(n-.5)*.17)*vC.a;if(a<.004)discard;gl_FragColor=vec4
 function sparks(fx, p, n = 12, pow = 6, r = 4, g = 2.2, b = .6) { for (let i = 0; i < n; i++) fx.spark.emit(p.x, p.y, p.z, rand(-pow, pow), rand(-pow * .3, pow), rand(-pow, pow), rand(.25, .9), rand(.12, .3), r, g, b, 1, 14, .6); }
 function puff(fx, p, n = 6, sz = 1.5, c = .5, a = .35, up = 1.5, spread = 1.5) { for (let i = 0; i < n; i++) fx.smoke.emit(p.x + rand(-.3, .3), p.y, p.z + rand(-.3, .3), rand(-spread, spread), rand(.2, up), rand(-spread, spread), rand(1, 2.6), sz * rand(.7, 1.3), c, c, c * 1.03, a, -.3, .9, 2.2); }
 function explode(fx, p, s = 1) {
+  if (fx === FD.fx) { fieldBoom(p, s); return; }
   for (let i = 0; i < 26 * s; i++) fx.spark.emit(p.x, p.y, p.z, rand(-9, 9) * s, rand(-2, 11) * s, rand(-9, 9) * s, rand(.3, 1), rand(.5, 1.6) * s, 5, 2.2, .5, 1, 9, 1.2);
   for (let i = 0; i < 5 * s; i++) fx.spark.emit(p.x, p.y, p.z, rand(-2, 2), rand(0, 3), rand(-2, 2), rand(.15, .35), rand(4, 7) * s, 6, 3.5, 1.2, .9, 0, 0, .6);
-  puff(fx, p, 10 * s, 3.2 * s, .16, .6, 5, 4 * s); if (fx === FD.fx) fieldBoom(p, s);
+  puff(fx, p, 10 * s, 3.2 * s, .16, .6, 5, 4 * s);
 }
 

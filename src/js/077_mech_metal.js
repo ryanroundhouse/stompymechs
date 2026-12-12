@@ -89,6 +89,9 @@ function mechFit(cat, id, m, side) {
   const g = PARTS[cat][id].build(m, side);
   if (cat === 'back') packTrim(g, m, id);
   if (cat === 'arm') armTrim(g, m, id, side);
+  return rigWeld(g, m, 'weld/' + cat + '/' + id + '/' + (side || 0));
+}
+function rigWeld(g, m, key) {
   const palette = [m.pri, m.sec, m.acc, m.joint, m.blk, M.chrome, MECH_BRASS];
   const weld = (parent, k) => {
     const parts = [];
@@ -100,7 +103,7 @@ function mechFit(cat, id, m, side) {
     const geo = geoC[k] || (geoC[k] = mechBatch(parts, palette));
     parent.remove(...parts); fin(parent, new THREE.Mesh(geo, m.alloy), 0, 0, 0, 0, 0, 0);
   };
-  weld(g, 'weld/' + cat + '/' + id + '/' + (side || 0)); return g;
+  weld(g, key); return g;
 }
 /* The original taper and mounting angles, with a folded perimeter. */
 function mechPress(p, mt, w, h, d, tx, tz, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {

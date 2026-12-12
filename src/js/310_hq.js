@@ -29,7 +29,7 @@ pilotsApply(BOOT);
   const win = new THREE.Mesh(new THREE.PlaneGeometry(16, 4.6), new THREE.MeshBasicMaterial({ map: HQ.rt.texture })); win.position.set(0, 3.7, -D / 2 - .1); sc.add(win);
   noShadow(box(sc, M.green, 1.7, .1, .08, 10.6, 3.02, -D / 2 + .04));
   /* lighting */
-  sc.add(new THREE.HemisphereLight(0x8fa8c8, 0x15100c, .5));
+  sc.add(new THREE.HemisphereLight(0xa9c6ee, 0x47382c, .72));
   const tl = new THREE.PointLight(0x6fe0ff, 34, 15, 1.6); tl.position.set(0, 2.7, 0); sc.add(tl);
   const key = new THREE.SpotLight(0xffe2c0, 240, 22, .75, .6, 1.5); key.position.set(3, H - .3, 5); key.target.position.set(0, 1, 0); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -.0006; sc.add(key, key.target);
   for (const [x, z, c] of [[-9.5, -1, 0x9fc8ff], [9.5, -2, 0xffc48a], [7.5, 6.2, 0xffb070], [-7, 6, 0x8fb8ff], [0, -6.5, 0xffd9a8]]) { const p = new THREE.SpotLight(c, 150, 13, .8, .7, 1.5); p.position.set(x, H - .4, z); p.target.position.set(x, 0, z); sc.add(p, p.target); noShadow(cyl(sc, M.white, .35, .35, .06, x, H - .02, z)); }
@@ -136,17 +136,17 @@ HQ.P.p0 = mkPerson(PILOTS[0].ch, 7.4, 7.2, -2.4, 'pilot0'); HQ.P.p1 = mkPerson(P
 }
 HQ.setMini = () => { const k = JSON.stringify(player.cfg); if (HQ.miniK === k) return; HQ.miniK = k; if (HQ.mini) HQ.mini.dispose(); HQ.mini = new Mech(player.cfg); HQ.mini.root.scale.setScalar(.055); HQ.mini.root.position.y = .08; noShadow(HQ.mini.root); HQ.desk.add(HQ.mini.root); };
 /* a contract contact appears as a hologram on the comm pedestal */
-function showContact(ch) { removeContact(); HUM.holo.uniforms.uCol.value.set(ch.col); HQ.padGlow.emissive.set(ch.col); HQ.padGlow.emissiveIntensity = 3; const p = HQ.contact = mkPerson(ch, -7, 6, 2.3, 'suit', true); HQ.people.push(p); HQ.talk = p; hq.focus = { pos: V3(-4.1, 1.95, 3.9), look: V3(-7, 1.3, 6) }; }
+function showContact(ch) { removeContact(); HUM.holo.uniforms.uCol.value.set(ch.col); HQ.padGlow.emissive.set(ch.col); HQ.padGlow.emissiveIntensity = 1.24; const p = HQ.contact = mkPerson(ch, -7, 6, 2.3, 'suit', true); HQ.people.push(p); HQ.talk = p; hq.focus = { pos: V3(-5.6, 1.66, 4.81), look: V3(-7, 1.37, 6) }; }
 function removeContact() { const p = HQ.contact; if (!p) return; HQ.crowd.remove(p); p.dispose(); HQ.people.splice(HQ.people.indexOf(p), 1); HQ.contact = null; HQ.padGlow.emissiveIntensity = .4; }
 /* frame whoever is speaking from wherever they happen to be standing: the camera picks a clear spot, they turn to face it */
 const focusOn = p => {
   if (mode === 'bar') return barFocusOn(p); if (mode === 'brief') return;
   HQ.talk = p; if (!p) { hq.focus = null; return; } const g = p.g.position, cam = HQ.camera.position; let best = null, bs = -1e9;
   for (let i = 0; i < 20; i++) {
-    const a = i * TAU / 20, r = p.seat ? 2.1 : 2.45, x = g.x + Math.sin(a) * r, z = g.z + Math.cos(a) * r; if (Math.abs(x) > 11 || Math.abs(z) > 8.7 || Math.hypot(x, z) < 4.5 || Math.hypot(x + 7, z - 6) < 1.5 || Math.hypot(x - 6.6, z - 6.4) < 1 || (x > 6.2 && z > 8.2)) continue;
+    const a = i * TAU / 20, r = p.holo ? 2.45 : p.seat ? 1.69 : 1.58, x = g.x + Math.sin(a) * r, z = g.z + Math.cos(a) * r; if (Math.abs(x) > 11 || Math.abs(z) > 8.7 || Math.hypot(x, z) < 4.5 || Math.hypot(x + 7, z - 6) < 1.5 || Math.hypot(x - 6.6, z - 6.4) < 1 || (x > 6.2 && z > 8.2)) continue;
     const dx = g.x - x, dz = g.z - z, t = clamp(-(x * dx + z * dz) / (dx * dx + dz * dz), 0, 1), thru = Math.hypot(x + dx * t, z + dz * t) < 3.7 ? 4 : 0, s = -Math.abs(angDiff(a, p.yaw)) * (p.seat ? 2.2 : .55) - Math.hypot(cam.x - x, cam.z - z) * .07 - thru; if (s > bs) { bs = s; best = [x, z]; }
   }
-  if (!best) best = [g.x * .7, g.z * .7]; hq.focus = { pos: V3(best[0], p.seat ? 1.3 : 1.56 * p.k, best[1]), look: V3(g.x, (p.seat ? .78 : 1.04) * p.k, g.z) };
+  if (!best) best = [g.x * .7, g.z * .7]; hq.focus = { pos: V3(best[0], p.seat ? 1.3 : 1.56 * p.k, best[1]), look: V3(g.x, (p.holo ? 1.04 : p.seat ? .92 : 1.34) * p.k, g.z) };
 };
 function talkStaff(h) { dlg(h.ch, pick(h.staff), [['Carry on', dlgClose]], h); }
 HQ.syncPins = () => {

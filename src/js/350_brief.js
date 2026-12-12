@@ -5,7 +5,7 @@
 const BRF = { scene: new THREE.Scene(), people: [], guests: [], seats: [], built: false, c: null, H: null, i: -1, marks: [], card: null, stepT: 0, drawT: 0, map: null, mapK: '', talk: null, speaking: false, shot: 'wide' };
 BRF.camera = new THREE.PerspectiveCamera(48, innerWidth / innerHeight, .1, 60);
 const brfCam = { pos: V3(.4, 1.66, 5.2), look: V3(0, 2.2, -6.3), cPos: V3(.4, 1.66, 5.2), cLook: V3(0, 2.2, -6.3), sx: 0, sy: 0 };
-const BRF_SHOT = { wide: [[.5, 1.68, 5.3], [0, 2.05, -6.3]], screen: [[.25, 1.82, 1.15], [.15, 1.5, -6.3]], xo: [[-1.5, 1.6, -1.1], [-3.2, 1.78, -6.2]] };
+const BRF_SHOT = { wide: [[.5, 1.68, 5.3], [0, 2.05, -6.3]], screen: [[.25, 1.82, 1.15], [.15, 1.5, -6.3]], xo: [[-2.81, 1.88, -3.19], [-4.02, 1.6, -4.97]] };
 function brfBuild() {
   if (BRF.built) return; BRF.built = true;
   const sc = BRF.scene, W = 12.4, D = 13.4, H = 4.7, wall = repMat(TX.panel, 5, 2, { color: 0x2c3540, metalness: .5, roughness: .7 }), dk = M.dark, carpet = std({ color: 0x1a2028, roughness: .95, metalness: 0 }), seatM = std({ color: 0x27303a, roughness: .7, metalness: .2 }), pad = std({ color: 0x5a2a1c, roughness: .85 });
@@ -19,6 +19,7 @@ function brfBuild() {
   const scr = BRF.screen = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), new THREE.MeshBasicMaterial({ map: tx, toneMapped: false })); scr.position.set(.7, 2.55, -D / 2 + .09); sc.add(scr);
   box(sc, dk, SW + .3, SH + .3, .1, .7, 2.55, -D / 2 + .03); for (const s of [-1, 1]) box(sc, M.girder, .12, SH + .5, .16, .7 + s * (SW / 2 + .2), 2.55, -D / 2 + .08);
   const lec = grp(sc, -4.25, .2, -4.55, 0, .35, 0); box(lec, M.steel, .62, 1.02, .5, 0, .51, 0); box(lec, dk, .78, .05, .6, 0, 1.06, .02, .28); noShadow(box(lec, glowMat(0xffd9a0, 2.4), .3, .015, .12, 0, 1.1, -.12, .28)); box(lec, M.yellow, .64, .06, .52, 0, .12, 0);
+  const aisle = new THREE.DirectionalLight(0x8ec9ff, .49); aisle.position.set(-5, 3, -7); sc.add(aisle);
   BRF.lamp = new THREE.SpotLight(0xffe2b8, 22, 5, .7, .8, 1.4); BRF.lamp.position.set(-3.9, 3.9, -3.2); BRF.lamp.target.position.set(-4.25, 1.2, -4.9); sc.add(BRF.lamp, BRF.lamp.target);
   /* the projector and its beam; the screen itself lights the room */
   const pj = grp(sc, .7, H - .55, 2.6); box(pj, dk, .5, .24, .7); cyl(pj, M.girder, .04, .04, .5, 0, .37, 0); noShadow(cyl(pj, glowMat(0xcfe8ff, 3), .07, .07, .04, 0, -.02, -.36, PI / 2, 0, 0, 12));
@@ -26,7 +27,7 @@ function brfBuild() {
   const beam = BRF.beam = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ color: 0x9fcfff, transparent: true, opacity: .045, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
   beam.position.set(.7, H - .57, 2.24); beam.scale.set(SW * .71, SH * .71, 8.75); beam.lookAt(.7, 2.55, -D / 2 + .1); sc.add(beam);
   const glow = BRF.glow = new THREE.SpotLight(0x9fd0ff, 150, 19, .86, .95, 1.25); glow.position.set(.7, 2.9, -D / 2 + .5); glow.target.position.set(.4, -.6, 3); glow.castShadow = true; glow.userData.sh = 1; glow.shadow.mapSize.set(1024, 1024); glow.shadow.bias = -.0008; sc.add(glow, glow.target);
-  sc.add(new THREE.HemisphereLight(0x8fa8c8, 0x0c0e12, .22)); BRF.fill = new THREE.PointLight(0xfff0e2, 0, 5, 1.5); sc.add(BRF.fill);
+  sc.add(new THREE.HemisphereLight(0xa7c5e3, 0x524334, .58)); BRF.fill = new THREE.PointLight(0xfff0e2, 0, 5, 1.5); sc.add(BRF.fill);
   /* three rows of seats with an aisle up the middle; a door at the back with a lit sign over it */
   const xs = [-3.5, -2.6, -1.7, 1.7, 2.6, 3.5];
   [-1.5, .3, 2.1].forEach((z, r) => xs.forEach((x, i) => {
@@ -140,7 +141,7 @@ function updateBrief(dt, t) {
   BRF.beam.material.opacity = .04 + .012 * Math.sin(t * 23) * Math.sin(t * 3.1); BRF.glow.intensity = 140 + 22 * Math.sin(t * 1.7) + (BRF.stepT < .25 ? 60 : 0);
   const C = brfCam, S = BRF.shot === 'who' && BRF.focus ? BRF.focus : BRF_SHOT[BRF.shot] || BRF_SHOT.wide; C.pos.set(S[0][0] + C.sx * .5, S[0][1] + C.sy * .2 + Math.sin(t * .31) * .012, S[0][2]); C.look.set(S[1][0] + C.sx * 2.2, S[1][1] + C.sy * 1.2, S[1][2]);
   C.cPos.lerp(C.pos, 1 - Math.exp(-2.6 * dt)); C.cLook.lerp(C.look, 1 - Math.exp(-3.2 * dt)); BRF.camera.position.copy(C.cPos); BRF.camera.lookAt(C.cLook); BRF.camera.updateMatrixWorld();
-  BRF.fill.position.copy(BRF.camera.position); BRF.fill.position.y += .3; BRF.fill.intensity = damp(BRF.fill.intensity, BRF.shot === 'who' ? 5 : BRF.shot === 'xo' ? 2 : 0, 4, dt);
+  BRF.fill.position.copy(BRF.camera.position); BRF.fill.position.y += .3; BRF.fill.intensity = damp(BRF.fill.intensity, BRF.shot === 'who' ? 3.8 : BRF.shot === 'xo' ? 2.8 : 0, 4, dt);
 }
 /* ---- getting there and away ---- */
 async function toBrief(c) {

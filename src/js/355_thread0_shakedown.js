@@ -35,7 +35,7 @@ function shkDummy(x, z, yaw, name, face) {
 }
 /* a target that moves: a hunter drone with its gun taken out, flying a lazy oval over the butts and paying nobody any attention */
 function shkPigeon(c, i) {
-  const e = shkFree(mkDrone(c.x, c.z, 1)), rot = e.obj.children.filter(o => o.isGroup); e.name = 'TARGET DRONE'; e.hp = e.max = 20; e.pacify = true; e.rad = 34 + i * 17; e.ang = i * 2.1; e.dir = i % 2 ? -1 : 1;
+  const e = shkFree(mkDrone(c.x, c.z, 1)), rot = e.rot; e.name = 'TARGET DRONE'; e.hp = e.max = 20; e.pacify = true; e.rad = 34 + i * 17; e.ang = i * 2.1; e.dir = i % 2 ? -1 : 1;
   e.update = (dt, t) => { for (const r of rot) r.rotation.y += dt * 40; e.ang += e.dir * dt * 12 / e.rad; const x = c.x + Math.sin(e.ang) * e.rad, z = c.z + Math.cos(e.ang) * e.rad * .5; e.pos.set(x, heightAt(x, z) + 14 + i * 4 + Math.sin(t * 1.3 + i * 2) * 2.5, z); e.obj.rotation.set(0, e.ang + e.dir * PI / 2, 0); };
   return e;
 }

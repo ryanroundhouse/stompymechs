@@ -124,15 +124,14 @@ Object.assign(Human.prototype, {
     for (let i = 0; i < 2; i++) { const b = QA + i * 6, fr = 1 - this.held[i] * .85 - (this.carry ? 1 : 0); if (fr <= 0) continue; ad[b] += (i ? 1 : -1) * (.3 + .4 * run) * sw * c2 * fr; ad[b + 3] += ((.08 + .95 * run) * sw + .1 * sw * Math.max(0, (i ? 1 : -1) * c2)) * fr; ad[b + 1] += br * .006; }
     this.pose();
     /* ---- face ---- */
-    if (this.eye) {
+    if (this.crewGaze) {
       if ((this.blinkT -= dt) < 0) { this.blinkT = Math.random() < .2 ? .28 : rand(1.6, 5.5); this.bl = 0; }
       this.bl += dt; const b = this.bl, lid = Math.max(b < .07 ? b / .07 : b < .11 ? 1 : Math.max(0, 1 - (b - .11) / .12), this.yawn * .8);
       if ((this.scT -= dt) < 0) { this.scT = rand(.5, 2.4); this.scY = rand(-.14, .14); this.scP = rand(-.07, .07); }
       this.eY = damp(this.eY || 0, lk ? eyY : this.scY, 22, dt); this.eP = damp(this.eP || 0, lk ? eyP : this.scP, 22, dt);
-      for (const E of this.eye) { E.pv.rotation.set(this.eP, this.eY, 0); E.lp.rotation.x = lerp(-.34 + this.eP * .7, 1.02, lid); }
       const m = !this.speak ? 0 : vox.busy() ? Math.min(1.1, vox.level() * 1.7) : Math.max(0, Math.sin(t * 13.1) * .6 + Math.sin(t * 7.3 + 1) * .5); this.mo = damp(this.mo || 0, Math.max(m, this.yawn * 1.6), 26, dt);
-      this.mouth.scale.set(1 - this.mo * .12, 1 + this.mo * 2.2, 1); this.mouth.position.y = this.mouthP.y - this.mo * .002 * this.he;
-      this.brow.position.y = this.browY + (this.speak ? .0028 * Math.max(0, Math.sin(t * 1.9 + this.L.seed)) : 0) * this.he + this.yawn * .002 + (lid > .5 ? -.0008 : 0);
+      const rise = (this.speak ? 2.8 * Math.max(0, Math.sin(t * 1.9 + this.L.seed)) : 0) + this.yawn * 2 - lid * .8;
+      this.crewGaze(this.eY, this.eP, lid, this.mo, rise);
     }
     if (this.mask) { this.maskK = damp(this.maskK, act === 'crouch' || act === 'weld' ? 1 : 0, 6, dt); this.mask.rotation.x = -1.45 * (1 - this.maskK); }
     for (const A of this.arm) if (A.prop && A.prop.level) { A.hand.getWorldQuaternion(_q3); this.g.getWorldQuaternion(_q4); A.prop.g.quaternion.copy(_q3.invert()).multiply(_q4).multiply(A.prop.level); }

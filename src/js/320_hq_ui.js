@@ -229,7 +229,7 @@ function updateHQ(dt, t) {
   if (dlgCur) { dlgCur.t += dt; const n = Math.floor(dlgCur.t * 95); $('dlgTxt').textContent = dlgCur.text.slice(0, n); HQ.speaking = n < dlgCur.text.length || vox.busy(); } else HQ.speaking = false;
   HUM.holo.uniforms.uT.value = t; HUM.holo.uniforms.uOp.value = .9 + Math.sin(t * 31) * .08 + (Math.random() < .04 ? -.45 : 0);
   const W = HQ.crowd; W.cam.copy(HQ.camera.position); W.talk = HQ.talk; W.speaking = HQ.speaking; W.update(dt);
-  HQ.fill.position.copy(HQ.camera.position); HQ.fill.position.y += .35; HQ.fill.intensity = damp(HQ.fill.intensity, HQ.talk && !HQ.talk.holo ? 15 : 0, 4, dt);   /* a soft key from the camera so whoever is speaking can be seen */
+  HQ.fill.position.copy(HQ.camera.position); HQ.fill.position.addScaledVector(_v.setFromMatrixColumn(HQ.camera.matrixWorld, 0), -.69); HQ.fill.position.y += .52; HQ.fill.intensity = damp(HQ.fill.intensity, HQ.talk && !HQ.talk.holo ? 3.1 : 0, 4, dt);   /* a soft key from the camera so whoever is speaking can be seen */
   let near = HQ.doorHold; for (const p of W.list) if (p.g.visible && Math.abs(p.g.position.x - 10.6) < 1.3 && p.g.position.z < -7.9) near = true;
   HQ.doorK = damp(HQ.doorK, near ? 1 : 0, 5, dt); HQ.door.position.y = 1.29 + HQ.doorK * 2.62; HQ.seat.rotation.y = HQ.opSeat.seat ? HQ.opSeat.yaw : damp(HQ.seat.rotation.y, -Z + .6, 3, dt);
   const f = hq.focus, sp = Math.sin(hq.ph); if (f) { hq.pos.copy(f.pos); hq.look.copy(f.look); } else { hq.look.set(0, 1.5, 0); hq.pos.set(clamp(hq.r * sp * Math.sin(hq.th), -12, 12), clamp(1.5 + hq.r * Math.cos(hq.ph), 1.3, 6.7), clamp(hq.r * sp * Math.cos(hq.th), -9, 9.2)); }

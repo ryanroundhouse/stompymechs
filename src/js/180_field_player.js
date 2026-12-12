@@ -1,6 +1,22 @@
 /* ============ FIELD: PLAYER, CAMERA, HUD ============ */
 let locked = false, soft = false, T = 0;
 const _f = V3(), _r = V3(), camT = V3(), cvs = $('gl');
+/* A chase camera can clear a wall at its endpoint and still look through a parapet.
+   Test the segment after smoothing, starting at shoulder height. Leave room for the near plane. */
+function streetView(cam, h) {
+  const p = P.pos, y = p.y + h * .92 + 2, dx = cam.x-p.x, dy = cam.y-y, dz = cam.z-p.z;
+  const steps = Math.ceil(Math.hypot(dx,dy,dz) / 1.5);
+  for (let i=1; i<=steps; i++) {
+    const k=i/steps, x=p.x+dx*k, z=p.z+dz*k;
+    for (const b of nearCols(x,z)) {
+      if (!b.block || y+dy*k>b.top+2 || Math.abs(x-b.x)>b.hw+1.15 || Math.abs(z-b.z)>b.hd+1.15) continue;
+      const t=(i-1)/steps;
+      cam.set(p.x+dx*t,y+dy*t,p.z+dz*t);
+      return t;
+    }
+  }
+  return 1;
+}
 const G = id => { const e = $(id); return { b: e.querySelector('b'), em: e.querySelector('em') }; }, gA = G('gArm'), gH = G('gHeat'), gJ = G('gJet'), gS = G('gSpd');
 const wepOf = k => { const id = player.cfg[k]; return id ? (k === 'back' ? PARTS.back[id] : PARTS.arm[id]).weapon : null; };
 let wepRows = [];
@@ -81,6 +97,7 @@ function updateField(dt, t) {
   _f.set(Math.sin(ay) * cp, Math.sin(P.pitch), Math.cos(ay) * cp); _r.set(-Math.cos(ay), 0, Math.sin(ay)); let back = 0;
   if (P.cam === 0) { back = h * 1.9 + 7; camT.copy(P.pos).addScaledVector(_f, -back).addScaledVector(_r, h * .42); camT.y += h * .92 + 2; collide(camT, 2); camT.y = Math.max(camT.y, heightAt(camT.x, camT.z) + 1.5); cam.position.lerp(camT, P.camInit ? 1 - Math.exp(-12 * dt) : 1); }
   else { player.slot.torso.userData.head.getWorldPosition(camT); camT.y += .55; camT.addScaledVector(_f, 1); cam.position.copy(camT); }
+  if (P.cam === 0 && EV.key === 'urban') back *= streetView(cam.position, h);
   P.camInit = true; player.slot.head.visible = P.cam === 0; $('cock').style.opacity = P.cam ? 1 : 0;
   P.shake = Math.max(0, P.shake - dt * 2.2); if (P.shake > 0) cam.position.add(_v.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(P.shake * .35));
   cam.lookAt(_v.copy(cam.position).add(_f)); FD.sky.position.copy(cam.position);

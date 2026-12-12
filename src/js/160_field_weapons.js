@@ -148,10 +148,10 @@ function entTick(e, dt, t) {
 }
 
 /* ---- one round leaving one muzzle, whoever fired it. o and d are where from and which way; aim is the point it was meant for (a lobbed shell needs it) ---- */
-function arcBolt(a, b, mat) { const L = a.distanceTo(b), n = clamp(Math.round(L / 13), 2, 8); let p = a.clone(); for (let i = 1; i <= n; i++) { const q = a.clone().lerp(b, i / n); if (i < n) q.add(_v.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(L * .03 + .6)); addBeam(p, q, mat, .5, .24); p = q; } }
+function arcBolt(a, b, mat) { const L = a.distanceTo(b), n = clamp(Math.round(L / 13), 2, 8); let p = a.clone(); for (let i = 1; i <= n; i++) { const q = a.clone().lerp(b, i / n); if (i < n) q.add(_v.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(L * .03 + .6)); addBeam(p, q, mat, .32, .24); FX_RIB.put(p, q, 1.65, 0x539fff, .22, 1.34, 1); p = q; } }
 function arcShot(O, D, w, owner) {
   const h = rayHit(O, D, w.range, owner), end = O.clone().addScaledVector(D, h.t), mat = () => glowM(0xa8d4ff, 9, .9);
-  arcBolt(O, end, mat()); sparks(FD.fx, end, 12, 8, 2, 3.4, 6); flashAt(O, 0xa8d4ff, 110, 70, .16); flashAt(end, 0xa8d4ff, 130, 70, .2); if (!h.ent) { scarAt(end, 1.3, .7); return; }
+  arcBolt(O, end, mat()); FX_RIB.burst(end, WEP_HUE.arc, 1.3, 14); sparks(FD.fx, end, 12, 8, 2, 3.4, 6); flashAt(O, 0xa8d4ff, 110, 70, .16); flashAt(end, 0xa8d4ff, 130, 70, .2); if (!h.ent) { scarAt(end, 1.3, .7); return; }
   let cur = h.ent, dmg = w.dmg, from = end; const seen = [cur]; damage(cur, dmg, end, owner, h.zone);
   for (let n = 0; n < (w.chain || 0); n++) {
     let nx = null, bd = 70; for (const e of targetsOf(owner)) { if (e.dead || seen.includes(e) || e.team === 2) continue; const d = e.pos.distanceTo(cur.pos); if (d < bd) { bd = d; nx = e; } }
@@ -159,6 +159,7 @@ function arcShot(O, D, w, owner) {
   }
 }
 function flameJet(O, D, w, owner) {
+  FX_RIB.put(O, _p.copy(O).addScaledVector(D, w.range * .45), 1.2, 0xff6f25, .12, 1.9);
   const v = w.range / .42; for (let i = 0; i < 3; i++) FD.fx.spark.emit(O.x, O.y, O.z, (D.x + rand(-.12, .12)) * v, (D.y + rand(-.09, .13)) * v, (D.z + rand(-.12, .12)) * v, rand(.4, .62), rand(.7, 1.3), 5, 2.1, .45, .9, -4, 1.2, 4);
   flashAt(_p.copy(O).addScaledVector(D, w.range * .4), 0xff8030, 70, 60, .12);
   if (Math.random() < .25) FD.fx.smoke.emit(O.x + D.x * w.range * .6, O.y + D.y * w.range * .6, O.z + D.z * w.range * .6, rand(-1, 1), rand(2, 5), rand(-1, 1), rand(1, 2), rand(2, 4), .1, .1, .1, .3, -.3, .5, 2);
@@ -174,7 +175,11 @@ function emitShot(o, d, w, owner, lock, glow, aim) {
   if (t === 'laser' || t === 'rail' || t === 'beam') {
     const h = rayHit(O, D, w.range, owner), end = O.clone().addScaledVector(D, h.t), rail = t === 'rail', hue = rail ? WEP_HUE.rail : glow, bw = (w.bw || (rail ? .28 : .2)) * 3, bl = w.bl || (rail ? .5 : .14), held = t === 'beam';
     /* a white-hot line inside a wide soft one, a flare at the muzzle, and light at both ends */
-    addBeam(O, end, glowM(hue, rail ? 9 : 8, 1), bw, bl); addBeam(O, end, glowM(hue, 1.5, 0, 1), bw * 3.4, bl * .8); sparks(FD.fx, O, held ? 1 : 5, 3, 5, 3.4, 1.4);
+    addBeam(O, end, glowM(hue, rail ? 9 : 8, 1), bw * .64, bl);
+    FX_RIB.put(O, end, bw * 2.6, hue, bl, held ? .99 : 1.78, 1);
+    if (rail) fxRail(O, D, h.t, hue);
+    if (h.ent || h.t < w.range) FX_RIB.burst(end, hue, rail ? 1.8 : held ? .68 : 1.1, rail ? 18 : held ? 2 : 7);
+    sparks(FD.fx, O, held ? 1 : 5, 3, 5, 3.4, 1.4);
     if (held) { if (Math.random() < .5) flashAt(_p.copy(O).addScaledVector(D, 2), hue, 45, 50, .12); } else muzzleAt(O, D, hue, rail ? 150 : 60, rail ? 1.5 : 1);
     flashAt(_p.copy(end).addScaledVector(D, -1.5), hue, rail ? 190 : held ? 60 : 85, 60, rail ? .22 : .14);
     { const c = _c2.setHex(hue); for (let i = 0; i < (held ? 1 : rail ? 7 : 3); i++) FD.fx.spark.emit(end.x, end.y, end.z, rand(-1, 1), rand(-1, 1), rand(-1, 1), rand(.08, .16), rand(1.2, 2.4) * (rail ? 1.6 : 1), c.r * 4 + 1.5, c.g * 4 + 1.5, c.b * 4 + 1.5, .9, 0, 0, .7); }
@@ -209,6 +214,7 @@ function meleeHit(mech, u, w, owner, aim) {
     got.sort((p, q) => p[0] - q[0]); if (!w.sweep) got.length = Math.min(got.length, 1); talBy = by; talHit = 0; if (me) talShot(by);
     for (const [, e] of got) {
       const at = e.pos.clone(); at.y += e.cy; at.lerp(at0, Math.min(1, e.r / (at.distanceTo(at0) || 1))); const z = zoneAt(e, at0);
+      FX_RIB.burst(at, 0xffb050, w.grind ? .68 : 1.25, w.grind ? 3 : 16);
       if (w.grind) sparks(FD.fx, at, 5, 9, 5, 3.4, 1.2); else { sparks(FD.fx, at, 30, 13); puff(FD.fx, at, 4, 2, .4, .4); if (me || at.distanceTo(P.pos) < 200) sfx.play('punch', me ? 1 : .6); if (me) P.shake += .35; }
       damage(e, w.dmg, at, owner, z); if (w.stun) stunEnt(e, w.stun, owner); if (w.burn) burnEnt(e, w.burn, owner);
     }
@@ -238,14 +244,17 @@ function updateShots(dt) {
     } else if (s.t === 'plasma') { flashAt(p, s.hue, 55, 46, .1); const c = s.owner !== 1 ? [1.4, 4, 6] : [6, 1.6, 1]; FD.fx.spark.emit(p.x + rand(-.3, .3), p.y + rand(-.3, .3), p.z + rand(-.3, .3), 0, 0, 0, .35, 1.6, ...c, .8, 0, 0, -.6); }
     else if (s.t === 'ion') { flashAt(p, s.hue, 50, 46, .1); FD.fx.spark.emit(p.x, p.y, p.z, rand(-1, 1), rand(-1, 1), rand(-1, 1), .22, 1.1, 2.4, 3.6, 6, .8, 0, 0, -.7); }
     else if (s.t === 'lob') { s.vel.y -= LOB_G * dt; if (Math.random() < .5) FD.fx.smoke.emit(p.x, p.y, p.z, 0, .3, 0, rand(.5, 1), .9, .5, .5, .5, .3, -.1, .4, 1.5); }
+    _o.copy(p);
     const steps = Math.ceil(s.vel.length() * dt / 2.5), sd = dt / steps;
     for (let k = 0; k < steps && !hit && !boom; k++) {
       p.addScaledVector(s.vel, sd);
       for (const e of targetsOf(s.owner)) { if (e.dead) continue; if (entIn(e, p)) { hit = e; break; } }
       if (!hit && inSolid(p)) boom = true;
     }
+    fxTrail(s, _o, p);
     if (!hit && !boom) continue; talBy = s.by; talHit = 0;
     const bl = w.blast ?? (s.t === 'missile' ? 6 : s.t === 'plasma' ? 9 : 0);
+    if ((hit || s.life > 0) && (!bl || s.t === 'plasma')) FX_RIB.burst(p, s.hue, bl ? 1.7 : w.small ? .5 : 1, bl ? 14 : w.small ? 3 : 7);
     if (bl) { explode(FD.fx, p, clamp(bl / 7, .45, 2.6)); splash(p, bl, s.dmg, s.owner); if (hit && w.stun) stunEnt(hit, w.stun, s.owner); const dd = p.distanceTo(P.pos); if (dd < 220) sfx.play('boom', clamp(bl / 12, .3, 1.1)); if (bl > 10 && dd < 120) P.shake += (1 - dd / 120) * .5; }
     else if (hit) { if (s.t === 'ion') sparks(FD.fx, p, 16, 9, 2, 3.4, 6); flashAt(p, s.hue, clamp(24 + s.dmg * 2, 30, 120), 50, .1); damage(hit, s.dmg, p, s.owner, zoneAt(hit, p)); if (w.stun) stunEnt(hit, w.stun, s.owner); }
     else if (s.life > 0) { sparks(FD.fx, p, 4, 5); puff(FD.fx, p, 1, 1.2, .45, .3); flashAt(p, s.hue, 30, 40, .08); if (!w.small && Math.random() < .35) scarAt(p, .7, .4); }

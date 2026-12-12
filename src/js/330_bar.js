@@ -72,14 +72,14 @@ const BAR_SEAT = { chair: { h: .47, back: .3 }, stool: { h: .78, back: .16 }, be
   box(sc, M.steel, 1.3, 2.3, .1, 6.6, 1.15, D / 2 - .04); box(sc, repMat(TX.hazard, 3, 1), 1.3, .2, .12, 6.6, .12, D / 2 - .04); noShadow(box(sc, M.green, .7, .09, .06, 6.6, 2.5, D / 2 - .05));
   box(sc, M.rust, 2.2, 1.3, .08, -3.6, 2.35, D / 2 - .05, 0, 0, .06); for (let i = 0; i < 4; i++) box(sc, M.yellow, .09, .09, .1, -4.55 + (i % 2) * 1.9, 1.82 + (i >> 1) * 1.06, D / 2 - .06);
   /* light: warm, low, and pooled over the places people sit */
-  sc.add(new THREE.HemisphereLight(0xffc890, 0x1a0e08, .34));
+  sc.add(new THREE.HemisphereLight(0xffd4a3, 0x514250, .49));
   const key = new THREE.SpotLight(0xffdcb0, 120, 17, 1, .75, 1.4); key.position.set(1.4, H - .12, 2.4); key.target.position.set(-.6, .5, -1.4); key.castShadow = true; key.userData.sh = 1; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -.0006; sc.add(key, key.target);
   /* six shaded lamps hang over the room; only the three over the tables are real lights, the rest borrow from the key */
   for (const [x, z, c, i] of [[-4.6, 1.2, 0xffb070, 34], [5.6, .6, 0xfff0d8, 44], [.8, 2.9, 0xffc48a, 32], [-3.4, -3.4, 0, 0], [.6, -3.4, 0, 0], [-7.9, 2.3, 0, 0]]) {
     if (i) { const p = new THREE.SpotLight(c, i, 7.5, .78, .85, 1.5); p.position.set(x, H - .62, z); p.target.position.set(x, 0, z); sc.add(p, p.target); }
     cyl(sc, dk, .012, .012, .5, x, H - .25, z, 0, 0, 0, 5); noShadow(cyl(sc, brass, .07, .25, .2, x, H - .6, z, 0, 0, 0, 14)); noShadow(sph(sc, M.white, .055, x, H - .68, z));
   }
-  const bl = new THREE.PointLight(0xffa24a, 16, 9, 1.5); bl.position.set(CX, 2.4, -4.6); sc.add(bl); BAR.fill = new THREE.PointLight(0xfff0e2, 0, 5, 1.5); sc.add(BAR.fill);
+  const bl = new THREE.PointLight(0xffab69, 6.2, 9, 1.5); bl.position.set(CX, 2.4, -4.6); sc.add(bl); BAR.fill = new THREE.PointLight(0xfff0e2, 0, 5, 1.5); sc.add(BAR.fill);
   /* who can walk where */
   BAR.crowd = new Crowd({ camLook: .16, poi: { x: CX, y: 1.5, z: -5 }, circ, box: [[CX - CL / 2, CZ - .31, CX + CL / 2, CZ + .45], [CX - CL / 2, -D / 2, CX + CL / 2, BZ + .3], [-W / 2, -1.3, -7.35, 5.7]] });
   BAR.crowd.clampFn = h => { const p = h.g.position; p.x = clamp(p.x, -W / 2 + .35, W / 2 - .35); p.z = clamp(p.z, -D / 2 + .35, D / 2 - .35); };
@@ -218,9 +218,9 @@ function barRumour(key, peek) {
 /* ---- conversations ---- */
 function barFocusOn(p) {
   BAR.talk = p; if (!p) { if (!BAR.game && !BAR.relax) barCam.focus = null; return; } const g = p.g.position, cam = BAR.camera.position, sh = p.seat ? p.seat.h : 0; let best = null, bs = -1e9;
-  if (p.kind === 'keep') { const gap = x => Math.min(...BAR.people.filter(o => o !== p && o.g.position.z < -2.4 && o.g.position.z > -4).map(o => Math.abs(o.g.position.x - x)), 9), x = gap(g.x - .7) > gap(g.x + .7) ? g.x - .7 : g.x + .7; barCam.focus = { pos: V3(x, 1.62, -2.35), look: V3(g.x, 1.3, g.z) }; return; }
-  for (let i = 0; i < 24; i++) { const a = i * TAU / 24, r = p.seat ? 1.75 : 2.2, x = g.x + Math.sin(a) * r, z = g.z + Math.cos(a) * r; if (BAR.blocked(x, z)) continue; const crowd = BAR.people.some(o => o !== p && Math.hypot(o.g.position.x - x, o.g.position.z - z) < .85) ? 3 : 0, s = -Math.abs(angDiff(a, p.yaw)) * (p.seat ? 2 : .6) - Math.hypot(cam.x - x, cam.z - z) * .05 - crowd; if (s > bs) { bs = s; best = [x, z]; } }
-  if (!best) best = [g.x * .7, g.z * .7 + 1]; barCam.focus = { pos: V3(best[0], p.seat ? sh + .78 : 1.56 * p.k, best[1]), look: V3(g.x, p.seat ? sh + .52 : 1.04 * p.k, g.z) };
+  if (p.kind === 'keep') { const gap = x => Math.min(...BAR.people.filter(o => o !== p && o.g.position.z < -2.4 && o.g.position.z > -4).map(o => Math.abs(o.g.position.x - x)), 9), x = gap(g.x - .7) > gap(g.x + .7) ? g.x - .7 : g.x + .7; barCam.focus = { pos: V3(x, 1.62, -3.17), look: V3(g.x, 1.35, g.z) }; return; }
+  for (let i = 0; i < 24; i++) { const a = i * TAU / 24, r = p.seat ? 1.58 : 1.8, x = g.x + Math.sin(a) * r, z = g.z + Math.cos(a) * r; if (BAR.blocked(x, z)) continue; const crowd = BAR.people.some(o => o !== p && Math.hypot(o.g.position.x - x, o.g.position.z - z) < .85) ? 3 : 0, s = -Math.abs(angDiff(a, p.yaw)) * (p.seat ? 2 : .6) - Math.hypot(cam.x - x, cam.z - z) * .05 - crowd; if (s > bs) { bs = s; best = [x, z]; } }
+  if (!best) best = [g.x * .7, g.z * .7 + 1]; barCam.focus = { pos: V3(best[0], p.seat ? sh + .78 : 1.56 * p.k, best[1]), look: V3(g.x, p.seat ? sh + .55 : 1.27 * p.k, g.z) };
 }
 function barTalk(h) { if (BAR.relax || BAR.game) return; ({ keep: talkKeep, src: () => talkSrc(h.src), drink: () => talkHost('drink'), arm: () => talkHost('arm'), pilot: () => talkBarPilot(h.pl), extra: () => dlg(h.ch, pick(h.lines), [['Leave them to it', dlgClose]], h) })[h.kind](); }
 const barTold = key => { BARSV.told[key] = now(); BAR.dirty = true; saveCO(); };
@@ -327,7 +327,7 @@ function updateBar(dt, t) {
   const b = W.beat, pulse = b < 0 ? 0 : Math.pow(1 - b, 3); BAR.jukeA.emissiveIntensity = 1.5 + 2.4 * pulse; BAR.jukeB.emissiveIntensity = 1.1 + 1.2 * Math.max(0, Math.sin(t * 1.3)); BAR.jukeC.emissiveIntensity = 1 + .5 * Math.sin(t * 2.1); BAR.jukeL.intensity = 5 + 6 * pulse;
   BAR.sign.color.setScalar(Math.sin(t * 37) > .96 && Math.sin(t * 1.7) > .5 ? 1.2 : 2.1);
   if ((BAR.glassT -= dt) < 0) { BAR.glassT = rand(5, 14); sfx.play('glass', .35); }
-  BAR.fill.position.copy(BAR.camera.position); BAR.fill.position.y += .3; BAR.fill.intensity = damp(BAR.fill.intensity, BAR.talk ? 4 : 0, 4, dt);
+  BAR.fill.position.copy(BAR.camera.position); BAR.fill.position.y += .3; BAR.fill.intensity = damp(BAR.fill.intensity, BAR.talk ? 2 : 0, 4, dt);
   if ((BAR.clk -= dt) < 0) { BAR.clk = BAR.relax ? .25 : 1; if (!dlgCur && !BAR.game) { barSync(); if ((BAR.clk2 = (BAR.clk2 || 0) + 1) % 6 === 0 && !BAR.relax) BAR.dirty = true; } barStat(); }
   if (BAR.dirty && !BAR.game) barDraw();
   /* camera: an orbit of the room, or whoever is talking, or the seat you are in */
