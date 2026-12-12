@@ -49,7 +49,7 @@ function barGameHit() {
   const G = BAR.game; if (!G || busy) return;
   if (G.ph === 'end') { if (G.pt > .7) barGameClose(); return; }
   if (G.kind === 'drink') { if (G.ph === 'aim') barDrinkHit(G, false); return; }
-  if (G.ph !== 'play') return; G.push += .5 * (.25 + .75 * Math.min(1, G.stam / .5)) * (1 - .3 * barBuzz()) * (1 - G.push); sfx.play('step', .25);   /* the press rate sets the pull; with no strength left a press is worth a third */
+  if (G.ph !== 'play') return; G.push += .5 * (.25 + .75 * Math.min(1, G.stam / .5)) * (1 - .3 * barBuzz()) * (1 - G.push); sfx.play('slam', .25);   /* the press rate sets the pull; with no strength left a press is worth a third */
 }
 function barDrinkHit(G, late) {
   const ok = !late && Math.abs(G.pos - .5) <= G.w; G.you.push(ok); if (!ok) G.ys++; G.last = ok ? 'DOWN IN ONE' : late ? 'TOO SLOW — SPILLED' : 'SPILLED'; G.ph = 'you'; G.pt = 0; if (ok) tal('b.glass'); barBuzzAdd(.06); sfx.play(ok ? 'gulp' : 'glass');

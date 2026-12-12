@@ -4,6 +4,8 @@
    read): whatsFresh() is what is newer than that, and it is what puts the NEW marker on every SETTINGS button and the chip at the top of the page (425_feedback.js draws both).
    Somebody opening the game for the first time has nothing to catch up on; somebody with a company from before any of this was kept is shown the newest entry. */
 const WHATS = [
+  { n: 22, d: '12 DEC 2026', t: 'AFTERSHOCK', l: [
+    'Explosions roll away in a low rumble. Mech footsteps sit quieter under the music, and a hard landing still shakes the cab.' ] },
   { n: 21, d: '12 DEC 2026', t: 'NIGHT SHIFT', l: [
     'Slide guitar on the command deck and a brass march in the briefing room. Listen to NIGHT WATCH and FIRST LIGHT under SETTINGS · AUDIO.',
     'All seven field scores have new arrangements. Listen for the electric piano in the city or the steel strings out on the lava. When the shooting starts the band picks up the beat.',

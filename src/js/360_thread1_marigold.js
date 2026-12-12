@@ -224,7 +224,7 @@ STORY.mar = {
       await after(10); W = wave(1.2, 'north', 'THIRD WAVE', { focus: M }); say(xo, "Third wave on the north road, Commander. They've just watched the town stand up and they're coming on slowly. Keep them off her legs.");
       /* Kessel Ridge: she puts her foot through it */
       await until(() => stDist(M.pos, S.bat) < 95 || !alive(G));
-      for (const g of G) { if (g.dead) continue; M.path = [g.pos]; M.wp = 0; await until(() => g.dead || stDist(M.pos, g.pos) < 30); if (!g.dead) { const at = g.pos.clone(); at.y += 3; killEnt(g, 2); explode(FD.fx, at, 3.4); sfx.play('step', 2); P.shake += .7; puff(FD.fx, at, 20, 6, .5, .4, 3, 12); } }
+      for (const g of G) { if (g.dead) continue; M.path = [g.pos]; M.wp = 0; await until(() => g.dead || stDist(M.pos, g.pos) < 30); if (!g.dead) { const at = g.pos.clone(); at.y += 3; killEnt(g, 2); explode(FD.fx, at, 3.4); sfx.play('slam', 2); P.shake += .7; puff(FD.fx, at, 20, 6, .5, .4, 3, 12); } }
       shelling = false; M.halt = true; setObj('g', 'Siege guns — stepped on', 1); unnav('b'); msg('MARIGOLD HAS PUT HER FOOT THROUGH THE BATTERY', 5); stShow(M.pos, 7, 70);
       leave(FD.ents.filter(e => e.team === 1 && e.kind !== 'struct' && e.kind !== 'turret'));
       await tell(xo, "The battalion's withdrawing, Commander, all of it. They're on a day rate and that battery was their fire support. Let them go.");

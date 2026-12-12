@@ -29,7 +29,7 @@ function shkDummy(x, z, yaw, name, face) {
   const e = shkFree({ kind: 'struct', team: 1, name, obj: g, pos: g.position, cy: 7.8, r: 3.7, hp: 44, max: 44, nw: true, update() { }, col: circ(x, z, 1.2, p.y + 6) });
   e.crash = () => {
     FD.scene.attach(hd); g.remove(top); FD.misc.push(hd); const v = V3(rand(-8, 8), rand(18, 26), rand(-8, 8)), sp = V3(rand(-5, 5), rand(-3, 3), rand(-5, 5));
-    stTick(dt => { v.y -= FD.grav * dt; hd.position.addScaledVector(v, dt); hd.rotation.x += sp.x * dt; hd.rotation.y += sp.y * dt; hd.rotation.z += sp.z * dt; const y = heightAt(hd.position.x, hd.position.z) + 1.1; if (hd.position.y > y || v.y > 0) return true; hd.position.y = y; puff(FD.fx, hd.position, 8, 3, .5, .4, 2, 4); sfx.play('step', .8); return false; });
+    stTick(dt => { v.y -= FD.grav * dt; hd.position.addScaledVector(v, dt); hd.rotation.x += sp.x * dt; hd.rotation.y += sp.y * dt; hd.rotation.z += sp.z * dt; const y = heightAt(hd.position.x, hd.position.z) + 1.1; if (hd.position.y > y || v.y > 0) return true; hd.position.y = y; puff(FD.fx, hd.position, 8, 3, .5, .4, 2, 4); sfx.play('slam', .8); return false; });
   };
   FD.ents.push(e); return e;
 }

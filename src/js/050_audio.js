@@ -42,9 +42,9 @@ function makeEffects(ac, dest, random = Math.random) {
     const t = layer(o, o.frequency, f0, f1, d, v, delay, attack, sweep);
     o.start(t); o.stop(t + d * stretch + .015);
   }
-  function noise(d, v, f0, f1, q = .65, delay = 0, attack = .002, sweep = .6) {
+  function noise(d, v, f0, f1, q = .65, delay = 0, attack = .002, sweep = .6, type = 'bandpass') {
     const s = ac.createBufferSource(), f = ac.createBiquadFilter();
-    s.buffer = nb; s.loop = true; f.type = 'bandpass'; f.Q.value = q; s.connect(f);
+    s.buffer = nb; s.loop = true; f.type = type; f.Q.value = q; s.connect(f);
     const t = layer(f, f.frequency, f0, f1, d, v, delay, attack, sweep);
     s.start(t, random() * 1.8); s.stop(t + d * stretch + .015);
   }
@@ -71,7 +71,9 @@ function makeEffects(ac, dest, random = Math.random) {
     plate(266, .076, .54, .24);
   };
   const lib = {
-    step() {
+    /* Walking repeats several times a second. Leave more headroom than for a single landing. */
+    step() { volume *= .65; lib.slam(); },
+    slam() {
       impact(51, .57, .52); plate(231, .135, .012, .39);
       noise(.15, .43, 2310, 440, .53, .018);
       noise(.084, .24, 3560, 1140, 1.12, .117);
@@ -106,8 +108,14 @@ function makeEffects(ac, dest, random = Math.random) {
     punch() { impact(49, .89, .57); plate(278, .29); noise(.35, .53, 910, 130, .54, .052); },
     saw() { tone('motor', 184, 137, .23, .13, 0, .02); noise(.2, .34, 3800, 2100, 1.65); tone('coil', 973, 546, .16, .059, .02); },
     boom() {
-      blast(42, .94, 1.24); noise(2.2, 1.09, 225, 63, .36, .063, .14);
-      for (let i = 0; i < 3; i++) noise(.49, .45 / (i + 1), 1740, 195, .78, .16 + i * .117 + random() * .085);
+      /* A short crack, two falling pressure waves and a rolling tail. Close the low-pass
+         quickly so successive explosions can overlap without building up a wash of hiss. */
+      noise(.16, .89, 4350, 540, -3, 0, .0015, .25, 'lowpass');
+      tone('hull', 148, 51, .78, .82, .005, .004, .13);
+      tone('sine', 71, 34, 1.43, .54, .026, .024, .32);
+      noise(.78, 1.68, 1340, 145, -3, .009, .022, .39, 'lowpass');
+      noise(2.2, 2.85, 310, 78, -3, .057, .09, .56, 'lowpass');
+      noise(1.15, 1.32, 690, 115, -3, .105 + random() * .07, .068, .53, 'lowpass');
     },
     hit() { plate(378, .19, 0, .29); impact(82, .4, .28); },
     crunch() { impact(52, .58, .53); noise(.38, .74, 1730, 240); plate(295, .16, .034); plate(452, .086, .121); },
@@ -129,7 +137,7 @@ function makeEffects(ac, dest, random = Math.random) {
     gulp() { tone('sine', 190, 85, .14, .16); tone('sine', 170, 80, .15, .16, .2); },
     thud: () => impact(63, .42, .38)
   };
-  const gap = { mg: .055, beam: .1, flame: .13, saw: .1, hit: .04, crunch: .06, shield: .12, cannon: .05, laser: .05, zap: .08, boom: .028, step: .034 }, last = {};
+  const gap = { mg: .055, beam: .1, flame: .13, saw: .1, hit: .04, crunch: .06, shield: .12, cannon: .05, laser: .05, zap: .08, boom: .028, step: .034, slam: .034 }, last = {};
   const close = new Set(['ui', 'comm', 'ok', 'deny', 'alarm', 'glass', 'gulp', 'slowin', 'slowout']);
   return {
     play(n, v = 1, rate = 1, at = ac.currentTime) {
