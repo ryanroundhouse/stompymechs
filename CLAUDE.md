@@ -492,6 +492,31 @@ playable page. Never hand-edit it.
     longest line. `t_voxall.js` says every line through the voice renderer as its speaker.
     `t_room.js` (`window.__b = { k, ch, f, stop }`) walks one briefing in the room through its
     real buttons and says how tall the conversation box grew.
+- Everything else that is said, in `.scratch/dlg/`:
+  - `dlg.py dump NNN_` lists a file's strings in source order, each under a key
+    (`@NNN:line:hash`) with the call it sits in (`say`, `[ < ask` for a reply option, `[epi`,
+    `lose`); the briefings are left out. `dlg.py apply file...` puts new text in from blocks of
+    a key and one line: plain text for a quoted string (it does the quoting, and strips the
+    line, so a fragment that begins or ends with a space has to be edited by hand), `= ` and
+    the whole backticked template for a template, whose `${...}` must then be the same ones
+    (`=! ` when prose inside a `${...}` has to change). It refuses a string that is no longer
+    what was read. `dlg.py check` puts the whole module through `node --check` without a build,
+    `dlg.py left NNN_` lists what still has a spaced dash or the stiff uncontracted forms, and
+    `dlg.py words` counts. A template that ends in `${...}` and is not inside a call that
+    speaks is not listed: read the source for those.
+  - `verify.py [rev]` proves that nothing but the inside of string literals differs from a
+    commit, file by file, and lists the changed strings worth a second look (a `${...}` that
+    changed, one that doubled or halved, markup). Run it after any rewrite, before the build.
+    `pairs.py NNN [from to]` prints every changed string of a file, was and now.
+  - `lint.py nums | caps | habit | long` lists changed lines that lost a number, lost a word in
+    capitals (a key, a name, a shout), still show one of the habits, or are chatter grown by a
+    third. `who.py all` reads the speaker out of the call in front of each line and lists the
+    ones whose address or contractions do not fit them, and `ws.py [edge]` the ones that lost
+    a leading or trailing space, a first capital or a full stop (fragments are joined up).
+  - Several drivers find things by what a line says. The `picks` of `run.sh` and everything
+    built on it match the text of a reply option, `.scratch/v7/t_deck2.js` finds Mira's rumours
+    by `/^About/`, and `.scratch/aar/t_aar.js` looks for `All of it, boss`, `Tagged and stowed`,
+    `Recovery crews` and `pleasure doing business`. Keep those words or change the driver.
 - The debriefing room, the feedback box and the server, in `.scratch/aar/`:
   - `t_aar.js` (`ev.sh`, `ffev.sh`; a freshly loaded debug page) is the room through its real
     buttons: a win, one head at a time and everybody in turn, the salvage button and the lift's
@@ -847,6 +872,37 @@ playable page. Never hand-edit it.
     six words, Zelenko a tired bridge officer, Florian in capitals.
   A rewrite keeps what a briefing says and what it leaves out; the cards on the wall are data
   and are not part of this.
+- How everything else is written. The same hand as the briefings, and the same habits kept
+  out, wherever somebody speaks: the comms, the deck, the bar, the debriefing room, the tours,
+  the epilogues. What the story tells in its own voice (`tease`, `wire`, `win`, `lose`, `fin`,
+  a chapter's `after`) is plain reportage: who is hiring, for what, where, what happened.
+  - In the field it is radio talk, and short: what the contact is, how many, from where, and
+    the order. `chatter` never stops the fight, so it is a sentence or two. Varga says
+    `Commander` out there as well, Dutch and Rook `boss`; Mira says `Commander`, and `boss`
+    when it is her own business (DEAD RECKONING).
+  - The reply options of an `ask` are the Commander: a terse professional. The script
+    branches on an option's place in the list, so each keeps its place and its meaning, and
+    the line that answers it has to answer it still.
+  - A line dealt from a list (`pick([...])`), a client's lines by `persona`, a company's
+    `RIVL` and `RIV_TALK` tables and the debrief's heads are heard on contract after contract.
+    Plain wears better than clever there. Many are joined up from fragments, or have a name,
+    a count or a sum dropped into them: read how each is used first.
+  - Somebody who is funny stays who they are; what goes is the joke built to close the line.
+    Hale reads everything out as if it were a form and never contracts. MAVIS is a cheerful
+    instruction program, and every key and number she gives is a lesson. Pip is eleven and
+    calls the player Biscuit; Ma says `mercenary`. Krait preaches without raising her voice.
+    Brick is loud and glad to be there. Thale is a tired parade ground. LANTERN, FURROW,
+    FOREMAN and THE DOORKEEPER are machines reporting, in capitals where they always were.
+    Calloway is smooth and has always been paid. Stroud never contracts and is at her most
+    dangerous when she is being reasonable. The rest are in `VOX_CAST`, beside their voices.
+  - A line keeps every fact it had: the count, the place, the key to press, what a thing
+    costs, and whatever it was written to hold back. Where the old line disagreed with what
+    the script does (a figure, who is alive to be spoken to), the line is made to fit the
+    script. Punctuation is heard: a question rises, capitals are shouted, a line cut off
+    with a dash stops dead, so a dash stays where somebody is interrupted and nowhere else.
+  - Labels are not speech and stay as they are: objectives, HUD messages, `note()` lines of
+    the books, standing reasons, the cards, anything in capitals on a button, and an option
+    that carries a price (`Hire for the next contract — flat $9,000`).
 - The comm camera (`src/js/190_mission_engine.js`): while a held line is up, the view goes to the speaker if they
   are on the field, or to the event the line is about. `cutWho` finds a speaker by
   `fieldWho(ch, ent)`, as the wingman, as a company commander, or by a machine carrying their

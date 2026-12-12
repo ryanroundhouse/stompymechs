@@ -8,52 +8,52 @@ const TG = { k: null, i: 0, T: null, st: null, tk: 0, w: 0, arm: 0, pul: null, c
 const tutFirst = () => CO.board.find(c => c.story && STORY[c.story].first) || null;
 const TOURS = {
   bay: { by: () => CREW.chief, room: () => mode === 'hangar' && !CO.active, steps: [
-    { t: () => `Morning, boss. Dutch: I run your bay. That is all of ${YARD.name} on the stand there. One KESTREL, third-hand, paid for. Give me a minute and I'll show you round.` },
+    { t: () => `Morning, boss. I'm Dutch, and I run your bay. That's all of ${YARD.name} on the stand there: one KESTREL, third-hand and paid for. Give me a minute and I'll show you round.` },
     { t: "This side is how she's built. Six places to bolt something on: legs, torso, cockpit, two arms and a back unit. Click one and I'll show you what we have in stores that fits it.", at: '#panelL' },
     { t: "This side is what the build adds up to: weight, armour, speed, and how much heat her guns make against how much she can shed. If I don't like something, it turns up here in amber or red.", at: '#panelR' },
-    { t: 'Drag to walk round her, wheel to get closer. STORES is everything we own that is not bolted on, and the market. There is nothing to change today: we own one of everything.', at: '#btnStores' },
+    { t: "Drag to walk round her, wheel to get closer. STORES is everything we own that isn't bolted on, and the market. There's nothing to change today, boss. We own one of everything.", at: '#btnStores' },
     { t: "What we don't have is work. That's upstairs. Go up to the COMMAND DECK and see the XO.", at: '#btnHQ', done: () => mode === 'hq' },
   ] },
   launch: { by: () => CREW.chief, room: () => mode === 'hangar' && !!CO.active, steps: [
     { t: "There's the job on the slate, boss: where it is, who it's for and how bad they say it is.", at: '#ctr' },
-    { t: "Anything I don't like about her for this job shows up here. Amber I'll argue about. Red, the door stays shut.", at: '#warns', when: () => !!$('warns').children.length },
+    { t: "Anything I don't like about her for this job shows up here. Amber, I'll say my piece and you can overrule me. Red, she doesn't leave the bay.", at: '#warns', when: () => !!$('warns').children.length },
     { t: "She's fuelled and she's armed. Press LAUNCH and I'll roll her out.", at: '#btnDeploy', done: () => mode === 'field' || busy },
   ] },
   deck: { by: () => CREW.xo, room: () => mode === 'hq' && tutLock(), steps: [
-    { t: 'Commander on deck. Varga: I run your operations. Everything this company is offered comes through this room, and so does everything it is paid.' },
-    { t: 'The contract board. On an ordinary day there are six offers here, and none of them clean. Today there is one, and it came out of our own mech.', at: '#board', act: () => { const c = tutFirst(); if (c && !CO.sel) { CO.sel = c; CO.dirty = true; } } },
-    { t: 'Select a card and the terms come up on this side: who is asking, who it is against, what it pays and how dangerous it is. Ordinary offers can be argued with. This one cannot.', at: '#detail', act: () => { const c = tutFirst(); if (c) { CO.sel = c; CO.dirty = true; } } },
-    { t: 'Along the bottom, your people, as in any room that has people in it: me for the board, Mira Sato for intelligence, Dutch, and the pilots. Click any of us and we will talk.', at: '#hqBar' },
-    { t: 'And at the foot of this side, where it is in every room, the way out: the market, and the lifts down to the bay and the bar.', at: '#hqNav' },
-    { t: 'When you are ready: ACCEPT. I brief an operation like this one in person, next door, and then you take the lift to the bay and launch.', at: () => $('dBrf') || $('detail'), done: () => mode === 'brief' },
+    { t: "Commander on deck. I'm Varga, your executive officer, and I run operations. Every offer this company gets comes through this room, and so does every payment." },
+    { t: "The contract board. On an ordinary day there are six offers on it. Today there's one, and it came out of our own mech.", at: '#board', act: () => { const c = tutFirst(); if (c && !CO.sel) { CO.sel = c; CO.dirty = true; } } },
+    { t: "Select a card and the terms come up on this side: who's asking, who it's against, what it pays and how dangerous it is. You can bargain over an ordinary offer. You can't bargain over this one.", at: '#detail', act: () => { const c = tutFirst(); if (c) { CO.sel = c; CO.dirty = true; } } },
+    { t: "Along the bottom are your people, as in any room that has people in it: me for the board, Mira Sato for intelligence, Dutch, and the pilots. Click any of us and we'll talk.", at: '#hqBar' },
+    { t: 'At the foot of this side is the way out, where it is in every room: the market, and the lifts down to the bay and the bar.', at: '#hqNav' },
+    { t: "When you're ready, press ACCEPT. I brief an operation like this one in person, next door. After that you take the lift to the bay and launch.", at: () => $('dBrf') || $('detail'), done: () => mode === 'brief' },
   ] },
   field: { by: () => CREW.chief, room: () => mode === 'field' && MS.on && !MS.over && !locked && !P.dead && !$('pause').classList.contains('hid') && $('mapUI').classList.contains('hid'), steps: [
     { t: "Last thing from me, boss. ENGAGE gives you the controls: it takes the mouse, and the mouse aims her. ESC hands it back and stops the clock, so nothing out there can hurry you.", at: '#btnResume', pos: 'lft', done: () => locked },
   ] },
   aar: { by: () => CREW.xo, room: () => mode === 'aar' && AAR.t > .1, steps: [
     { t: 'Every sortie ends in this room, Commander. On the wall: how it went, what it paid and what it cost, the sortie in figures, and who thinks differently of us for it.', at: '#aarScr', pos: 'low' },
-    { t: 'Beside it, your people, one at a time: a head comes up, says its piece and makes way for the next. Nothing to click through, unless one of us wants an answer. Rest the pointer on a head and it stays; click it and the next one comes.', at: () => (AAR.cur && AAR.cur.el) || $(AAR.two ? 'aarL' : 'aarR') },
-    { t: 'And the way out, where it always is. When the recovery crews have found something worth keeping, the salvage is at the top of it: claim it before you take a lift. The button above the lifts is not for us: it goes to whoever built all this, and I am told they read every one.', at: '#aarNav' },
+    { t: "Beside it are your people, one at a time. Each of us comes up, reports and makes way for the next. There's nothing to click through unless one of us needs an answer. Rest the pointer on a head and it stays. Click it and the next one comes.", at: () => (AAR.cur && AAR.cur.el) || $(AAR.two ? 'aarL' : 'aarR') },
+    { t: "The way out is where it always is. When the recovery crews have found something worth keeping, the salvage is at the top of it. Claim it before you take a lift. The button above the lifts doesn't go to us. It goes to whoever built all this, and I'm told they read every one.", at: '#aarNav' },
   ] },
   salv: { by: () => CREW.chief, modal: true, room: () => !$('stores').classList.contains('hid') && ST.mode === 'salv', steps: [
     { t: "Salvage, boss. What you shot is lying out there, and the contract gives us a share of it. Click what you want brought home, up to the limit, then confirm. Whatever we leave, the client keeps.", at: '#stGrid', pos: 'low' },
   ] },
   home: { by: () => CREW.xo, room: () => mode === 'hq' && !tutLock() && CO.board.some(c => !c.story), steps: [
-    { t: 'There. A full board. Offers come and go by the hour. The tag is the kind of work, the pips are how dangerous the client admits it is, and the figure is where the haggling starts.', at: '#board' },
+    { t: "There's a full board, Commander. Offers come and go by the hour. The tag is the kind of work, the pips are how dangerous the client says it is, and the figure is their opening offer.", at: '#board' },
     { t: 'Select one and read it before you sign. OPEN CHANNEL talks to the client: push for more money and they may pay it, or they may walk away. ACCEPT puts it on the slate in the bay.', at: '#detail', act: () => { if (!CO.sel) { CO.sel = CO.board.find(c => !c.story) || null; CO.dirty = true; } } },
-    { t: 'Mira Sato sells certainty. Ask her about a contract before you take it. What the client left out of the brief is usually the part that kills you.', at: '#bIntel' },
-    { t: 'STANDING is who thinks well of us and who does not: the five powers that pay, and the three other companies working this sector. They remember.', at: '#hqTabs' },
-    { t: 'And when you want a wingman, a rumour or a drink, the bar is downstairs. That is the tour, Commander. Pick a contract.', at: '#btnToBar' },
+    { t: 'Mira Sato sells confirmed intelligence. Ask her about a contract before you take it. Clients leave things out of a brief, and those are the things that get pilots killed.', at: '#bIntel' },
+    { t: "STANDING is who thinks well of us and who doesn't: the five powers that pay, and the three other companies working this sector. All of them keep track of what we do.", at: '#hqTabs' },
+    { t: "When you want a wingman, a rumour or a drink, the bar is downstairs. That's the tour, Commander. Pick a contract.", at: '#btnToBar' },
   ] },
   bar: { by: () => BARC.keep, room: () => mode === 'bar' && !BAR.relax && !BAR.game, steps: [
     { t: "New face. Sit anywhere that isn't taken. I'm Brandt. Everybody calls me Mother and I've stopped arguing." },
-    { t: "People in here talk. The regulars are along the bottom: click one and buy them a round, and you'll hear what is coming onto your board before it gets there. It's bar talk: sometimes it's even true. Ballast and Vise would sooner take a stake off you, at the drinking table and the arm-wrestling table.", at: '#barBar' },
+    { t: "People in here talk. The regulars are along the bottom: click one and buy them a round, and you'll hear what's coming onto your board before it gets there. It's bar talk, so don't bet a mech on it. Ballast and Vise would sooner take a stake off you, at the drinking table and the arm-wrestling table.", at: '#barBar' },
     { t: 'Pilots between jobs drink here too. Hire one and they fly on your wing for the next drop, for a fee or a share. The good ones cost.', at: '#barHire' },
     { t: "Or take a seat and do nothing at all. The lift is that way when you've had enough.", at: '#barNav' },
   ] },
   stores: { by: () => CREW.chief, modal: true, room: () => !$('stores').classList.contains('hid') && ST.mode !== 'salv', steps: [
-    { t: 'Stores, boss. The tabs along the top are what we own, the market: what is for sale today, and what they will give us for ours. It changes every day. The third is the dealer: whole machines, when you have the money and not the patience.', at: '#stTabs' },
-    { t: 'Click a part to read its card. Anything you buy goes on the shelf; to bolt it to her, close this and click the slot it belongs in.', at: '#stGrid', pos: 'low' },
+    { t: "Stores, boss. Three tabs along the top. The first is what we own. The second is the market: what's for sale today, and what they'll give us for ours. It changes every day. The third is the dealer, for whole machines when you've the money and don't want to build one.", at: '#stTabs' },
+    { t: 'Click a part to read its card. Anything you buy goes on the shelf. To bolt it to her, close this and click the slot it belongs in.', at: '#stGrid', pos: 'low' },
   ] },
 };
 const tutStepOk = s => !s.when || s.when();

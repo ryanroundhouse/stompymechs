@@ -26,12 +26,12 @@ function barMe(kind) {
 }
 function talkHost(kind) {
   const ch = BARC[kind], H = BAR.P[kind], D = kind === 'drink', won = BARSV.wins[kind], back = [['Back', () => talkHost(kind)], ['Leave', dlgClose]];
-  const hi = D ? (won ? ['Back for more? My head still hurts from the last time.', 'You. Sit. I want my record back.'] : ['Nobody has put me under this table. You are welcome to pay to try.', 'Sit down, Commander. First to spill three goes home poorer.'])
-    : (won ? ['My arm remembers you. Sit. I owe you one.', 'Twice does not happen. Put your elbow down.'] : ['Elbow on the pad, other hand on the peg. Money on the table first.', 'I lift actuator housings for a living. You sign papers. Sit down.']);
+  const hi = D ? (won ? ['Back for more? My head still hurts from last time!', 'You! Sit down! I want my record back.'] : ["Nobody's put me under this table yet! Put your money down and have a go.", 'Sit down, Commander! First one to spill three loses the stake.'])
+    : (won ? ['I remember you. Sit. I owe you one.', "You won't do it twice. Elbow down."] : ['Elbow on the pad, other hand on the peg. Money on the table first.', 'I lift actuator housings for a living. You sign papers. Sit down.']);
   dlg(ch, pick(hi) + (barBuzz() > .6 ? '\n\n(You are in no state for this.)' : ''), [
     ...BAR_STAKE.map((s, i) => [`${['A friendly one', 'A serious one', 'For the house record'][i]} — stake ${fmt(s)}, winner takes ${fmt(s * 2)}`, () => barGameOpen(kind, i), CO.cb < s]),
-    ['How does it work?', () => dlg(ch, D ? 'We drink round for round. A marker swings across the bar: hit SPACE (or click) while it is in the green and you put the glass away clean. Miss the green, or dither, and you spill. Three spills and you are done.\nEvery round the green gets narrower and the swing gets faster — and every glass you have already had tonight makes it worse. I start to feel it too, eventually. The bigger the stake, the longer I last.'
-      : 'Hands locked, elbows down. Hammer SPACE (or click) to pull: the faster you hammer, the harder you pull — and the faster your strength goes. With none left you have a third of your pull. A steady pull you can keep up all night.\nI come off the mark hard. Then watch me: when I wind up, a surge is coming, so brace through it. Right after, I am spent for a moment — take your ground then. Get me past the tipping point and I fold; the same goes for you. Nobody pinned inside a minute, and whoever is ahead takes it. The bigger the stake, the harder I pull. Drink does not help you here.', back, H)],
+    ['How does it work?', () => dlg(ch, D ? "We drink round for round! A marker swings across the bar. Hit SPACE (or click) while it's in the green and you put the glass away clean. Miss the green, or dither, and you spill. Three spills and you're done.\nEvery round the green gets narrower and the swing gets faster, and every glass you've already had tonight makes it worse. I start to feel it too after a while. The bigger the stake, the longer I last."
+      : "Hands locked, elbows down. Hammer SPACE (or click) to pull. The faster you hammer, the harder you pull, and the faster your strength goes. With none left you have a third of your pull. A steady pull you can keep up all night.\nI come off the mark hard. Then watch me. When I wind up, a surge is coming. Brace through it. Right after, I'm spent for a moment. Take your ground then. Get me past the tipping point and I fold. Same goes for you. Nobody pinned inside a minute, whoever's ahead takes it. The bigger the stake, the harder I pull. Drink won't help you here.", back, H)],
     ['Not tonight', dlgClose]], H);
 }
 async function barGameOpen(kind, tier) {
@@ -128,8 +128,8 @@ async function barGameClose() {
   BAR.dirty = true; saveCO(); busy = false; await tween(.35, k => fade(1 - k)); blackout(false);
   const bye = [['Leave', dlgClose]]; let r = null;
   if (G.res === 'win') { r = barRumour('host'); dlg(ch, `${D ? pick(['...Nobody... tell Mother.', 'Fine. Fine! Take it. The room can stop now.']) : pick(['Huh. Papers must be heavier than they look.', 'That does not happen. Take your money.'])}${r ? `\n\nYou earned something for that. ${r.head} ${r.s}\n\n${barFoot(r)}` : ''}`, [['Collect your winnings', dlgClose]], H); }
-  else if (G.res === 'lose') dlg(ch, G.quit ? 'Walking away? The stake stays on the table.' : out ? 'You were out for six hours. I had them put you in the booth. Same time next week?' : D ? pick(['Three on the floor. That is the game. Come back when you can hold a glass.', 'Mother will want that mopped up.']) : pick(['Ice it. Come back when it works again.', 'Stick to signing papers, Commander.']), bye, H);
-  else dlg(ch, D ? 'Call it even. I cannot see the table either.' : 'Even. You are stronger than you look.', bye, H);
+  else if (G.res === 'lose') dlg(ch, G.quit ? 'Walking away? The stake stays on the table.' : out ? 'You were out for six hours. I had them put you in the booth. Same time next week?' : D ? pick(["That's three on the floor, and that's the game! Come back when you can hold a glass.", 'Mother will want that mopped up.']) : pick(['Ice it. Come back when it works again.', 'Stick to signing papers, Commander.']), bye, H);
+  else dlg(ch, D ? "Call it even! I can't see the table either." : "Even. You're stronger than you look.", bye, H);
 }
 {
   $('barGame').addEventListener('pointerdown', e => { if (e.target.closest('button')) return; e.preventDefault(); barGameHit(); });

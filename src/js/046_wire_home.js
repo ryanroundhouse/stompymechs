@@ -4,6 +4,11 @@
    read): whatsFresh() is what is newer than that, and it is what puts the NEW marker on every SETTINGS button and the chip at the top of the page (425_feedback.js draws both).
    Somebody opening the game for the first time has nothing to catch up on; somebody with a company from before any of this was kept is shown the newest entry. */
 const WHATS = [
+  { n: 18, d: '12 DEC 2026', t: 'EVERYBODY ELSE, REWRITTEN', l: [
+    'The rest of the talk has been written again to match the briefings, some sixteen hundred lines of it: what is said in the field, on the deck, in the bar and in the debriefing room, the offers on the board and the wire.',
+    'The facts are what they were: every count, every key to press, every choice and what comes of it. The way people talk is new.',
+    'In the field it is radio talk: what the contact is, how many, from where, and what to do about it.',
+    'People sound like themselves out there too. Ferreira never shortens a word. Quintero is on a stage. Halloran counts the money. Hale reads everything out as if it were a form.' ] },
   { n: 17, d: '11 DEC 2026', t: 'THE BRIEFINGS, REWRITTEN', l: [
     'Every briefing in the game has been written again: all fifty chapters, some three hundred lines. The jobs, the facts and what the room leaves out are what they were. The way people talk is new.',
     'A briefing now runs like one: who is paying, what is out there, the ground, what nobody knows, and the orders.',

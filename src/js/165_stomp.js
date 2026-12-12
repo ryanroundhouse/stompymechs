@@ -61,5 +61,5 @@ function stompTick(dt) {
   /* a company in its first few contracts that has never trodden on anything is told once a sortie, when there is something in reach to tread on */
   if (!MS.on || MS.over || MS.v.stTip || hover || talN('g.stomp') || talN('s.n') > 8 || (MS.c.story && STORY[MS.c.story].first) || (MS.v.stT = (MS.v.stT || 0) - dt) > 0) return; MS.v.stT = 1;
   const e = FD.ents.find(e => !e.dead && e.team === 1 && e.kind === 'tank' && !e.inv && Math.hypot(e.pos.x - P.pos.x, e.pos.z - P.pos.z) < 55); if (!e) return;
-  MS.v.stTip = 1; chatter(MS.ops, `Commander, a word from the chief. That is a ${e.name.toLowerCase()}, and you are sitting in ${Math.round(st.tons)} tonnes of machine. You do not have to shoot it. ${legs.tracked ? 'Drive over it.' : 'Walk on it.'}`);
+  MS.v.stTip = 1; chatter(MS.ops, `Commander, word from the chief. That's a ${e.name.toLowerCase()} and you're sitting in ${Math.round(st.tons)} tonnes of machine. You don't have to shoot it. ${legs.tracked ? 'Drive over it.' : 'Walk on it.'}`);
 }

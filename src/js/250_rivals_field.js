@@ -1,9 +1,9 @@
 /* ============ RIVAL COMPANIES ON THE BOARD AND IN THE FIELD ============ */
 /* a company that subcontracts to you is the one you bargain with, so each commander is also a negotiating persona (never drawn at random: PERSONA_STD is the ordinary five) */
 Object.assign(PERSONA, {
-  cob: { n: 'exact to the letter', pat: 70, pay: .2, salv: .5, honest: 1, hi: 'I hold this paper and cannot staff it. The terms are fair and I have not padded them. Ask what you need to ask.', no: 'No. The figure was fair when I named it.', yes: 'That is reasonable. Amended.', bye: 'Then I will find another company. Cobalt out.' },
-  car: { n: 'all showmanship', pat: 60, pay: .5, salv: .35, honest: .55, hi: '{CO}! I am double-booked, and you are my understudy. Do not tell me the fee is small. Tell me you will be magnificent.', no: 'Tsk. Understudies do not renegotiate.', yes: 'Oh, why not. It is only money.', bye: 'I shall find someone with more flair. Ta!' },
-  ver: { n: 'counting every crate', pat: 66, pay: .3, salv: .2, honest: .35, hi: 'Jackdaw. I have a job I cannot be bothered with, and you have a mech. Let us not waste each other’s evening.', no: 'Ha. No. I did not get this yard by giving money away.', yes: 'Fine, fine. You are bleeding me, love.', bye: 'Too rich for me. Somebody cheaper will turn up.' },
+  cob: { n: 'exact to the letter', pat: 70, pay: .2, salv: .5, honest: 1, hi: 'Commander. I hold this paper and I cannot staff it. The terms are fair and I have not padded them. Ask what you need to ask.', no: 'No. The figure was fair when I named it.', yes: 'That is reasonable. Amended.', bye: 'Then I will find another company. Cobalt out.' },
+  car: { n: 'all showmanship', pat: 60, pay: .5, salv: .35, honest: .55, hi: "{CO}! Darlings, I'm booked twice for the one night, and you are my understudy. The fee is small, I know. Go out there and be magnificent anyway.", no: "Tsk. An understudy doesn't renegotiate.", yes: "Oh, why not. It's only money.", bye: 'I shall find someone with more flair. Ta!' },
+  ver: { n: 'counting every crate', pat: 66, pay: .3, salv: .2, honest: .35, hi: "Jackdaw. I've a job that isn't worth my fuel, love, and you've a mech standing idle. Let's not waste each other’s evening.", no: "Ha. No. I didn't get this yard by giving money away.", yes: "Fine, fine. You're bleeding me, love.", bye: 'Too rich for me. Somebody cheaper will turn up.' },
 });
 HINT.rival = 'Another mech company has been asking about this one.';
 const dealer = c => c.cok === 'sub' && RIV[c.co] ? RIV[c.co].ch : c.contact;
@@ -47,61 +47,61 @@ function quitCost(c) { if (c.story) return; const why = `walked away from the ${
 /* ---- what each commander says. E the client, F the opposition, W a sum of money ---- */
 const RIVL = {
   cob: {
-    seen: 'Dropship on the scope in Cobalt Lance colours. That is Ferreira herself — and she is not on our contract.',
-    race: E => `{CO}, Cobalt Lance actual. ${E} has issued the same paper twice: I hold a copy, and so do you. I will not pretend otherwise. How do you wish to proceed?`,
-    raceO: () => ['May the better company win', 'Share the work — sixty-forty, on my lead', 'This contract is mine. Withdraw'],
-    raceGo: 'Then we race, and cleanly. Lance: the objective only. {CO} is not to be touched.', splitOk: 'Accepted, and I will hold to it to the letter. Cobalt forms on your lead.',
-    offOk: '...You have earned that much from us. Cobalt is withdrawing. Do not make a habit of asking.', offNo: 'I have a signed contract and no reason to tear it up. We stay. May the better company win.',
-    won: 'The field is ours today, {CO}. You flew well. Cobalt out.', lost: 'Cleanly done. The fee is yours — I will say so to anyone who asks. Cobalt out.',
-    opp: (E, F) => `{CO}, Cobalt Lance actual. ${F} holds my contract, and it says you do not finish yours. I take no pleasure in it. I offer this courtesy once: withdraw.`,
+    seen: "Commander, dropship on the scope in Cobalt Lance colours. That's Ferreira herself, and she isn't on our contract.",
+    race: E => `{CO}, this is Cobalt Lance actual. ${E} has issued the same contract twice. I hold one copy and you hold the other. How do you wish to proceed, Commander?`,
+    raceO: () => ['May the better company win', 'Share the work, sixty-forty, on my lead', 'This contract is mine. Withdraw'],
+    raceGo: 'Then we race, and we race clean. Lance, engage the objective only. Nobody is to fire on {CO}.', splitOk: 'Accepted. I will hold to that split to the letter. Cobalt forms on your lead.',
+    offOk: '...You have earned that much from us. Cobalt will withdraw. Do not make a habit of asking.', offNo: 'I hold a signed contract, and you have given me no reason to break it. We stay. May the better company win.',
+    won: 'The field is ours today, {CO}. You flew well. Cobalt out.', lost: 'Cleanly done. The fee is yours, and I will say so to anyone who asks. Cobalt out.',
+    opp: (E, F) => `{CO}, this is Cobalt Lance actual. I am under contract to ${F}, and by its terms you do not finish yours. I take no pleasure in it. I will make this offer once, Commander. Withdraw.`,
     oppO: () => ['Then we fight', 'Name your price to walk away', 'We have stood together. Stand down'],
-    fight: 'So be it. Lance — weapons free. Fight them clean.', buyNo: 'You mistake me for somebody else. Lance — weapons free.',
-    pastOk: '...Yes. We have. I will not fire on a company I have bled beside. Cobalt is returning the fee. We are leaving.', pastNo: 'We have not stood together often enough for that. Weapons free.',
-    yield: () => 'Enough. Cobalt strikes its colours — you have the field, {CO}. I ask the customary terms: we walk.', yieldO: () => ['Granted. Go', 'No quarter'],
-    spared: 'You have my thanks, and my word that it will be remembered.', doomed: 'Then you are no soldier. Lance — to the last!',
-    help: '{CO}, Cobalt actual. We are between contracts and inside your grid. If you want a second lance, say so. Ten percent, and you lead.', helpYes: 'Cobalt is yours for the duration.', helpNo: 'Understood. Good hunting.',
-    salv: '{CO}, Cobalt Lance actual. We have a salvage claim filed on this wreck, and I see that you have one too. The registry has made fools of us both. I would rather not fight over a clerk’s mistake.',
-    salvO: () => ['Fight them for it', 'Split it fifty-fifty', 'We have stood together. Let me have this one'], salvNo: 'A claim is a claim. But I will share it before I fight you for it: halves, and Cobalt walks you out.',
-    subHi: '{CO}, Cobalt actual. My name is on this paper. Fly it as I would: to the letter, and no further.', jHi: 'Cobalt Lance, on station. You have the lead, {CO}. We will hold your flank.',
-    jDown: 'Ferreira is down — pilot is out and moving for our dropship. Cobalt’s lance is still with you.',
+    fight: 'So be it. Lance, weapons free. Fight them clean.', buyNo: 'You mistake me for somebody else. Lance, weapons free.',
+    pastOk: '...Yes. We have. I will not fire on a company I have bled beside. Cobalt will return the fee. We are leaving.', pastNo: 'We have not stood together often enough for that. Weapons free.',
+    yield: () => 'Enough. Cobalt strikes its colours. The field is yours, {CO}. I ask the customary terms, that my people walk.', yieldO: () => ['Granted. Go', 'No quarter'],
+    spared: 'You have my thanks, and my word that it will be remembered.', doomed: 'Then you are no soldier. Lance, to the last!',
+    help: '{CO}, this is Cobalt actual. We are between contracts and inside your grid. If you want a second lance, say so. Ten percent of the fee, and you lead.', helpYes: 'Cobalt is yours for the duration.', helpNo: 'Understood. Good hunting.',
+    salv: '{CO}, this is Cobalt Lance actual. I have a salvage claim filed on this wreck, and I see that you have one as well. The registry has issued it twice. I would rather not fight you over a clerk’s mistake.',
+    salvO: () => ['Fight them for it', 'Split it fifty-fifty', 'We have stood together. Let me have this one'], salvNo: 'I cannot give up a filed claim, Commander. But I will share it before I fight you for it. We take halves, and Cobalt walks you out.',
+    subHi: '{CO}, this is Cobalt actual. My name is on the contract you are flying. Fly it as I would, to the letter and no further.', jHi: 'Cobalt Lance, on station. You have the lead, {CO}. We will hold your flank.',
+    jDown: "Ferreira is down. She's out of the cockpit and making for our dropship. Cobalt’s lance is still with you.",
   },
   car: {
-    seen: 'Dropship inbound, and it is painted like a fairground. That is the Carnival. Quintero does not turn up where there is no audience.',
-    race: E => `{CO}! What luck — an audience. ${E} has booked two acts for one stage, and I do not open for anybody. Shall we make it interesting?`,
-    raceO: (E, F, W) => ['A race, then. Best crew wins', `A wager on it — ${fmt(W)} says I finish first`, 'Get off my stage, clown'],
-    raceGo: 'Splendid! Places, everyone. And do try to keep up.', bet: W => `HA! Now it is a show. ${fmt(W)}, witnessed by everybody listening. Carnival — make it beautiful!`,
-    offNo: '"Clown." Oh, I was hoping you would say something like that. Carnival! Change of programme — the first act is {CO}.',
-    won: 'And THAT is how it is done. Do not sulk, {CO}. You were a wonderful supporting act.', lost: 'Upstaged! On my own tour! ...Well flown, damn you. The Carnival moves on.',
-    opp: (E, F) => `{CO}! Tonight the part of the villain is played by me. ${F} is paying, and the script says you lose. But a script is only a suggestion. Entertain me.`,
-    oppO: (E, F, W) => ['Then come and take your bow', `Single combat — you and me, ${fmt(W)} on it`, 'We have shared a stage. Sit this one out'],
+    seen: "Dropship inbound, painted up like a fairground. That's the Carnival. Quintero will be on the open channel any moment.",
+    race: E => `{CO}! Marvellous, we have an audience after all. ${E} has booked two acts for the one stage, and the Carnival does not open for anybody. Shall we make it interesting?`,
+    raceO: (E, F, W) => ['A race, then. Best crew wins', `A wager on it. ${fmt(W)} says I finish first`, 'Get off my stage, clown'],
+    raceGo: 'Splendid! Places, everyone! And do try to keep up.', bet: W => `HA! Now we have a show! ${fmt(W)}, and everybody listening is my witness. Carnival, make it beautiful!`,
+    offNo: '"Clown." Oh, I was hoping you\'d say something like that. Carnival! A change of programme, darlings. Tonight\'s first act is {CO}.',
+    won: "And THAT, my friends, is how it's done! Don't sulk, {CO}. You were a wonderful supporting act.", lost: 'Upstaged! On my own tour! ...Well flown, damn you. The Carnival moves on.',
+    opp: (E, F) => `{CO}! Tonight I play the villain. ${F} is paying, and in their script you lose. But I'll hear a better ending, if you have one. Entertain me.`,
+    oppO: (E, F, W) => ['Then come and take your bow', `Single combat. You and me, ${fmt(W)} on it`, 'We have shared a stage. Sit this one out'],
     fight: 'Curtain up!', duel: W => `A DUEL! Oh, you do know me. Carnival, stand down and watch. ${fmt(W)}, and this one is mine.`,
-    pastOk: '...So we have. And it was a good show. Very well: the Carnival is dark tonight. You owe me an encore.', pastNo: 'Darling, I have shared a stage with everyone. Curtain up!',
-    yield: () => 'Enough, enough! House lights! A magnificent performance — yours, I admit it. Let me take my bow and go.', yieldO: () => ['Take your bow. Go', 'No encore. Finish it'],
-    spared: 'Gracious in victory! They will hear about this in every bar on the rock. I will see to it personally.', doomed: 'You would boo the cast? Philistine! Carnival — finale!', paid: W => `And your winnings, as promised: ${fmt(W)}. I always pay.`,
-    help: '{CO}! We were passing, and it looked dull down there without us. Ten percent, and top billing stays yours.', helpYes: 'Then let us give them a show!', helpNo: 'Your loss. Literally. Ta!',
-    salv: '{CO}! Two companies, one wreck, and nobody watching. What a waste. I do not share a stage, as you may have heard. So: how shall we settle it?',
-    salvO: (E, F, W) => ['Fight them for it', 'Split it fifty-fifty', `Single combat for it — ${fmt(W)} on top`], salvNo: 'Halves? A duet? No, no, no. Carnival — places!',
-    subHi: '{CO}! You are wearing my name out there. Do try to be memorable.', jHi: 'The Carnival has arrived! Try to look impressed. After you, {CO} — it is your name on the poster.',
-    jDown: 'Quintero is down — he is out of the cockpit and, I think, bowing. His lance is still with you.',
+    pastOk: '...So we have. And it was a good show. Very well. The Carnival is dark tonight. You owe me an encore.', pastNo: "Darling, I've shared a stage with everyone. Curtain up!",
+    yield: () => 'Enough, enough! House lights! A magnificent performance, and it was yours, I admit it. Let me take my bow and go.', yieldO: () => ['Take your bow. Go', 'No encore. Finish it'],
+    spared: "Gracious in victory! They'll hear about this in every bar on the rock. I'll see to it myself.", doomed: 'You would boo the cast? Philistine! Carnival, the finale!', paid: W => `And your winnings, as promised: ${fmt(W)}. I always pay.`,
+    help: '{CO}! We were passing, darlings, and it looked so dull down there without us. Ten percent, and you keep top billing.', helpYes: "Then let's give them a show!", helpNo: 'Your loss. Ta!',
+    salv: "{CO}! Two companies on one wreck, and not a soul watching. What a waste! You'll have heard that I don't share a stage. How shall we settle it?",
+    salvO: (E, F, W) => ['Fight them for it', 'Split it fifty-fifty', `Single combat for it, ${fmt(W)} on top`], salvNo: 'Halves? A duet? No, no, no. Carnival, places!',
+    subHi: "{CO}! You're wearing my name out there. Do try to be memorable.", jHi: "The Carnival has arrived! Do try to look impressed. After you, {CO}. It's your name on the poster.",
+    jDown: "Quintero is down. He's out of the cockpit and on his feet, taking a bow by the look of it. His lance is still with you.",
   },
   ver: {
-    seen: 'New contact — a dropship in Verdigris green, coming in quiet. Halloran only shows up where there is something to carry away.',
-    race: E => `{CO}. Jackdaw, Verdigris. Seems ${E} sold the same job twice — bad form, that. No sense both of us bleeding for one fee, love. What do you say?`,
-    raceO: () => ['First to finish takes the fee', 'Go halves — sixty-forty, on my lead', 'Clear off. This one is mine'],
-    raceGo: 'Suit yourself. Verdigris — strip it quick.', splitOk: 'There. That was easy. We will be right behind you. Mind the paintwork.',
-    offOk: '...That is a lot of machine, and not a scratch on it. Fine. Verdigris, we are leaving. There will be other wrecks.', offNo: 'Bit dented to be giving orders, love. We will stay and see how you get on.',
-    won: 'That is the fee, and I thank you for softening them up. No hard feelings, pet.', lost: 'Quick, are you not. Fine — yours. I will bill them for my fuel.',
-    opp: (E, F) => `{CO}. Jackdaw. ${F} is paying me to see you go home empty. Nothing personal. But I am a practical woman, and everything has a price.`,
+    seen: "New contact, Commander. A dropship in Verdigris green, coming in quiet. That's Halloran, and she'll be here for the salvage.",
+    race: E => `{CO}. Jackdaw, Verdigris. Seems ${E} sold the same job twice, which is bad form. No sense the pair of us bleeding for one fee, love. What do you say?`,
+    raceO: () => ['First to finish takes the fee', 'Go halves, sixty-forty, on my lead', 'Clear off. This one is mine'],
+    raceGo: 'Suit yourself. Verdigris, strip it quick.', splitOk: "There, that was easy. We'll be right behind you. I'll count my share at the dropship.",
+    offOk: "...That's a lot of machine, and there isn't a scratch on it. Fine. Verdigris, we're leaving. There'll be other wrecks.", offNo: "You're a bit dented to be giving orders, love. Verdigris stays right here.",
+    won: "That's the fee, and thank you for softening them up for me. No hard feelings, pet.", lost: "You're quick, aren't you. Fine, the fee's yours. I'll bill them for my fuel.",
+    opp: (E, F) => `{CO}. Jackdaw. ${F} is paying me to send you home empty. Nothing personal, love. I'm a practical woman, though, and I've a price for leaving.`,
     oppO: (E, F, W) => ['Then earn your fee', `Pay her to leave — ${fmt(W)}`, 'We have worked together. Walk away'],
-    fight: 'Pity. Verdigris — take them apart. Carefully. I want the pieces.', buyOk: F => `Pleasure. ${F} will get a very sad report. Verdigris — home.`, buyNo: 'With what, love? Your account is emptier than my conscience. Verdigris — take them apart.',
+    fight: 'Pity. Verdigris, take them apart, and do it carefully. I want the pieces.', buyOk: F => `Pleasure. ${F} will get a very sad report from me. Verdigris, home.`, buyNo: "With what, love? I've seen your account and there's nothing in it. Verdigris, take them apart.",
     pastOk: '...We have, and you paid on time. Fine. I was never here.', pastNo: 'Not well enough, pet.',
-    yield: W => `All right — ALL RIGHT. You have made your point. Call it off and I will make it worth your while: ${fmt(W)} to let us limp home.`, yieldO: (E, F, W) => ['Go. Keep your money', `Take the ${fmt(W)} and let them go`, 'No deal. Finish it'],
-    spared: '...For nothing? You are a strange one, {CO}. I will not forget it.', paid: () => 'Wired. Robbery — but fair robbery.', doomed: 'Then I hope you choke on the salvage!',
-    help: '{CO}. Jackdaw. We are picking over the next valley and it is thin. Want another lance? Ten percent, and first look at the wrecks.', helpYes: 'Lovely. Try not to burn the good bits.', helpNo: 'Suit yourself.',
-    salv: '{CO}. Jackdaw. This wreck has my name on it, and yours too by the look of things. Half of something for no work is my favourite number, love. Halves?',
+    yield: W => `All right. ALL RIGHT! You've made your point. Call it off and I'll make it worth your while. ${fmt(W)} to let us limp home.`, yieldO: (E, F, W) => ['Go. Keep your money', `Take the ${fmt(W)} and let them go`, 'No deal. Finish it'],
+    spared: "...For nothing? You're a strange one, {CO}. I won't forget it.", paid: () => "Wired. It's robbery, but I'll call it fair.", doomed: 'Then I hope you choke on the salvage!',
+    help: "{CO}. Jackdaw. We're picking over the next valley and it's thin. Want another lance, love? Ten percent, and I get first look at the wrecks.", helpYes: 'Lovely. Try not to burn anything I can sell.', helpNo: 'Suit yourself.',
+    salv: "{CO}. Jackdaw. I've a claim on this wreck, and so have you by the look of things. I'd sooner take half for no work than fight you for all of it, love. Halves?",
     salvO: () => ['Fight them for it', 'Split it fifty-fifty', 'Bluff: this claim is registered. Leave'], salvNo: '',
-    subHi: '{CO}. Jackdaw. That is my paper you are flying. Bring it back tidy and we will do this again.', jHi: 'Verdigris, on the ground. Lead on, love — and leave the big pieces in one lump if you can.',
-    jDown: 'Halloran is down — she is out, and already arguing about the salvage. Her lance is still with you.',
+    subHi: "{CO}. Jackdaw. That's my paper you're flying. Bring it back tidy and there'll be more where it came from.", jHi: 'Verdigris, on the ground. Lead on, love. Leave the big pieces in one lump if you can. They sell better.',
+    jDown: "Halloran is down. She's out of the cockpit and already on the channel about the salvage. Her lance is still with you.",
   },
 };
 /* changes of standing with a company during a sortie are settled with the books, like faction standing */
@@ -126,7 +126,7 @@ async function rivFight(ms, k, L, o = {}) {
   setTeam(o.duel ? [boss] : L, 1, { pacify: false, alert: true, ai: 'hunt' }); nav('rv', boss, V.short, V.col); note(o.duel ? `You fought ${ch.name} in single combat.` : `You fought ${V.name} ${at}.`);
   for (const e of L) e.onKill = (x, owner) => { if (owner === 0) rvRel(k, x === boss ? -5 : -2, `shot down their machines ${at}`); };
   await until(() => boss.dead || boss.hp < boss.max * .36);
-  if (boss.dead) { unnav('rv'); leave(L); say(ms.ops, `${ch.last} has punched out. What is left of ${V.name} is pulling back.`); return note(`${ch.name} was shot down and ejected.`); }
+  if (boss.dead) { unnav('rv'); leave(L); say(ms.ops, `${ch.last} has punched out. What's left of ${V.name} is pulling back.`); return note(`${ch.name} was shot down and ejected.`); }
   for (const e of L) if (!e.dead) Object.assign(e, { team: 2, pacify: true, inv: true, tgt: null, tT: 0, ai: 'hold' });
   const r = await ask(ch, T.yield(W), T.yieldO(E, F, W), 20, 0), kill = r === T.yieldO(E, F, W).length - 1; for (const e of L) e.inv = false;
   if (!kill) {
@@ -145,11 +145,11 @@ TWISTS.rival = async function (ms) {
   const c = ms.c, k = c.rival; if (!RIV[k] || c.co || (c.type === 'recovery' && c.plot === 'race')) return; const V = RIV[k], ch = V.ch, T = RIVL[k], R = CO.riv[k], E = FAC[c.emp].short, F = FAC[c.foe].short, t0 = rand(40, 75), W = Math.round(c.pay * .14 / 1000) * 1000, at = `at ${c.site}`;
   await until(() => near(ms.A, 270) || ms.t > t0); await after(rand(3, 9)); if (ms.jam) return;
   const live = t => !t.dead && t.team === 1, goals = () => (c.type === 'strike' ? ms.navs.filter(n => /^t\d$/.test(n.id)) : c.type === 'headhunt' ? ms.navs.filter(n => n.id === 'a') : []).map(n => n.pos).filter(t => !t.isVector3 && live(t));
-  const mode = R.rel >= 35 && Math.random() < .65 ? 'help' : goals().length ? 'race' : 'opp'; say(ms.ops, mode === 'help' ? `Friendly dropship inbound — ${V.name}. ${ch.last} is asking for you by name.` : T.seen);
+  const mode = R.rel >= 35 && Math.random() < .65 ? 'help' : goals().length ? 'race' : 'opp'; say(ms.ops, mode === 'help' ? `Friendly dropship inbound, Commander. It's ${V.name}, and ${ch.last} is asking for you by name.` : T.seen);
   const [x, z] = mode === 'race' ? groundSpot(ms.A.x, ms.A.z, 80, 120) : groundSpot(P.pos.x, P.pos.z, mode === 'help' ? 60 : 110, mode === 'help' ? 90 : 150), L = await rivDrop(k, x, z, 2, { ai: 'hold', pacify: true }), boss = L[0];
   nav('rv', boss, V.short, V.col); await after(1.5);
   if (mode === 'help') {
-    const r = await ask(ch, T.help, ['Form on me — ten percent', 'We have this one'], 18, 1); unnav('rv');
+    const r = await ask(ch, T.help, ['Form on me. Ten percent', 'We have this one'], 18, 1); unnav('rv');
     if (r === 0) { ms.payK *= .9; setTeam(L, 0, { ai: 'follow', lead: PE, pacify: false }); say(ch, T.helpYes); rvRel(k, 2, `flew beside you ${at}`); note(`${V.name} joined you for a tenth of the fee.`); } else { say(ch, T.helpNo); leave(L); }
     return;
   }
@@ -163,7 +163,7 @@ TWISTS.rival = async function (ms) {
       say(ch, T.offNo); rvRel(k, -2, `told them to leave ${at}`);
     } else say(ch, T.raceGo);
     /* the race: they go for the same objective, and whatever they take the client does not pay you for */
-    say(ms.hnd, 'Two crews on one fee, mercenary. I pay for what you destroy. Not for what they do.'); setTeam(L, 0, { ai: 'hunt', pacify: false, alert: true }); note(`You raced ${V.name} for the ${c.site} contract.`);
+    say(ms.hnd, "Two crews on one fee, mercenary. I'll pay you for what you destroy, and nothing for what they reach first."); setTeam(L, 0, { ai: 'hunt', pacify: false, alert: true }); note(`You raced ${V.name} for the ${c.site} contract.`);
     let mine = 0, theirs = 0, on = true; const seen = new Set();
     FD.tick.push(() => {
       if (ms.over || !on) return false;
@@ -202,18 +202,18 @@ async function rivJoint(ms) {
   boss.onKill = () => { say(ms.ops, T.jDown); note(`${ch.name} was shot down flying beside you.`); };
   await after(5); say(ch, T.jHi); await after(rand(60, 100)); await until(() => !FD.t0.some(e => e.team === 1 && e.kind !== 'struct' && e.pos.distanceTo(P.pos) < 150) || ms.t > 200); if (boss.dead) return;
   if (k === 'cob') {
-    const r = await ask(ch, `{CO}. Two of their crews have ejected in front of my guns and are walking out with their hands up. ${E} wants no survivors. I intend to let them go — and I would like your word that we saw nothing.`, ['You have my word', `No. ${E} hears about this`], 20, 0);
-    if (r === 0) { say(ch, 'Thank you. That is the kind of thing I remember.'); rvRel(k, 6, `kept quiet about the prisoners ${at}`); rep(c.foe, 2); note(`${ch.last} let enemy crews go. You said nothing.`); }
+    const r = await ask(ch, `{CO}. Two of their crews have ejected in front of my guns and are walking out with their hands raised. ${E} wants no survivors. I intend to let them go, Commander, and I ask your word that we saw nothing.`, ['You have my word', `No. ${E} hears about this`], 20, 0);
+    if (r === 0) { say(ch, 'Thank you. I will remember it.'); rvRel(k, 6, `kept quiet about the prisoners ${at}`); rep(c.foe, 2); note(`${ch.last} let enemy crews go. You said nothing.`); }
     else { say(ch, 'Then we understand each other. I am sorry for it.'); rvRel(k, -10, `reported her to ${E}`); rep(c.emp, 3); bonus(`${E} informant’s fee`, 8000); note(`You reported ${ch.last} to ${E} for sparing prisoners.`); }
   } else if (k === 'car') {
-    const amt = 12000, r = await ask(ch, `{CO}! A little side bet, to keep the band awake. ${fmt(amt)} to whichever of us drops more of them between now and the dropship. Are you in?`, ['You are on', 'I do not gamble on a contract'], 20, 1);
+    const amt = 12000, r = await ask(ch, `{CO}! A little side bet, to keep the band awake. ${fmt(amt)} to whichever of us drops more of them between now and the dropship. Are you in?`, ["You're on", "I don't gamble on a contract"], 20, 1);
     if (r === 0) { ms.v.bet = { k, p0: P.kills, r0: ms.v.rvk || 0, amt }; say(ch, 'Marvellous! Counting from... now.'); note(`You took ${ch.last}'s bet on the kill count.`); } else { say(ch, 'How very dull of you.'); rvRel(k, -2, 'turned down a wager'); }
   } else {
-    const amt = 14000, r = await ask(ch, `{CO}. Quiet word. One of these wrecks was a paymaster’s carrier. The strongbox is whole, and it is on nobody’s manifest. Halves — and ${E} never hears of it?`, ['Halves. I saw nothing', `It belongs to ${E}. Report it`, 'All of it, or I report you'], 20, 0);
+    const amt = 14000, r = await ask(ch, `{CO}. Quiet word. One of these wrecks was a paymaster’s carrier. The strongbox is whole and it’s on nobody’s manifest. We go halves, and ${E} never hears of it?`, ['Halves. I saw nothing', `It belongs to ${E}. Report it`, 'All of it, or I report you'], 20, 0);
     if (r === 0) { bonus('Off the manifest', amt); ms.v.graft = amt; say(ch, 'Knew I liked you.'); rvRel(k, 5, `went halves on a strongbox ${at}`); note(`You and ${ch.last} split a strongbox that was on nobody's manifest.`); }
-    else if (r === 1) { bonus(`${E} finder’s fee`, 5000); rep(c.emp, 4); say(ch, 'Honest. How disappointing.'); rvRel(k, -9, `reported her strongbox to ${E}`); note(`You reported the strongbox to ${E}.`); }
-    else if (Math.random() < .5) { bonus('Off the manifest — all of it', amt * 2); ms.v.graft = amt * 2; say(ch, '...You are a worse thief than I am. Take it.'); rvRel(k, -12, `robbed her of a strongbox ${at}`); note(`You took the whole strongbox from ${ch.last}.`); }
-    else { say(ch, 'Report away, love. Who do you think they will believe — the one holding the box, or the one who is not?'); rvRel(k, -6, `tried to rob her ${at}`); }
+    else if (r === 1) { bonus(`${E} finder’s fee`, 5000); rep(c.emp, 4); say(ch, "Honest, are you? You've made a poor trade there, love."); rvRel(k, -9, `reported her strongbox to ${E}`); note(`You reported the strongbox to ${E}.`); }
+    else if (Math.random() < .5) { bonus('Off the manifest — all of it', amt * 2); ms.v.graft = amt * 2; say(ch, "...You're a worse thief than I am. Take it."); rvRel(k, -12, `robbed her of a strongbox ${at}`); note(`You took the whole strongbox from ${ch.last}.`); }
+    else { say(ch, "Report away, love. The box will be gone before anybody comes to look, and then it's your word against mine."); rvRel(k, -6, `tried to rob her ${at}`); }
   }
 }
 /* the books: wagers, side deals, shares, and what the sortie did to your standing with any company involved */

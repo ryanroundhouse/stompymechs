@@ -75,6 +75,6 @@ function sunCall() {
 /* what the war does to an ordinary contract: a Concord lance arrives part-way through, and it is nobody's friend */
 TWISTS.concord = async ms => {
   await after(rand(45, 115)); if (ms.over || !sunWar()) return; const [x, z] = groundSpot(P.pos.x, P.pos.z, 150, 190);
-  say(STC.thale, 'Concord peacekeepers to all machines in this grid. Every charter here is void, and so is the contract you are flying. Power down and be counted.'); note('Concord peacekeepers interdicted the contract.');
+  say(STC.thale, 'Marshal Thale, Concord peacekeepers, to all machines in this grid. Your charters are void, and so is the contract you are flying. Power down and wait to be counted.'); note('Concord peacekeepers interdicted the contract.');
   dropship(x, z, () => { hot1(spawn({ mech: 1 + (ms.c.diff > 3 ? 1 : 0), tank: 1, drone: 2, tier: Math.min(capTier(ms.c), ms.c.diff > 2 ? 2 : 1) }, x, z, 0, 34, 1, { paint: SUN_PAINT, name: 'PEACEKEEPER' })); }, undefined, 1);
 };

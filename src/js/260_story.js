@@ -42,7 +42,7 @@ function storySync() {
   for (const k in STORY) if (stState(k).st === 2 && !CO.board.some(c => c.story === k)) { CO.board.push(storyMake(k)); CO.dirty = true; }
 }
 /* an offer nobody took goes away for a while and comes round again */
-function storyLapse(c) { const T = stState(c.story); T.st = 1; T.at = now() + rand(18, 40); dropContract(c); news(`${STORY[c.story].who.name} has stopped waiting on ${YARD.name} — for now.`); }
+function storyLapse(c) { const T = stState(c.story); T.st = 1; T.at = now() + rand(18, 40); dropContract(c); news(`${STORY[c.story].who.name} has stopped waiting on ${YARD.name}, for now.`); }
 /* the first sortie and the lock on the board are one thing. While the board is locked that thread is unfinished; once it is finished — or was never wanted, as in a company founded before there was one,
    or one that skipped it — the board is open and the thread is closed. Whatever a save says, this makes the two agree */
 function tutStory() {
@@ -66,7 +66,7 @@ function storyApply(s) {
 /* the books: a chapter won moves the thread on, a chapter lost puts it back in the queue. Either way it will be a while before it is heard from again */
 function storySettle(c, ok, D, add) {
   const k = c.story, S = STORY[k], T = stState(k), H = S.ch[c.chap], last = c.chap === S.ch.length - 1, f = { ...STV.f, ...(ok ? MS.sf : {}) };
-  D.story = { k, chap: c.chap, last, f, gifts: [], head: `${S.name} · ${STNUM[c.chap]} · ${H.title.toUpperCase()} — ${ok ? 'COMPLETE' : 'FAILED'}`, news: ok ? (last ? S.fin : H.after || `${YARD.name}: ${S.name}, chapter ${STNUM[c.chap]} — done.`) : `${YARD.name} came home from ${c.site} with the job undone. ${S.who.last} has not given up on them.` };
+  D.story = { k, chap: c.chap, last, f, gifts: [], head: `${S.name} · ${STNUM[c.chap]} · ${H.title.toUpperCase()} — ${ok ? 'COMPLETE' : 'FAILED'}`, news: ok ? (last ? S.fin : H.after || `${YARD.name}: ${S.name}, chapter ${STNUM[c.chap]} is done.`) : `${YARD.name} came home from ${c.site} with the job undone. ${S.who.last} has not given up on them.` };
   if (!ok) { T.n++; T.st = 1; T.at = S.first ? 0 : S.main ? now() + rand(3, 7) : now() + rand(24, 46); return; }
   for (const key in MS.sf) if ((S.flags || []).includes(key.slice(k.length + 1))) STV.f[key] = clamp(MS.sf[key] | 0, -9, 9);
   T.ch++; T.n = 0; T.st = last ? 3 : 1; T.at = now() + (S.main ? rand(12, 22) : rand(24, 44)); if (S.first && last) { tutStory(); CO.news = CO.news.filter(n => !n.includes('Nobody is hiring yet')); }
@@ -82,11 +82,11 @@ function storyLines(D) {
   const S = STORY[D.story.k], H = S.ch[D.story.chap], L = (H.epi ? H.epi(D.ok, D.story.f, D) : []).filter(Boolean);
   if (D.ok && D.story.last) {
     L.push([CREW.xo, S.close || `That closes the book on ${S.name}. ${S.end || 'It will be talked about.'}`]); const op = D.story.opens || [], wt = D.story.waits || [];
-    if (op.length) L.push([CREW.intel, `Word of it has travelled. ${stAnd(op)} ${op.length > 1 ? 'have' : 'has'} come in on the back of it: ${op.length > 1 ? 'new people' : 'somebody new'}, asking for {CO} by name. ${op.length > 1 ? 'They' : 'It'} will be on the board within the day.`]);
+    if (op.length) L.push([CREW.intel, `Word of it has got round. ${stAnd(op)} ${op.length > 1 ? 'have' : 'has'} come in on the strength of it, from ${op.length > 1 ? 'new people' : 'somebody new'} asking for {CO} by name. ${op.length > 1 ? 'They' : 'It'}'ll be on the board within the day.`]);
     if (wt.length) L.push([CREW.xo, `${stAnd(wt)} ${wt.length > 1 ? 'are' : 'is'} asking as well, and will have to wait. ${['', 'One', 'Two', 'Three', 'Four', 'Five'][STORY_MAX] || STORY_MAX} of these on the books at once is as many as I will carry.`]);
   }
-  else if (D.ok) L.push([CREW.xo, 'That is not the end of it. When there is more, it will come up on the board.']);
-  else L.push([CREW.xo, S.again || 'It will be offered again — these people have nobody else to ask. Take a day, refit, and we go back.']);
+  else if (D.ok) L.push([CREW.xo, "That isn't the end of it. When there's more, it will come up on the board."]);
+  else L.push([CREW.xo, S.again || 'It will be offered again. These people have nobody else to ask. Take a day, refit, and we go back.']);
   return L;
 }
 const stPips = (c, S) => S.ch.map((h, i) => `<i class="${i < c.chap ? 'd' : i === c.chap ? 'n' : ''}"></i>`).join('');
