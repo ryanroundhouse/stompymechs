@@ -479,6 +479,19 @@ playable page. Never hand-edit it.
   Firefox, and says whether the floor compiled with its cap. `err.mjs [url]` loads a page and
   prints what it throws while starting, for when a build passes `node --check` and every hook
   is then undefined.
+- What the briefings say, in `.scratch/brief/`:
+  - `brf.py dump [filter]` lists every briefing step: a key (`@NNN:line:hash`), who says it,
+    its text as written in the source, and its cards. `brf.py apply file...` puts new text in
+    from blocks of a key and one line (plain text, which it quotes itself, or `= <js>` for a
+    step whose text is a getter), and refuses a line that is no longer what was read.
+    `brf.py words` counts. Three steps are made by functions outside a `brf` list
+    (`STORY_LIZ_BRF`, `LN_BRICK_BRF`, `LN_ALLY_BRF`), and the room's own closing lines are in
+    `brfEnd`: those are edited by hand.
+  - `t_brfall.js` (`ev.sh`, `ffev.sh`) reads every step under no flags, under every flag of
+    its thread at 1, 2 and 3, and with every thread finished: a text, somebody to say it, the
+    longest line. `t_voxall.js` says every line through the voice renderer as its speaker.
+    `t_room.js` (`window.__b = { k, ch, f, stop }`) walks one briefing in the room through its
+    real buttons and says how tall the conversation box grew.
 - The debriefing room, the feedback box and the server, in `.scratch/aar/`:
   - `t_aar.js` (`ev.sh`, `ffev.sh`; a freshly loaded debug page) is the room through its real
     buttons: a win, one head at a time and everybody in turn, the salvage button and the lift's
@@ -809,6 +822,31 @@ playable page. Never hand-edit it.
   `['face', character, [lines]]`, `['clear']`). The map is the theatre's real ground, sampled
   from its seed. A step may be a getter when it depends on a flag, and a briefing should
   leave things out: what the script springs later is the point.
+- How a briefing is written. It is a set of orders given by working soldiers, in the manner of
+  the MechWarrior novels, and it runs in that order: the job and who is paying, the opposition,
+  the ground, what is not known, the orders. A line is a plain statement with the count, the
+  distance or the time in it, and it says how the speaker knows. People contract (`it's`,
+  `don't`) unless their manner forbids it. The briefings were once written in one dry, clever
+  voice whoever was speaking, and read as machine-made; the habits that did it are not to come
+  back: a joke to close every line, `not X but Y` and `X. Not Y.`, lists of three for the
+  rhythm, a dash for an aside, `So.` to begin a summary, a thing explained by a comparison
+  instead of by what it does. A line has to be recognisable with the name covered:
+  - Varga (the XO) frames the job and closes with the orders, often behind the word `Orders.`
+    She says `Commander`. Short sentences, no comparisons, and when something is absurd she
+    states it flat and goes on. She hands the floor over by name (`Mister Quintero.`).
+  - Mira says where a figure comes from (`the overhead pass`, `my source`, `the purchase
+    order`) and where her picture stops, without apology. Counts and bearings.
+  - Dutch says `boss`, talks about the machine (`she`) and the ground under it, in long easy
+    sentences, and ends on what to do with it.
+  - Rook says `boss` too: quick, sure of herself, a racing driver's talk.
+  - Ferreira never contracts: `I will`, `you will not`, every word placed. Quintero is on a
+    stage (`darlings`, acts, the house) with a real plan under it. Halloran counts money
+    (`love`, the split, what a thing costs her).
+  - A guest keeps the manner noted beside their voice in `VOX_CAST`: Stroud unhurried and
+    exact, Wick running ahead of himself, the Ordo slow and formal, Auclair in sentences of
+    six words, Zelenko a tired bridge officer, Florian in capitals.
+  A rewrite keeps what a briefing says and what it leaves out; the cards on the wall are data
+  and are not part of this.
 - The comm camera (`src/js/190_mission_engine.js`): while a held line is up, the view goes to the speaker if they
   are on the field, or to the event the line is about. `cutWho` finds a speaker by
   `fieldWho(ch, ent)`, as the wingman, as a company commander, or by a machine carrying their

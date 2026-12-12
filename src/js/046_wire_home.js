@@ -4,6 +4,11 @@
    read): whatsFresh() is what is newer than that, and it is what puts the NEW marker on every SETTINGS button and the chip at the top of the page (425_feedback.js draws both).
    Somebody opening the game for the first time has nothing to catch up on; somebody with a company from before any of this was kept is shown the newest entry. */
 const WHATS = [
+  { n: 17, d: '11 DEC 2026', t: 'THE BRIEFINGS, REWRITTEN', l: [
+    'Every briefing in the game has been written again: all fifty chapters, some three hundred lines. The jobs, the facts and what the room leaves out are what they were. The way people talk is new.',
+    'A briefing now runs like one: who is paying, what is out there, the ground, what nobody knows, and the orders.',
+    'The people in the room sound like themselves. Varga gives the situation and the orders. Mira says where her figures come from and where they stop. Dutch talks about the machine. A guest talks the way that guest talks.',
+    'Nothing about the sorties has changed, and what is said in the field and in the debriefing room is as it was.' ] },
   { n: 16, d: '3 DEC 2026', t: 'SLOW MOTION, SELDOM', l: [
     'The slow-motion camera came out far too often: for every machine in a chapter that carried so much as a unit name, for every lancemate of a rival company, and at the end of every wave. It is rare now.',
     'A pilot with a name still gets it, and that means somebody: the ace you were sent for, a bounty hunter, a company\'s commander, the one a chapter is about. Not their escort.',

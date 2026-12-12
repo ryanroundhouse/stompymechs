@@ -129,7 +129,7 @@ function brfStep(i) {
 }
 function brfEnd() {
   const c = BRF.c, T = stState(c.story); tal('q.brf'); BRF.talk = BRF.xo; BRF.shot = 'wide'; BRF.i = BRF.H.brf.length; for (const h of BRF.people) if (h !== BRF.xo) h.look = BRF.eye;
-  dlg(CREW.xo, T.n ? 'You have flown this ground once already, so you know what the brief is worth. That is everything we have. Mount up.' : pick(['That is what we know. What we do not know will introduce itself. Mount up.', 'Questions? ...Good, because I have no more answers. Bay crew are standing by.', 'That is the plan. It will last until somebody shoots at it. Dismissed — and good hunting.']),
+  dlg(CREW.xo, T.n ? "You've flown this ground once, Commander, so you know where the brief was wrong. Nothing new has come in since. Mount up." : pick(["That's everything we have. The dropship is fuelled and the bay crew are standing by. Mount up.", "Questions? ...None. Good. The bay crew are standing by, Commander.", "That's the plan. Expect it to change once you're on the ground, and call it in when it does. Good hunting."]),
     [['To the mech bay', () => brfLeave('bay')], ['Run through it again', () => { BRF.marks = []; BRF.card = null; brfStep(0); }], ['Back to the command deck', () => brfLeave('hq')]], null);
 }
 function brfKey(e) { const O = $('dlgOpts').children, b = e.code === 'Space' || e.code === 'Enter' ? O[0] : e.code.startsWith('Digit') ? O[+e.code[5] - 1] : null; if (b && !b.disabled && !e.repeat) { e.preventDefault(); b.click(); } }
