@@ -85,6 +85,15 @@ function makeEffects(ac, dest, random = Math.random) {
     servo: () => servo(true), servoDn: () => servo(false),
     weld() { noise(.16, .24, 5450, 1820, 1.7); tone('arc', 411, 140, .084, .05); },
     cannon: () => blast(47, .94, .83),
+    rotary() {
+      /* At 85 ms per shot the drive can ring between hits. Keep the air
+         burst shorter than even a boosted shot interval. */
+      tone('hull', 265, 74, .124, .61, 0, .002, .12);
+      tone('motor', 144, 102, .152, .13, .006, .005, .26);
+      tone('motor', 805, 385, .045, .18, 0, .001, .16);
+      tone('hull', 1480, 1190, .035, .078, .014, .001, .23);
+      noise(.025, .51, 3240, 540, -3, 0, .001, .38, 'lowpass');
+    },
     ac() { impact(62, .62, .34); noise(.12, .78, 1670, 360); plate(330, .13, .05, .22); },
     mg() { noise(.084, .52, 2550, 380, .62, 0, .001); tone('hull', 327, 83, .125, .38, .004, .002, .32); noise(.09, .24, 3800, 1350, 1, .034); },
     mortar() { impact(58, .83, .78); noise(.73, .7, 410, 1200, .72, .04, .052); tone('sine', 320, 610, .52, .1, .09, .058); },
@@ -137,7 +146,7 @@ function makeEffects(ac, dest, random = Math.random) {
     gulp() { tone('sine', 190, 85, .14, .16); tone('sine', 170, 80, .15, .16, .2); },
     thud: () => impact(63, .42, .38)
   };
-  const gap = { mg: .055, beam: .1, flame: .13, saw: .1, hit: .04, crunch: .06, shield: .12, cannon: .05, laser: .05, zap: .08, boom: .028, step: .034, slam: .034 }, last = {};
+  const gap = { mg: .055, rotary: .03, beam: .1, flame: .13, saw: .1, hit: .04, crunch: .06, shield: .12, cannon: .05, laser: .05, zap: .08, boom: .028, step: .034, slam: .034 }, last = {};
   const close = new Set(['ui', 'comm', 'ok', 'deny', 'alarm', 'glass', 'gulp', 'slowin', 'slowout']);
   return {
     play(n, v = 1, rate = 1, at = ac.currentTime) {

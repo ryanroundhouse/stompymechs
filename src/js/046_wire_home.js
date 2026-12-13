@@ -4,6 +4,8 @@
    read): whatsFresh() is what is newer than that, and it is what puts the NEW marker on every SETTINGS button and the chip at the top of the page (425_feedback.js draws both).
    Somebody opening the game for the first time has nothing to catch up on; somebody with a company from before any of this was kept is shown the newest entry. */
 const WHATS = [
+  { n: 25, d: '13 DEC 2026', t: 'VULCAN ROTARY', l: [
+    'The Vulcan has a shorter, punchier report so you can hear individual rounds during sustained fire.' ] },
   { n: 24, d: '12 DEC 2026', t: 'THE FRONTIER', l: [
     'Open FRONTIER in the bay or on the deck after shakedown. Capture two sites, keep their bonuses and face the sector commander with the third site at their back. Choose a threat tier before each new sector.',
     'After three wins, manufacturers post bounties on regular contracts. Win while meeting the range or weapon challenge and the promised part goes straight to stores.',

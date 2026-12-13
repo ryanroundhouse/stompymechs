@@ -519,7 +519,7 @@ PARTS.arm.las = {
 };
 PARTS.arm.acn = {
   name: 'VULCAN ROTARY', desc: 'Sustained fire · low heat', tons: 9, armor: 24,
-  weapon: { type: 'bullet', name: 'VULCAN ROTARY', dmg: 4.5, cd: .085, heat: .7, speed: 210, spread: .017 },
+  weapon: { type: 'bullet', name: 'VULCAN ROTARY', dmg: 4.5, cd: .085, heat: .7, speed: 210, spread: .017, snd: 'rotary' },
   build: (m, s) => {
     const g = armBase(m, s), u = g.userData, p = u.pitch;
     box(p, m.sec, 1.3, 1.5, 2.4, 0, -.6, 0); cyl(p, m.pri, .85, .85, 1, s * .2, -.3, -1.2, 0, 0, Z, 12); box(p, m.blk, .4, .5, 1.6, s * .75, -.9, -.2);
