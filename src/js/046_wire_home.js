@@ -4,6 +4,14 @@
    read): whatsFresh() is what is newer than that, and it is what puts the NEW marker on every SETTINGS button and the chip at the top of the page (425_feedback.js draws both).
    Somebody opening the game for the first time has nothing to catch up on; somebody with a company from before any of this was kept is shown the newest entry. */
 const WHATS = [
+  { n: 24, d: '12 DEC 2026', t: 'THE FRONTIER', l: [
+    'Open FRONTIER in the bay or on the deck after shakedown. Capture two sites, keep their bonuses and face the sector commander with the third site at their back. Choose a threat tier before each new sector.',
+    'After three wins, manufacturers post bounties on regular contracts. Win while meeting the range or weapon challenge and the promised part goes straight to stores.',
+    'Bring different machines. Four and five diamond contracts and Frontier units adapt to the weapon family that did the most damage on your last win. Your briefing tells you what to expect.',
+    'Win in each weight class to research eight field rigs. Fit one and press Q in the field. Earn badges on 53 weapons to unlock five techniques, order missing gear in Arsenal and collect the six commanders’ paint schemes.',
+    'The daily order and weekly operation run on UTC. Your campaign waits while you play the weekly and an unfinished weekly waits for you. Story missions keep their own combat rules.' ] },
+  { n: 23, d: '12 DEC 2026', t: 'READ MY LIPS', l: [
+    'The crew have a more natural resting expression. Watch their lips and jaws follow the sounds of each line on the deck, in the briefing room and at the bar.' ] },
   { n: 22, d: '12 DEC 2026', t: 'AFTERSHOCK', l: [
     'Explosions roll away in a low rumble. Mech footsteps sit quieter under the music, and a hard landing still shakes the cab.' ] },
   { n: 21, d: '12 DEC 2026', t: 'NIGHT SHIFT', l: [

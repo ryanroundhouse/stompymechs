@@ -58,12 +58,13 @@ function fieldFx(dt, t) {
   }
 }
 function updateField(dt, t) {
+  const rig = P.front && MS.t < P.front.until ? P.front.rig : -1;
   const st = player.stats, K = keys, ctl = !P.dead && P.shut <= 0;
   let trn = ctl ? (K.KeyA ? 1 : 0) - (K.KeyD ? 1 : 0) : 0; if (trn) P.center = false;
   if (P.center && ctl) { if (Math.abs(P.twist) < .04) P.center = false; else trn = clamp(P.twist * 4, -1, 1); }
   const thr = ctl ? (K.KeyW ? 1 : 0) - (K.KeyS ? .6 : 0) : 0, sprint = thr > 0 && (K.ShiftLeft || K.ShiftRight) && !P.lost.legs;
   const dyaw = trn * st.turn * dt * (P.air ? .4 : 1); P.yaw += dyaw; P.twist -= dyaw; P.twist = st.twist < 3 ? clamp(P.twist, -st.twist, st.twist) : angDiff(0, P.twist);
-  const wade = !P.air && EV.B.liq === 'water' && P.pos.y < EV.wl - 2.5, top = st.speed * RUN * (P.carry ? .88 : 1) * (wade ? .7 : 1) * (P.lost.legs ? .3 : 1);
+  const wade = !P.air && EV.B.liq === 'water' && P.pos.y < EV.wl - 2.5, top = st.speed * RUN * (P.front?.speed || 1) * (rig === 0 ? 1.55 : rig === 6 ? .5 : 1) * (P.carry ? .88 : 1) * (wade ? .7 : 1) * (P.lost.legs ? .3 : 1);
   P.v = damp(P.v, thr * top * (sprint ? 1.45 : 1), P.air ? .25 : 1.7, dt); if (sprint) P.heat += SPRINT_K.heat * (st.fx === 'boost' ? .67 : 1) * dt;
   const step = P.v * dt, nx = P.pos.x + Math.sin(P.yaw) * step, nz = P.pos.z + Math.cos(P.yaw) * step;
   if (!P.air && heightAt(nx, nz) - heightAt(P.pos.x, P.pos.z) > Math.abs(step) * 1.2 + .02) P.v *= .6; else { P.pos.x = nx; P.pos.z = nz; }
@@ -78,7 +79,8 @@ function updateField(dt, t) {
   else P.pos.y = damp(P.pos.y, ground, 14, dt);
   stompTick(dt);
   /* heat + shutdown */
-  P.heat = Math.max(0, P.heat - st.cool * FD.coolK * (P.coolK || 1) * dt * (P.shut > 0 ? 2 : sprint ? SPRINT_K.shed : 1));
+  const groundHeat = P.front?.p?.laws.includes(3) && Math.abs(P.v) < 1;
+  P.heat = Math.max(0, P.heat - st.cool * FD.coolK * (groundHeat ? .55 : 1) * (P.front?.cool || 1) * (P.coolK || 1) * dt * (P.shut > 0 ? 2 : sprint ? SPRINT_K.shed : 1));
   if (P.buzz && !P.dead) { P.twist += (Math.sin(t * .83) + Math.sin(t * 1.37 + 1)) * .055 * P.buzz * dt; P.pitch = clamp(P.pitch + Math.sin(t * 1.1 + 2) * .04 * P.buzz * dt, -.38, .5); }
   if (EV.wl != null && !P.air && !P.dead && P.pos.y < EV.wl - .6) { if (EV.B.liq === 'lava') { P.heat += 26 * dt; P.armor -= 5 * dt; tal('m.lava', dt); tal('d.lava', 5 * dt); tal('h.lava', 26 * dt); if (Math.random() < .3) { _v.copy(P.pos); _v.y = EV.wl; sparks(FD.fx, _v, 2, 5, 5, 1.6, .3); } if (P.armor <= 0) playerLost(); } else P.heat = Math.max(0, P.heat - 9 * dt); }
   if (P.shMax && (P.shT -= dt) < 0 && P.sh < P.shMax) P.sh = Math.min(P.shMax, P.sh + P.shMax * .2 * dt);
@@ -107,7 +109,7 @@ function updateField(dt, t) {
   /* weapons */
   for (const [k, on] of [['armL', P.md[0]], ['armR', P.md[2]], ['back', K.KeyF]]) {
     P.cd[k] = Math.max(0, P.cd[k] - dt); const w = wepOf(k); if (!w || !on || !ctl || !locked || P.cd[k] > 0 || P.lost[k]) continue;
-    fire(player, k, w, P.aim, 0, (hit.ent && hit.ent.team === 1 ? hit.ent : null) || nearestToAim()); P.cd[k] = w.cd; P.heat += w.heat; P.shake += w.cd < .2 ? (w.type === 'bullet' ? .03 : .012) : w.type === 'melee' ? .05 : .12;
+    fire(player, k, w, P.aim, 0, (hit.ent && hit.ent.team === 1 ? hit.ent : null) || nearestToAim()); P.cd[k] = w.cd * (P.front?.reload || 1) * (rig === 4 ? .5 : 1); P.heat += w.heat; P.shake += w.cd < .2 ? (w.type === 'bullet' ? .03 : .012) : w.type === 'melee' ? .05 : .12;
   }
   retarget(); fieldUnits(dt, t);
   updateMission(dt); fieldFx(dt, t);
@@ -116,7 +118,7 @@ function updateField(dt, t) {
   FD.fx.spark.update(dt); FD.fx.smoke.update(dt);
   /* HUD */
   const pct = v => clamp(v, 0, 1) * 100 + '%';
-  gA.b.style.width = pct(P.armor / P.max); gA.em.textContent = Math.max(0, P.armor).toFixed(0) + (P.shMax ? ' +' + P.sh.toFixed(0) : '');
+  gA.b.style.width = pct(P.armor / P.max); gA.em.textContent = Math.max(0, P.armor).toFixed(0) + (P.shMax || P.sh > 0 ? ' +' + P.sh.toFixed(0) : '');
   if ((P.zdT = (P.zdT || 0) - dt) < 0) { P.zdT = .2; for (const [k, id] of ZD_IDS) { const el = $(id), s = k === 'torso' ? { hp: P.armor, max: P.max } : P.zones[k], c = !s ? 'zq4' : s.hp <= 0 ? 'zq3' : s.hp < s.max * .34 ? 'zq2' : s.hp < s.max * .67 ? 'zq1' : ''; if (el.className !== c) el.className = c; } } gH.b.style.width = pct(P.heat / 100); gH.em.textContent = P.shut > 0 ? 'SHUT' : P.heat.toFixed(0) + '%';
   gJ.b.style.width = st.jets ? pct(P.fuel) : '0%'; gJ.em.textContent = st.jets ? (P.fuel * 100).toFixed(0) + '%' : 'N/A'; gS.b.style.width = pct(Math.abs(P.v) / (st.speed * RUN * 1.45)); gS.em.textContent = (Math.abs(P.v) * 3.6).toFixed(0) + ' kph';
   for (const r of wepRows) r.b.style.width = pct(1 - P.cd[r.k] / r.w.cd);

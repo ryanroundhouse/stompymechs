@@ -21,6 +21,7 @@ const aarRe = (key, text) => { const b = AAR.L.find(q => q.key === key); if (b &
 function aarLines(D) {
   const c = D.c, x = CREW.xo, S = D.salv, notes = D.log.slice(0, -1).filter(s => !s.includes(': "')).slice(-4), n1 = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   aarLine(x, `${D.text}${notes.length ? '\n' + notes.map(s => '· ' + s).join('\n') : ''}\n${D.ok ? pick(['Good work out there.', "That's how it's done, Commander.", "The contract's closed, Commander. Well flown."]) : pick(["We lost that one, Commander. There'll be other contracts.", "It happens. You came back, and that's what I need from you. We go again."])}`);
+  if (D.front) aarLine(CREW.intel, D.front);
   if (D.story) for (const [ch, text] of storyLines(D)) aarLine(ch, text);
   else if (D.renege) aarDispute(D);
   else if (c.cok !== 'sub' && c.contact) { const T = AAR_CLIENT[c.persona] || AAR_CLIENT.clerk; aarLine(c.contact, D.ok && D.payer !== c.emp ? `We know who paid you for ${c.site}. Every client in the sector will know it too before long.` : D.fig.abort ? 'You walked off our contract. That goes on your file, and it stays there.' : pick(D.ok ? T.ok : T.bad)); }
@@ -120,7 +121,7 @@ function aarNav() {
 /* what goes with a piece of feedback written here: the contract and how it went, and nothing about the company */
 function aarCtx(D) {
   const c = D.c, F = D.fig, st = player.stats;
-  return { what: c.story ? `${c.story}.${c.chap + 1}` : `${c.type}.${c.plot}`, title: c.story ? c.title : TYPES[c.type].name, site: c.site, biome: c.biome, hour: todKey(c.biome, c.mood, c.tod), diff: c.diff, twists: (c.twists || []).join(' '),
+  return { what: c.story ? `${c.story}.${c.chap + 1}` : `${c.type}.${c.plot}`, title: c.story || c.front ? c.title : TYPES[c.type].name, site: c.site, biome: c.biome, hour: todKey(c.biome, c.mood, c.tod), diff: c.diff, twists: (c.twists || []).join(' '),
     result: D.ok ? 'won' : F.dead ? 'destroyed' : F.abort ? 'withdrew' : 'lost', secs: Math.round(F.t), kills: F.kills, armor: Math.round(F.armor * 100), mech: `${st.cls} ${Math.round(st.tons)}t`, wing: !!D.wing, net: D.total, flown: CO.done + CO.fails };
 }
 /* where the camera stands so that the screen fills the space the head and the way out leave it, whatever the shape of the window: the screen is 7.2 m by 4.05 m in a frame, flat on the wall */
@@ -141,7 +142,7 @@ function aarDraw(t) {
   g.globalAlpha = .045; g.drawImage(AAR.mark, 690, 150); g.globalAlpha = 1;
   /* how it went */
   const k0 = up(.15, .3); g.globalAlpha = k0; g.fillStyle = col; g.fillRect(44, 36, 12, 62); g.font = `bold 62px ${MONO}`; sp(5); g.fillText(S ? (ok ? 'COMPLETE' : 'FAILED') : ok ? 'CONTRACT COMPLETE' : 'CONTRACT FAILED', 74 - (1 - k0) * 30, 92); sp(1);
-  g.fillStyle = S ? S.col : '#e6f4ff'; g.font = `bold 28px ${MONO}`; g.fillText(S ? `${S.name} · ${STNUM[c.chap]} · ${c.title.toUpperCase()}` : `${TYPES[c.type].name.toUpperCase()} — ${c.site.toUpperCase()}`, 44, 134, 1010);
+  g.fillStyle = S ? S.col : '#e6f4ff'; g.font = `bold 28px ${MONO}`; g.fillText(S ? `${S.name} · ${STNUM[c.chap]} · ${c.title.toUpperCase()}` : c.front ? `FRONTIER · ${c.title.toUpperCase()}` : `${TYPES[c.type].name.toUpperCase()} — ${c.site.toUpperCase()}`, 44, 134, 1010);
   g.fillStyle = '#8fbcd2'; g.font = `20px ${MONO}`; g.fillText(`${S ? c.site.toUpperCase() : `${FAC[c.emp].short.toUpperCase()} ▸ ${FAC[c.foe].short.toUpperCase()}`} · ${B.name} · ${skyOf(c.biome, c.mood, c.tod).toUpperCase()} · THREAT ${pipStr(c.diff)}`, 44, 165, 1192);
   g.textAlign = 'right'; g.fillStyle = '#e6f4ff'; g.font = `bold 24px ${MONO}`; g.fillText(`OP. ${c.op}`, 1118, 72, 330); g.fillStyle = '#8fbcd2'; g.font = `20px ${MONO}`; g.fillText(`DAY ${CO.day}`, 1118, 100); g.textAlign = 'left'; drawLogo(g, 1186, 78, 46);
   g.fillStyle = col; g.fillRect(44, 182, 1192 * up(.2, .5), 3); g.globalAlpha = 1;
@@ -155,6 +156,10 @@ function aarDraw(t) {
   g.font = `21px ${MONO}`; g.fillStyle = '#8fbcd2'; g.fillText(`FUNDS ${fmt(CO.cb)}`, X1, 664); g.textAlign = 'left'; g.globalAlpha = 1;
   /* the sortie in figures */
   const R0 = 748, R1 = 1236, mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, rows = [['TIME ON THE GROUND', mmss(F.t)], ['OBJECTIVES MET', `${F.obj[0]} OF ${F.obj[1]}`], ['KILLS', String(F.kills)], ['ROUNDS ON TARGET', F.shots ? `${Math.round(F.hits / F.shots * 100)}%` : '—'], ['DAMAGE DEALT', Math.round(F.dealt).toLocaleString('en-US')], ['ARMOUR LEFT', F.dead ? 'NONE' : Math.round(F.armor * 100) + '%'], ['SHOT OFF HER', F.lost.length ? F.lost.join(', ') : 'NOTHING']];
+  if (D.merit) {
+    g.globalAlpha = up(1.35, .3); g.fillStyle = '#ffb21a'; g.font = `bold 21px ${MONO}`; g.textAlign = 'left';
+    g.fillText(`+${D.merit} MERIT${D.stars != null ? '    ' + '★'.repeat(D.stars) + '☆'.repeat(3 - D.stars) : ''}    ${CO.front.marks} IN RESERVE`, X0, 664, 354);
+  }
   head('THE SORTIE', R0, 226, R1 - R0); rows.forEach(([l, v], i) => { const k = up(.7 + i * .09), y = 266 + i * 31; if (!k) return; g.globalAlpha = k; g.font = `22px ${MONO}`; g.fillStyle = '#a9c8d6'; g.fillText(l, R0, y); const w = g.measureText(l).width; g.textAlign = 'right'; g.fillStyle = l === 'ARMOUR LEFT' && (F.dead || F.armor < .3) ? '#ff8a6a' : '#f0f8ff'; g.fillText(v, R1, y, R1 - R0 - w - 18); g.textAlign = 'left'; });
   g.globalAlpha = 1;
   /* who thinks differently of us for it */

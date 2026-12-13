@@ -293,7 +293,7 @@ async function switchBay(i) {
   setGang(1); busy = false; mechName = bayTitle(); setStatus(has ? 'STAND READY — ' + mechName : `BAY ${i + 1} EMPTY — BUILD FROM STORES`); yardChanged(); refreshUI();
 }
 function deployLabel(rd = mechReady(player.cfg, CO.active && CO.active.biome, CO.active)) { const b = $('btnDeploy'), arm = rd.ok && HG.armT > T; b.textContent = !rd.ok ? 'NOT READY' : arm ? 'CONFIRM LAUNCH' : CO.active ? 'LAUNCH CONTRACT' : 'LAUNCH FIELD TEST'; b.classList.toggle('no', !rd.ok); b.classList.toggle('arm', arm); }
-const randomConfig = () => { const c = { paint: Math.floor(rand(PAINTS.length)) }; for (const s of SLOTS) c[s] = pick(Object.keys(PARTS[CAT[s]])); return c; };
+const randomConfig = () => { const c = { paint: Math.floor(rand(FRONT.paint)) }; for (const s of SLOTS) c[s] = pick(Object.keys(PARTS[CAT[s]])); return c; };
 function paintMech(i) {
   if (busy) return; player.setPaint(i); const p = new THREE.Color(PAINTS[i].pri); sfx.play('steam');
   for (let k = 0; k < 36; k++) { const a = rand(TAU), r = rand(3, 6); HG.fx.smoke.emit(Math.sin(a) * r, rand(2, player.height), Math.cos(a) * r, -Math.sin(a) * 2, rand(-.3, .6), -Math.cos(a) * 2, rand(.32, .76), rand(1.1, 2.7), p.r, p.g, p.b, .24, 0, 1.5, 1.5); }

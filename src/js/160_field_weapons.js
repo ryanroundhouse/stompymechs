@@ -121,11 +121,12 @@ function shFlash(e) {
 function damage(e, dmg, at, owner, zone) {
   if (e === PE) {
     if (P.dead || MS.over || kcamSafe()) return;   /* (nor while the kill camera has the view: 185_kill_cam.js) */ let d = dmg * .24;
+    if (P.front) d *= P.front.guard * (MS.t < P.front.cover ? .7 : 1) * (P.front.rig === 6 && MS.t < P.front.until ? .3 : 1);
     if (P.sh > 0) { const a = Math.min(P.sh, d); P.sh -= a; d -= a; shFlash(PE); tal('d.sh', a); } P.shT = 5; if (d <= .001) return sfx.play('shield', .6);
     if (zone && P.zones) d *= zoneTake(PE, zone, d, owner);
     P.armor -= d; tal('d.h'); tal('d.n', d); talMax('d.big', d); P.shake = Math.min(1.5, P.shake + dmg * .03); $('dmg').style.opacity = .7; sfx.play('hit'); if (P.armor <= 0) playerLost(); return;
   }
-  if (e.dead || e.inv) return; let d = dmg * (e.team === 0 ? .5 : 1); e.alert = true; if (owner === 0) e.hitP = 6;
+  if (e.dead || e.inv) return; let d = dmg * (e.team === 0 ? .5 : 1); e.alert = true; if (owner === 0) { e.hitP = 6; d = frontDamage(e, d); }
   let sh = 0; if (e.sh > 0) { sh = Math.min(e.sh, d); e.sh -= sh; d -= sh; shFlash(e); } if (e.shMax) e.shT = 5; if (owner === 0 && talBy) talDealt(e, d, sh); if (d <= .001) return;
   if (zone && e.zones && e.team === 1 && !e.nz) d *= zoneTake(e, zone, d, owner);
   e.hp -= d; if (at) sparks(FD.fx, at, 8, 7); if (e.hp <= 0) killEnt(e, owner);

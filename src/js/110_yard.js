@@ -177,7 +177,7 @@ function saveBlob() {
     game: GAME_ID, v: 2, saved: new Date().toISOString(), company: { name: YARD.name, logo: { ...YARD.logo }, founded: YARD.founded },
     ledger: { cb: Math.round(CO.cb), day: CO.day, hour: +CO.hour.toFixed(2), rep: { ...CO.rep }, done: CO.done, fails: CO.fails, seed: CO.seed, ...rivSave() },
     inventory: { ...YARD.inv }, bays: YARD.bays.map(b => ({ ...b })), activeBay: YARD.act, market: { rot: YARD.shop.rot, stock: YARD.shop.stock.map(e => ({ ...e })), mechs: YARD.shop.mechs ? YARD.shop.mechs.map(e => ({ ...e })) : undefined, mrot: YARD.shop.mrot },
-    board: CO.board.filter(c => !c.story).map(c => ({ ...c })), active: CO.active && !CO.active.story ? CO.active.id : null, news: CO.news.slice(0, 9),
+    board: CO.board.filter(c => !c.story).map(c => ({ ...c })), active: CO.active && !CO.active.story && !CO.active.front ? CO.active.id : null, front: frontSave(), news: CO.news.slice(0, 9),
     pilots: PILOTS.map(p => ({ fee: p.fee, until: p.until, hag: !!p.hag })), wing: CO.wing ? { i: PILOTS.indexOf(CO.wing.p), share: CO.wing.share, s: CO.wing.p.seed || 0, paid: CO.wing.paid || 0 } : null, bar: barSave(), story: storySave(), tut: tutSave(), stats: talSave(),
   };
 }
@@ -194,10 +194,11 @@ function ledgerApply(s) {
 function boardApply(s) {
   CO.board = []; CO.news = []; CO.active = CO.sel = null;
   const ok = c => c && !c.story && TYPES[c.type] && TYPES[c.type].plots.includes(c.plot) && FAC[c.emp] && FAC[c.foe] && BIOMES[c.biome] && PERSONA[c.persona] && c.contact && c.contact.name && Array.isArray(c.pos) && typeof c.pay === 'number' && typeof c.seed === 'number';
-  if (s && Array.isArray(s.board)) for (const c of s.board) if (ok(c)) { c.twists = (c.twists || []).filter(t => TWISTS[t]); rivClean(c); c.intel = Array.isArray(c.intel) ? c.intel : []; c.diff = clamp(c.diff | 0, 1, 5); c.cap = [45, 65, 85].includes(c.cap) ? c.cap : 0; c.mood = c.mood ? 1 : 0; if (!TOD_KEYS.includes(c.tod)) c.tod = todDeal(c.biome, CO.board.map(b => b.tod)); CO.board.push(c); cid = Math.max(cid, c.id | 0); }
+  if (s && Array.isArray(s.board)) for (const c of s.board) if (ok(c) && !c.front) { c.twists = (c.twists || []).filter(t => TWISTS[t]); rivClean(c); c.intel = Array.isArray(c.intel) ? c.intel : []; c.diff = clamp(c.diff | 0, 1, 5); c.cap = [45, 65, 85].includes(c.cap) ? c.cap : 0; c.mood = c.mood ? 1 : 0; if (!TOD_KEYS.includes(c.tod)) c.tod = todDeal(c.biome, CO.board.map(b => b.tod)); CO.board.push(c); cid = Math.max(cid, c.id | 0); }
   if (s && Array.isArray(s.news)) CO.news = s.news.filter(n => typeof n === 'string').slice(0, 9);
   if (s && s.active != null) CO.active = CO.board.find(c => c.id === s.active) || null;
   if (!CO.board.length) { fillBoard(); news(tutLock() ? TUT_WIRE() : `${YARD.name} mercenary company is open for contracts.`); } else { boardSpread(); fillBoard(); }
+  frontLoad(s);
   if (YARD.shop.rot < 0) shopRoll(true); CO.dirty = true;
 }
 function pilotsApply(s) {

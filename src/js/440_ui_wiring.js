@@ -33,7 +33,7 @@ const STATS = [['TONNAGE', s => s.tons, 110, v => v.toFixed(0) + ' t'], ['ARMOR'
       d.querySelector('.sn').innerHTML = p ? `${p.name}<small>${p.desc}</small>` : `<i>${lock ? 'NEEDS A TORSO' : 'EMPTY'}</i><small>${lock ? 'fit a torso first' : n ? `${n} in stores — click to fit` : 'nothing in stores'}</small>`; d.querySelector('.sx').style.visibility = p ? '' : 'hidden';
     }
     $('sinkN').innerHTML = cfg.torso ? `${st.sinks} / ${st.slots} FITTED<small>${invN('gear.sink')} in stores · +${SINK_COOL} cooling each</small>` : '<i>NEEDS A TORSO</i><small>sinks mount in the torso</small>'; $('sinkDn').disabled = busy || !st.sinks; $('sinkUp').disabled = busy || !cfg.torso || st.sinks >= st.slots || !invN('gear.sink');
-    $('paints').querySelectorAll('button').forEach((b, i) => { b.classList.toggle('on', i === cfg.paint); b.setAttribute('aria-pressed', i === cfg.paint); }); $('paintName').textContent = PAINTS[cfg.paint].n;
+    $('paints').querySelectorAll('button').forEach((b, i) => { b.classList.toggle('hid', i >= FRONT.paint && !CO.front.ace[i - FRONT.paint]); b.classList.toggle('on', i === cfg.paint); b.setAttribute('aria-pressed', i === cfg.paint); }); $('paintName').textContent = PAINTS[cfg.paint].n;
     STATS.forEach(([n, f, mx, fmt], i) => { const v = f(st); statEl[i].querySelector('b').style.width = clamp(v / mx, 0, 1) * 100 + '%'; statEl[i].querySelector('em').textContent = fmt(v); });
     if (!$('mechName').querySelector('input')) $('mechName').textContent = bayTitle(); $('mechName').title = any ? 'Click to rename' : '';
     $('mechClass').textContent = any ? `BAY ${YARD.act + 1} · ${st.cls}${st.cls === 'INCOMPLETE' ? '' : ' CLASS'} · ${st.tons.toFixed(0)} TONS` : `BAY ${YARD.act + 1} · NOTHING ON THE STAND`;
@@ -67,6 +67,7 @@ const STATS = [['TONNAGE', s => s.tons, 110, v => v.toFixed(0) + ' t'], ['ARMOR'
     if (mode === 'field' && mapKey(e)) return; keys[e.code] = true; if (mode !== 'field') return; if (e.code === 'Space' || e.code === 'Tab') e.preventDefault();
     if (e.code.startsWith('Digit')) commKey(+e.code[5] - 1);
     if (e.code === 'KeyR' && locked && CO.kit > 0 && !P.dead && (P.armor < P.max * .98 || Object.keys(P.lost).length)) { CO.kit--; tal('s.kit'); tal('d.kit', Math.min(P.max, P.armor + P.max * .4) - P.armor); P.armor = Math.min(P.max, P.armor + P.max * .4); const n = zoneMend(); msg(`REPAIR KIT USED${n ? ` — ${n} COMPONENT${n > 1 ? 'S' : ''} BACK ON LINE` : ''} — ${CO.kit} LEFT`, 2.5); sfx.play('ok'); }
+    if (e.code === 'KeyQ' && locked && !e.repeat) frontUse();
     if (e.code === 'KeyB' && locked && !e.repeat) sunCall();
     if (e.code === 'KeyV' && locked && !P.dead && invN('gear.cool') > 0 && P.heat > 20) { invAdd('gear.cool', -1); tal('h.flush'); P.heat = Math.max(0, P.heat - 60); msg(`COOLANT FLUSH — ${invN('gear.cool')} LEFT`, 2.5); sfx.play('steam'); }
     if (e.code === 'KeyC') { P.cam = 1 - P.cam; tal('s.cam'); } if (e.code === 'KeyX') P.center = true; if (e.code === 'KeyH') withdrawKey(); if (e.code === 'Escape' && soft) { soft = false; setLock(false); }

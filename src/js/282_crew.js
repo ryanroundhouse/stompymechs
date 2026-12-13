@@ -27,7 +27,8 @@ function crewFace(h, mesh, S, HR, MH, ey) {
       + 7 * sq((a - 10) / 6, (y - 84) / 6);
     const relief = nose + 5 * sq((a - 42) / 19, (y - 97) / 13) - 4 * sq((a - 50) / 12, (y - 63) / 17)
       + 4.5 * sq((a - 28) / 26, (y - 139) / 8) - 5.6 * sq((a - 31) / 20, (y - 118) / 13)
-      + 3 * sq(a / 22, (y - 56) / 7) + 4 * sq(a / 23, (y - 22) / 11);
+      + 3.5 * sq(a / 20, (y - 59) / 6) + 3 * sq(a / 18, (y - 49) / 5)
+      - 1.6 * sq((a - 24) / 6, (y - 54) / 5) + 4 * sq(a / 23, (y - 22) / 11);
     p.setZ(i, z + .001 * relief * smooth(clamp(z * 24, 0, 1)));
     uv.push(.5 + x / 180, z > .002 ? y / 250 : 1);
   }
@@ -65,7 +66,7 @@ function crewFace(h, mesh, S, HR, MH, ey) {
     g.restore();
   }
   path('M0 121 L3 95 6 90 -3 90Z', '#ffddbb57');
-  path('M-9 40 Q0 38 9 40 L6 37 -5 36Z', '#39192270');
+  wash(0, 67, 5, 10, '#5526213d');
   if (L.scar) {
     path('M51 163 L35 110 23 79', '#742d2bbf', 2.5); path('M52 163 L37 111 24 79', '#ffdeb79c', 1.1);
   }
@@ -77,17 +78,76 @@ function crewFace(h, mesh, S, HR, MH, ey) {
   }
   const tex = labelTex(size, size, () => {}); tex.anisotropy = 1;
   if (!far) { tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter; }
+  /* Keep the projected face opaque so the glowing neck can't shine through the lips. */
   const mat = h.holo ? new THREE.ShaderMaterial({
     vertexShader: HUM.holo.vertexShader, fragmentShader: HUM.holo.fragmentShader, defines: { CREW_FACE: 1 },
-    blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     uniforms: { ...HUM.holo.uniforms, ink: { value: tex }, tone: { value: Math.max(.015, .3*C.skin.r+.6*C.skin.g+.1*C.skin.b) } }
   }) : new THREE.MeshStandardMaterial({ map: tex, roughness: .94, envMapIntensity: .22, emissiveMap: tex, emissive: 0x333236 });
   mesh(head, geo.applyMatrix4(MH), mat); h.geos.push(tex, mat);
   g = tex.image.getContext('2d');
-  let last;
-  const paint = (yaw, pitch, blink, talk, rise) => {
-    const key = [yaw, pitch, blink, talk, rise].map(v => Math.round(v * 13)).join('/');
+  /* Hinge the chin back and down. Blend the motion out across the cheeks and
+     upper lip. Bind just the beard vertices of the second mesh, leaving the mic fixed. */
+  const jaw = [];
+  const bindJaw = (geometry, start = 0, end = geometry.attributes.position.count) => {
+    const pos = geometry.attributes.position, points = [];
+    for (let i = start; i < end; i++) {
+      const y = pos.getY(i), z = pos.getZ(i);
+      const height = (y - MH.elements[13]) / (h.he * fh), depth = (z - MH.elements[14]) / h.he;
+      const w = smooth(clamp((.061 - height) / .034, 0, 1)) * smooth(clamp((depth + .02) / .065, 0, 1));
+      if (w > 0) points.push(i, y, z, -depth * w * h.he, (height - .09) * w * h.he * fh);
+    }
+    jaw.push({ pos, points });
+  };
+  if (!far) bindJaw(geo);
+  const lip = C.lip.getStyle(), shade = tintC(C.lip, lean ? .73 : .8).getStyle();
+  const width = .965 + (L.seed % 7) * .014, tilt = (L.seed % 5 - 2) * .009;
+  const mouth = (open, round) => {
+    const corner = -.9 - 2.25 * open, top = .45 + open * 1.55, bottom = -.82 - open * 6.1;
+    const span = 22 - Math.max(0, round) * 7, bow = lean ? 4.4 : 3.5;
+    g.save(); g.translate(0, 55); g.rotate(tilt); g.scale(width * (1 - round * .19 - open * .03), 1);
+    wash(0, bottom - 5, 15, 5.5, '#421d1d38');
+    /* Both lips meet at the corners. Keep the lower lip soft as it turns into the chin. */
+    const lips = new Path2D();
+    lips.moveTo(-24, corner);
+    lips.bezierCurveTo(-12, corner + 1.4, -9, top + bow + 1.8, 0, top + bow - 1);
+    lips.bezierCurveTo(9, top + bow + 1.8, 12, corner + 1.4, 24, corner);
+    lips.bezierCurveTo(13, corner - 1, 11, bottom - 5.7, 0, bottom - 5.7);
+    lips.bezierCurveTo(-11, bottom - 5.7, -13, corner - 1, -24, corner);
+    const gloss = g.createLinearGradient(0, top, 0, bottom - 5.7);
+    gloss.addColorStop(0, shade); gloss.addColorStop(.52, lip); gloss.addColorStop(1, skin);
+    g.fillStyle = gloss; g.fill(lips);
+    /* A flatter upper edge and a mobile lower edge. Round vowels draw the opening inward. */
+    const rim = new Path2D();
+    rim.moveTo(-span, corner);
+    rim.bezierCurveTo(-span * .74, corner, -span * .45, top + .95, 0, top - .24);
+    rim.bezierCurveTo(span * .45, top + .95, span * .74, corner, span, corner);
+    rim.bezierCurveTo(span * .69, corner - .7, span * .58, bottom, 0, bottom);
+    rim.bezierCurveTo(-span * .58, bottom, -span * .69, corner - .7, -span, corner);
+    g.fillStyle = '#321a1b'; g.fill(rim);
+    if (open > .1) {
+      g.clip(rim);
+      wash(0, bottom - 1, span * .8, 3.6, '#a24e4778');
+      g.globalAlpha = .78 * smooth(clamp((open - .1) * 1.6, 0, 1)) * (1 - Math.max(0, round) * .85);
+      wash(0, top + .4, span * .8, 2.7, '#dbc4ac');
+    }
+    g.restore();
+  };
+  let last, drop = 0;
+  const paint = (yaw, pitch, blink, talk, rise, round = 0) => {
+    const key = [yaw, pitch, blink, talk, rise, round].map(v => Math.round(v * 13)).join('/');
     if (key === last) return;
+    const open = talk < .04 ? 0 : talk;
+    if (drop !== open) {
+      drop = open;
+      for (const { pos, points } of jaw) {
+        const angle = open * .085;
+        for (let j = 0; j < points.length; j += 5) {
+          pos.setY(points[j], points[j + 1] + points[j + 3] * angle);
+          pos.setZ(points[j], points[j + 2] + points[j + 4] * angle);
+        }
+        pos.needsUpdate = true;
+      }
+    }
     last = key; g.resetTransform(); g.drawImage(base, 0, 0); profile();
     for (const s of [-1, 1]) {
       g.save(); g.scale(s, 1); g.translate(0, 119);
@@ -104,16 +164,10 @@ function crewFace(h, mesh, S, HR, MH, ey) {
       path(lean ? 'M10 2 L15 6 38 10 52 4 38 6 16 0Z' : 'M9 2 L13 9 37 11 55 2 37 5 14 -1Z', arch);
       g.restore();
     }
-    g.save(); g.translate(0, 54); g.scale(1 - talk * .13, 1);
-    const gap = talk * 9;
-    path('M-23 0 Q-7 5 -4 4 L0 3 5 4 Q12 3 23 0 Q0 -2 -23 0', C.lip.getStyle());
-    path('M-22 0 Q-1 2 22 0 Q2 ' + (-3 - gap * 1.7) + ' -22 0', '#35171b');
-    if (gap > 3) path('M-14 0 L14 0 Q1 -3 -14 0', '#c2aa90');
-    g.translate(0, -gap * .8);
-    path('M-20 -1 Q0 -11 20 -1 Q0 -5 -20 -1', C.lip.getStyle()); path('M-10 -4 L5 -4', '#ffcea566', 1.4);
-    g.restore(); tex.needsUpdate = true;
+    mouth(open, round); tex.needsUpdate = true;
   };
   paint(0, 0, 0, 0, 0); if (!far) h.crewGaze = paint;
+  return far ? null : bindJaw;
 }
 
 /* Locks swept over the skull, built as ridged tapered ribbons. Coordinates are in head space. */

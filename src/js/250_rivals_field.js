@@ -42,7 +42,7 @@ function rivClean(c) {
   if (c.co || !c.rival) c.twists = c.twists.filter(t => t !== 'rival'); if (c.co) delete c.rival;
 }
 /* walking away from signed paper costs you with whoever was counting on it */
-function quitCost(c) { if (c.story) return; const why = `walked away from the ${c.site} job`; if (c.cok === 'sub') return rivRel(c.co, -6, why); repAdd(c.emp, -3, why); if (c.cok === 'joint') rivRel(c.co, -4, why); }
+function quitCost(c) { if (c.story || c.front) return; const why = `walked away from the ${c.site} job`; if (c.cok === 'sub') return rivRel(c.co, -6, why); repAdd(c.emp, -3, why); if (c.cok === 'joint') rivRel(c.co, -4, why); }
 
 /* ---- what each commander says. E the client, F the opposition, W a sum of money ---- */
 const RIVL = {

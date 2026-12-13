@@ -129,9 +129,14 @@ Object.assign(Human.prototype, {
       this.bl += dt; const b = this.bl, lid = Math.max(b < .07 ? b / .07 : b < .11 ? 1 : Math.max(0, 1 - (b - .11) / .12), this.yawn * .8);
       if ((this.scT -= dt) < 0) { this.scT = rand(.5, 2.4); this.scY = rand(-.14, .14); this.scP = rand(-.07, .07); }
       this.eY = damp(this.eY || 0, lk ? eyY : this.scY, 22, dt); this.eP = damp(this.eP || 0, lk ? eyP : this.scP, 22, dt);
-      const m = !this.speak ? 0 : vox.busy() ? Math.min(1.1, vox.level() * 1.7) : Math.max(0, Math.sin(t * 13.1) * .6 + Math.sin(t * 7.3 + 1) * .5); this.mo = damp(this.mo || 0, Math.max(m, this.yawn * 1.6), 26, dt);
+      /* Only the current speaker follows the voice. Background conversations and
+         silent dialogue keep their own quieter rhythm. */
+      const speech = this.speak && talking ? vox.mouth() : null;
+      const m = speech ? speech.open : this.speak ? Math.max(0, .23 + Math.sin(t * 14) * .29 + Math.sin(t * 6.7) * .2) : 0;
+      this.mo = damp(this.mo || 0, Math.max(m, this.yawn * 1.35), m < .05 ? 38 : 26, dt);
+      this.lipRound = damp(this.lipRound || 0, speech ? speech.round : this.yawn * .65, 21, dt);
       const rise = (this.speak ? 2.8 * Math.max(0, Math.sin(t * 1.9 + this.L.seed)) : 0) + this.yawn * 2 - lid * .8;
-      this.crewGaze(this.eY, this.eP, lid, this.mo, rise);
+      this.crewGaze(this.eY, this.eP, lid, this.mo, rise, this.lipRound);
     }
     if (this.mask) { this.maskK = damp(this.maskK, act === 'crouch' || act === 'weld' ? 1 : 0, 6, dt); this.mask.rotation.x = -1.45 * (1 - this.maskK); }
     for (const A of this.arm) if (A.prop && A.prop.level) { A.hand.getWorldQuaternion(_q3); this.g.getWorldQuaternion(_q4); A.prop.g.quaternion.copy(_q3.invert()).multiply(_q4).multiply(A.prop.level); }

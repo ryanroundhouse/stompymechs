@@ -113,7 +113,7 @@ class Human {
     this.L = L; this.o = o; this.far = !!o.far; this.holo = !!o.holo; const k = this.k = L.h / 1.78, B = BUILDS[L.build], col = o.col || '#ffb21a', acc = tintC(col, .42);
     const F = this.fit = { boot: '#101114', sole: '#060607', belt: '#0c0c0e', ...(OUTFIT[o.role] || OUTFIT.suit)(L, acc), ...(o.fit || {}) };
     const sk0 = new THREE.Color(L.skin), skK = lerp(.8, .46, clamp((sk0.r * .3 + sk0.g * .6 + sk0.b * .1) * 1.5, 0, 1));
-    const C = this.C = { skin: sk0.multiplyScalar(skK), hair: new THREE.Color(L.hair).multiplyScalar(.8), top: new THREE.Color(F.top), bot: new THREE.Color(F.bot), boot: new THREE.Color(F.boot), eye: new THREE.Color(L.eye) }; C.blush = new THREE.Color(C.skin).multiply(_c4.setRGB(1.1, .78, .76)); C.lip = mixC(C.skin, '#7a2f2c', .45);
+    const C = this.C = { skin: sk0.multiplyScalar(skK), hair: new THREE.Color(L.hair).multiplyScalar(.8), top: new THREE.Color(F.top), bot: new THREE.Color(F.bot), boot: new THREE.Color(F.boot), eye: new THREE.Color(L.eye) }; C.blush = new THREE.Color(C.skin).multiply(_c4.setRGB(1.1, .78, .76)); C.lip = C.skin.clone().multiply(_c4.setRGB(.86, .59, .62));
     const mat = this.holo ? HUM.holo : HUM.mat, geos = this.geos = [], mesh = (p, S, m = mat) => { const g = S.geo ? S.geo() : S; geos.push(g); const x = new THREE.Mesh(g, m); x.castShadow = !this.holo; x.receiveShadow = !this.holo; p.add(x); return x; };
     const sw = B.sw * k, ww = B.ww * k, wd = B.wd * k, cd = B.cd * k, hw = B.hw * k, hd = B.hd * k, bl = B.bl * k, bu = B.bu * k, lk = B.lk * k, cl = 1.16;
     const L1 = this.L1 = .44 * k, L2 = this.L2 = .42 * k, AH = this.AH = .085 * k, A1 = .285 * k, A2 = .255 * k; this.hipY = L1 + L2 + AH; this.hipW = .09 * k * B.hw / .16; this.eyeY = this.hipY + (.16 + .475 + .066) * k;
@@ -201,7 +201,7 @@ class Human {
     const piv = .058 * fh, MH = TRS(0, -piv * e, .004 * e, 0, 0, 0, e), M = m => MH.clone().multiply(m), top = HR[HR.length - 1][0];
     const sx = (y, x, off = 0) => { const r = hRing(HR, y), c = clamp(Math.abs(x) / r[0], 0, 1) ** (r[3] / 2); return hPt(r, Math.acos(c * Math.sign(x || 1)), off).setY(y); };
     const ey = .119 * fh, ex = .0315 * fw, my = .054 * fh, mz = sx(my, 0).z;
-    crewFace(this, mesh, S, HR, MH, ey);
+    const bindJaw = crewFace(this, mesh, S, HR, MH, ey);
     /* hair */
     const hat = F.hat, st = hat && (L.st === 2 || L.st === 3) ? 0 : L.st, crop = [[.04, .45], [.07, 1], [.1, 1.36], [.138, 1.5], [.152, 1.9], [.172, 2.35], [.19, 2.9], [.2, 3.15]], bob = [[.06, 1.15], [.1, 1.72], [.15, 2.02], [.175, 2.4], [.193, 3.15]];
     const hairF = c0 => { const c = new THREE.Color(c0); return p => _c4.copy(c).multiplyScalar(lerp(.72, 1.18, clamp((p.y / e + piv) / (.25 * fh), 0, 1))); };
@@ -213,12 +213,14 @@ class Human {
     if (st === 3) { cap(crop, .04, .008, .013, C.hair); S.add(PGEO.s, C.hair, M(TRS(0, .238 * fh, -.064, 0, 0, 0, .037, .034, .037))); }
     if (st === 4 && L.seed % 2) cap(crop, .04, .0025, .003, mixC(C.skin, C.hair, .3));
     if (!hat && !far) crewHair(S, L, C, MH, st);
+    const beardStart = S.k;
     if (L.beard) {
       S.add(hLoft(HR, 32, { y0: .0005, y1: .098 * fh, ny: 11, cap: 1, cb: .007, cov: () => [FR - 1.91, FR + 1.91], off: (y, a, v, u) => {
         const x = Math.abs(a - FR), line = x < .47 ? .039 : .046 + (x - .47) * .048;
         return lerp(-.008, .008, clamp((line - y / fh) / .012, 0, 1)) * Math.min(1, Math.sin(u * PI) * 3);
       } }), p => tintC(C.hair, .58 + .17 * Math.sin(p.x * 501) + .23 * p.y * 11), MH);
     }
+    const beardEnd = S.k;
     /* things worn on the head */
     const frame = this.holo ? '#fff' : '#333941', band = (c, ry, cup, both) => {
       S.add(PGEO.arc, c, M(TRS(0, ey, -.012, 0, 0, 0, .079 * fw + .012, (top - ey) + ry, .08)));
@@ -236,7 +238,9 @@ class Human {
     if (hat === 'hard') { S.add(hLoft(HR, 20, { y0: .163 * fh, y1: top, ny: 8, cap: 2, ct: .012, off: .017 }), F.hatCol, MH); S.add(hLoft([[.16 * fh, .101 * fw, .128, .008, 2.1], [.169 * fh, .098 * fw, .124, .008, 2.1]], 20, { sub: 1 }), tintC(F.hatCol, .9), MH); S.add(UB, tintC(F.hatCol, .85), M(TRS(0, top + .012, -.016, 0, 0, 0, .016, .012, .15))); }
     if (hat === 'cap') { S.add(hLoft(HR, 20, { y0: .158 * fh, y1: top, ny: 8, cap: 2, ct: .006, off: .009 }), F.hatCol, MH); S.add(hLoft([[.166 * fh, .068, .062, .112, 2.3], [.173 * fh, .066, .06, .11, 2.3]], 14, { sub: 1 }), tintC(F.hatCol, .8), M(TRS(0, .012, -.006, .14, 0, 0))); }
     if (hat === 'beanie') { S.add(hLoft(HR, 20, { y0: .14 * fh, y1: top, ny: 9, cap: 2, ct: .012, off: .013 }), F.hatCol, MH); S.add(hLoft(HR, 20, { y0: .14 * fh, y1: .166 * fh, ny: 2, cap: 0, off: .018 }), tintC(F.hatCol, 1.35), MH); }
-    const head = this.head; mesh(head, S, this.holo ? HUM.holo : HUM.head); this.headTop = (top - piv) * e;
+    const head = this.head, gear = mesh(head, S, this.holo ? HUM.holo : HUM.head);
+    if (L.beard && bindJaw) bindJaw(gear.geometry, beardStart, beardEnd);
+    this.headTop = (top - piv) * e;
     if (F.mask) { const ms = new Sculpt(); ms.add(hLoft(HR, 12, { y0: -.012, y1: .2 * fh, ny: 7, cov: () => [FR - 1.25, FR + 1.25], off: .03 }), '#1b1d21', TRS(0, -.15 * fh * e, 0, 0, 0, 0, e)); const w = sx(ey, 0, .034); ms.add(UB, '#0a2a2e', TRS(0, (ey - .15 * fh) * e, w.z * e, 0, 0, 0, .085 * e, .03 * e, .006 * e)); this.mask = grp(head, 0, (.15 * fh - piv) * e, .004 * e); mesh(this.mask, ms); this.mask.rotation.x = -1.45; this.maskK = 0; }
   }
   /* props ride in the hand; "level" props keep their own orientation relative to the body (a mug stays upright, a tablet faces its reader) */

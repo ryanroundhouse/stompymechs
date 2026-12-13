@@ -494,6 +494,78 @@ button.wnew::after{content:"NEW";position:absolute;top:-7px;right:5px;font-size:
 .wne ul{list-style:none}.wne li{color:#b9b2a2;line-height:1.6;padding-left:13px;position:relative;user-select:text;-webkit-user-select:text}
 .wne li::before{content:"·";position:absolute;left:2px;color:var(--am)}
 #bbTip{color:#ffcf7a;border-color:rgba(255,207,122,.45);background:rgba(255,207,122,.06)}#bbTip:hover{background:rgba(255,207,122,.24);color:#fff}
+
+/* Frontier operations table */
+.frontLink{display:flex;align-items:center;justify-content:space-between;width:100%;padding:7px 9px;margin:7px 0 4px;border:1px solid #337b90;background:linear-gradient(110deg,#0e3244,#09202a);color:var(--cy);font-size:10px}
+.frontLink span{font-size:9px;color:#b9e4ee}
+.frontLink:hover{background:#154158}
+.frontAlert,.frontRig,#frontHud:not(:empty){font-size:10px;color:var(--cy);letter-spacing:.04em;margin-top:6px}
+.frontAlert{color:#ffad70;line-height:1.5}
+#frontUI{background:#03070be3}
+#frontWin{width:min(1050px,96vw);height:min(742px,95vh);padding:0;background:#080e13;color:#dbe6ec;border-color:#47606a;font-size:12px;line-height:1.45}
+#frontWin header,#frontWin nav,#frontWin footer,.ftRow,.ftHead{display:flex;align-items:center;gap:14px}
+#frontWin header{padding:14px 22px 10px}
+#frontWin header b{font-size:19px;letter-spacing:.28em;color:var(--am)}
+#frontWin header span,#frontWin footer span{margin-left:auto;color:var(--cy)}
+#frontWin nav{gap:6px;border-bottom:1px solid #345361;padding:0 22px 12px}
+#frontWin nav button{flex:1;font-size:11px;letter-spacing:.16em;padding:8px 3px}
+#frontWin section{flex:1;overflow:auto;padding:18px 22px}
+#frontWin footer{padding:13px 22px;background:#102630;color:#b4d9e5;font-size:11px;letter-spacing:.04em}
+#frontWin footer strong,.ftHead b,.ftRow b{color:var(--am)}
+#frontWin p{color:#b0c2ca;margin:8px 0;line-height:1.55}
+#frontWin small{display:block;color:#8bb0bf;font-size:10px;letter-spacing:.12em}
+#frontWin h3,#frontWin h4,.ftNode strong{font:800 26px/1.12 system-ui,sans-serif;letter-spacing:.025em;text-transform:uppercase;margin-top:5px}
+#frontWin h4,.ftNode strong{font-size:18px}
+.ftLayout{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(306px,1fr);gap:22px;min-height:100%}
+.ftMain,.ftSide,.ftPart{display:flex;flex-direction:column}
+.ftSide,.ftPart{padding:17px;background:linear-gradient(135deg,#14232d,#0c151d);border:1px solid #31454c}
+.ftLevel{display:flex;align-items:center;gap:9px;color:var(--cy)}
+.ftLevel button{padding:4px 9px}
+.ftRow,.ftHead{justify-content:space-between;flex-wrap:wrap}
+.ftRow{border-block:1px solid #304852;padding:10px 0;margin:10px 0;font-size:11px;color:var(--cy)}
+.ftSide .ftRow:last-of-type{margin-top:auto}
+#frontWin .ftGains,.ftStar.lit{color:var(--ok)}
+#frontWin .ftWarn{color:#ffb379}
+.ftStar{padding:3px 0;color:#beccd3}
+.ftStar:last-of-type{padding-bottom:7px}
+#frontWin .ftGo{font-weight:bold;letter-spacing:.14em;font-size:13px;padding:12px;color:#111;background:var(--am)}
+#frontWin .ftGo:hover{background:#ffce67}
+#frontStandDown{margin-top:5px;font-size:10px}
+.ftMap{position:relative;flex:1;min-height:277px;border:1px solid #2d5360;isolation:isolate;margin-top:6px}
+.ftMap canvas{position:absolute;width:100%;height:100%;inset:0;z-index:-1}
+.ftNode{position:absolute;left:4%;width:40%;height:27%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;background:#0b1b24ee;border:1px solid #547780;border-left:4px solid #78bfcd;padding:5px 10px;text-align:left;color:#e4f2f8;letter-spacing:0}
+.ftNode[data-site="3"]{left:62%;width:35%;border-color:#c06943}
+.ftNode strong{display:block;font-size:16px;margin:2px 0}
+.ftNode span{font-size:11px;color:#afc0cc}
+#frontWin .ftNode small{font-size:9px;letter-spacing:.08em}
+.ftNode:hover,.ftNode.sel{background:#312718;border-color:var(--am);box-shadow:0 0 14px #ffad1930}
+.ftNode.sel strong{color:var(--am)}
+.ftNode:disabled{opacity:.88;color:#da9475;background:#20181b}
+.ftNode.held{color:var(--ok);background:#112019;border-color:#76b864}
+.ftRacks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.ftPart{padding:14px}
+.ftPart.sel{border-color:var(--am)}
+.ftPart p{flex:1}
+.ftPart button{margin-top:8px;font-size:11px;padding:8px 2px}
+.ftPart b{font-size:11px;color:var(--cy)}
+.ftBook{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ftBook .ftPart{position:relative}
+.ftFlag{height:48px;background-size:cover;margin:-8px -8px 10px}
+.ftFlag canvas{float:right;width:58px;height:58px;border:1px solid #618797;background:#08131a}
+@media(max-width:870px){.ftLayout{grid-template-columns:minmax(0,1fr)}.ftRacks{grid-template-columns:repeat(2,minmax(0,1fr))}#frontWin nav button{letter-spacing:.02em}#frontWin header b{font-size:14px;letter-spacing:.1em}}
+
+.ftLaw{color:#f4bc76;border-left:2px solid #bb7543;padding:3px 7px;margin:2px 0;font-size:11px}
+.ftFamilies{display:flex;gap:6px;flex-wrap:wrap;margin-top:15px}
+.ftFamilies button{flex:1;font-size:11px}
+.ftWeapons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.ftWeapons>div{background:#101f2a;border:1px solid #233946;display:flex;align-items:center;gap:8px;font-size:11px;padding:6px 10px}
+#frontWin .ftWeapons small{font-size:9px;letter-spacing:.04em;color:#8bb0bf}
+.ftWeapons button{min-width:106px;font-size:10px}
+.ftBadges{margin-left:auto;display:flex;gap:4px}
+.ftBadges b{border:1px solid #41505c;color:#788691;padding:2px 3px;font-size:10px}
+.ftBadges .lit{border-color:var(--am);color:var(--am)}
+@media(max-width:950px){.ftWeapons{grid-template-columns:1fr}}
+@media(max-height:765px){#frontWin header{padding:8px 16px}#frontWin nav{padding:0 16px 7px}#frontWin section{padding:10px 16px}#frontWin footer{padding:8px 16px}.ftSide,.ftPart{padding:11px}.ftRow{margin:6px 0;padding:6px 0}.ftMap{min-height:248px}.ftPart p{font-size:11px}#frontWin h3{font-size:22px}}
 </style>
 </head>
 <body>
@@ -519,7 +591,7 @@ button.wnew::after{content:"NEW";position:absolute;top:-7px;right:5px;font-size:
   <div id="warns"></div>
   <div class="row"><button id="btnStores">STORES · MARKET</button><button id="btnSpin">TURNTABLE</button></div>
   <div class="row"><button id="btnTest">SYSTEMS TEST</button><button id="btnSet">⚙ SETTINGS</button></div>
-  <div id="ctr"></div><div class="row"><button id="btnHQ">▲ COMMAND DECK — CONTRACTS</button></div><div class="row"><button id="btnBar">◆ THE LAST ROUND — BAR</button></div>
+  <button id="frontBay" class="frontLink"></button><div id="ctr"></div><div class="row"><button id="btnHQ">▲ COMMAND DECK — CONTRACTS</button></div><div class="row"><button id="btnBar">◆ THE LAST ROUND — BAR</button></div>
   <button id="btnDeploy">LAUNCH FIELD TEST</button>
  </div>
  <div id="status" class="pn">STAND READY</div>
@@ -530,7 +602,7 @@ button.wnew::after{content:"NEW";position:absolute;top:-7px;right:5px;font-size:
  <div id="cock"></div><div id="dmg"></div>
  <div id="ret"><i></i><i></i><i></i><i></i><b></b></div>
  <div id="twist"><b id="hdg">000</b><i id="twI"></i></div>
- <div id="obj" class="pn"><div id="objW">HOSTILES <b id="hCnt">0</b>KILLS <b id="kCnt">0</b>WAVE <b id="wCnt">1</b></div><div id="objM" class="hid"><h2><span id="msTitle">CONTRACT</span><small id="msClock"></small></h2><div id="objList"></div></div></div>
+ <div id="obj" class="pn"><div id="objW">HOSTILES <b id="hCnt">0</b>KILLS <b id="kCnt">0</b>WAVE <b id="wCnt">1</b></div><div id="objM" class="hid"><h2><span id="msTitle">CONTRACT</span><small id="msClock"></small></h2><div id="objList"></div><div id="frontHud"></div></div></div>
  <div id="help" class="pn"><b>W/S</b> throttle · <b>A/D</b> turn legs<br><b>MOUSE</b> torso twist / aim<br><b>LMB</b> left arm · <b>RMB</b> right arm<br><b>F</b> back unit · <b>SPACE</b> jump jets<br><b>SHIFT</b> sprint, which builds heat<br><b>C</b> camera · <b>X</b> center legs<br><b>R</b> repair kit · <b>V</b> coolant flush<br><span id="helpB" class="hid"><b>B</b> sky lance, on the reticle<br></span>Aim at an arm or the legs to shoot them off<br>Walk over a vehicle to crush it, or land on it<br><b>M</b> tactical map · <b>1-3</b> answer comms<br><b>SPACE</b> carry on after a message<br><b>H H</b> withdraw to base · <b>ESC</b> pause</div>
  <canvas id="radar" width="190" height="190"></canvas>
  <div id="gauges" class="pn">
@@ -553,7 +625,7 @@ button.wnew::after{content:"NEW";position:absolute;top:-7px;right:5px;font-size:
 <div id="hqUI" class="hid">
  <div class="ttl"><canvas width="100" height="100"></canvas><b>STOMPY MECHS</b><span>COMMAND DECK // CONTRACT OPERATIONS</span><i></i></div>
  <div id="tags"></div>
- <div id="board" class="pn"><div id="hqTabs"><button data-t="board" class="on">CONTRACT BOARD</button><button data-t="stand">STANDING</button></div><div id="cards"></div><div id="stand" class="hid"></div></div>
+ <div id="board" class="pn"><div id="hqTabs"><button data-t="board" class="on">CONTRACT BOARD</button><button data-t="stand">STANDING</button></div><button id="frontDeck" class="frontLink"></button><div id="cards"></div><div id="stand" class="hid"></div></div>
  <div id="hqSide" class="rcol">
   <div id="hqStat" class="pn"></div>
   <div id="detail" class="pn"></div>
@@ -618,6 +690,7 @@ button.wnew::after{content:"NEW";position:absolute;top:-7px;right:5px;font-size:
  <button id="btnResume">RESUME</button><button id="btnMap">TACTICAL MAP · M</button><button id="btnPSet">SETTINGS</button><button id="btnHangar">RETURN TO HANGAR</button>
 </div></div>
 
+<div id="frontUI" class="ovl hid" role="dialog" aria-modal="true" aria-label="Frontier"><div class="pn win" id="frontWin"></div></div>
 <div id="stores" class="ovl hid"><div class="pn win">
  <h2><span id="stTitle">COMPANY STORES</span><small id="stFunds"></small></h2>
  <div id="stTabs"></div>
@@ -1017,6 +1090,13 @@ const PAINTS = [
   { n: 'FIRE WATCH', pri: 0xff5819, sec: 0x382e2d, acc: 0xffeebc, glow: 0x78edff, pattern: 'rally' },
   { n: 'MANTIS', pri: 0x136761, sec: 0x162e38, acc: 0xc2e848, glow: 0xbcff5a, pattern: 'shard', patch: 0x289388 },
   { n: 'SUPERNOVA', pri: 0x6c42a2, sec: 0x33204f, acc: 0xff6a91, glow: 0xff73ec, pattern: 'tiger', ink: 0xc1488a },
+  /* Frontier commander trophies. Swatches appear as the aces are beaten. */
+  { n: 'SAINT', pri: 0xf2e2b8, sec: 0x4d2540, acc: 0xffcf49, glow: 0xffe6ae, pattern: 'v', patch: 0x901f49 },
+  { n: 'HARRIER', pri: 0x136f88, sec: 0x162040, acc: 0xffcd36, glow: 0x60efff, pattern: 'rally', patch: 0x8af3dc },
+  { n: 'FURNACE', pri: 0x70132d, sec: 0x1c1721, acc: 0xffae31, glow: 0xff5818, pattern: 'tiger', patch: 0xff5525, ink: 0x380a22 },
+  { n: 'BELL', pri: 0x32256c, sec: 0x261539, acc: 0xff92d9, glow: 0xff59d7, pattern: 'shard', patch: 0x9475ff, ink: 0xc9acf7 },
+  { n: 'VANDAL', pri: 0xc5de32, sec: 0x1c271f, acc: 0xff6930, glow: 0xcaff6e, pattern: 'check', patch: 0x233127 },
+  { n: 'ORACLE', pri: 0x151e36, sec: 0x16484f, acc: 0x5ffff2, glow: 0x50ffd8, pattern: 'ice', patch: 0x4c818e, ink: 0x26726b },
 ];
 function makeMats(pi) {
   const m = {
@@ -1122,6 +1202,14 @@ const scoreFor = biome => CFG.track ? CFG.track - 1 : Math.max(0, SCORES.findInd
    read): whatsFresh() is what is newer than that, and it is what puts the NEW marker on every SETTINGS button and the chip at the top of the page (425_feedback.js draws both).
    Somebody opening the game for the first time has nothing to catch up on; somebody with a company from before any of this was kept is shown the newest entry. */
 const WHATS = [
+  { n: 24, d: '12 DEC 2026', t: 'THE FRONTIER', l: [
+    'Open FRONTIER in the bay or on the deck after shakedown. Capture two sites, keep their bonuses and face the sector commander with the third site at their back. Choose a threat tier before each new sector.',
+    'After three wins, manufacturers post bounties on regular contracts. Win while meeting the range or weapon challenge and the promised part goes straight to stores.',
+    'Bring different machines. Four and five diamond contracts and Frontier units adapt to the weapon family that did the most damage on your last win. Your briefing tells you what to expect.',
+    'Win in each weight class to research eight field rigs. Fit one and press Q in the field. Earn badges on 53 weapons to unlock five techniques, order missing gear in Arsenal and collect the six commanders’ paint schemes.',
+    'The daily order and weekly operation run on UTC. Your campaign waits while you play the weekly and an unfinished weekly waits for you. Story missions keep their own combat rules.' ] },
+  { n: 23, d: '12 DEC 2026', t: 'READ MY LIPS', l: [
+    'The crew have a more natural resting expression. Watch their lips and jaws follow the sounds of each line on the deck, in the briefing room and at the bar.' ] },
   { n: 22, d: '12 DEC 2026', t: 'AFTERSHOCK', l: [
     'Explosions roll away in a low rumble. Mech footsteps sit quieter under the music, and a hard landing still shakes the cab.' ] },
   { n: 21, d: '12 DEC 2026', t: 'NIGHT SHIFT', l: [
@@ -1531,7 +1619,8 @@ function voxOf(ch) {
   }
   if (VOX_Z.size > 240) VOX_Z.clear(); VOX_Z.set(key, z); return z;
 }
-/* render one line. Returns the samples, a loudness envelope per control frame (it moves the speaker's mouth) and the length in seconds. o.fx: 'radio' — a cockpit set, 'holo' — a projection on the deck. o.seed fixes the take */
+/* render one line. Keep the articulation alongside the samples and loudness envelope.
+   o.fx: 'radio' — a cockpit set, 'holo' — a projection on the deck. o.seed fixes the take */
 function voxRender(z, text, o = {}) {
   const R = mulberry((o.seed ?? Math.random() * 1e9) | 0), rr = (a, b) => a + R() * (b - a), HS = VOX_HOP / VOX_SR, K = HS * 1000, MAXF = Math.ceil(5.4 / HS), sr = VOX_SR;
   const T = {}; for (const k of ['f1', 'f2', 'f3', 'av', 'ah', 'af', 'ff', 'fb', 'ns', 'p']) T[k] = new Float32Array(MAXF);
@@ -1590,6 +1679,16 @@ function voxRender(z, text, o = {}) {
     if (!L.length) emote(z.emo[0]);
   }
   if (!(L.length && L[L.length - 1].end === 'K')) rest(70); else rest(12);
+  /* Read the phoneme targets before the filters smooth the stops away. Undo the speaker's
+     throat scale so a deep and a high voice shape the same vowel alike. */
+  const jaw = new Float32Array(n), round = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const f1 = T.f1[i] / z.tr, f2 = T.f2[i] / z.tr;
+    if (f1 < 255) continue;  /* closed lips on m, b and p */
+    const voiced = clamp(T.av[i] * 2 + T.ah[i], 0, 1);
+    jaw[i] = voiced * (.19 + .81 * clamp((f1 - 270) / 460, 0, 1)) + .24 * T.af[i];
+    round[i] = voiced * clamp((1350 - f2) / 530, -.55, 1) * clamp((760 - f1) / 270, 0, 1);
+  }
   /* ---- the mouth cannot jump: every target is approached, quickly by a crisp speaker, lazily by a brassy one ---- */
   const sm = (a, tau) => { const k = 1 - Math.exp(-HS / tau); let y = a[0]; for (let i = 0; i < n; i++) { y += (a[i] - y) * k; a[i] = y; } };
   const tf = .02 / z.crisp + .016 * z.brass; sm(T.f1, tf); sm(T.f2, tf); sm(T.f3, tf * 1.1); sm(T.av, .007); sm(T.ah, .005); sm(T.af, .004); sm(T.ns, .01); sm(T.p, .022 + .03 * z.brass);
@@ -1627,7 +1726,7 @@ function voxRender(z, text, o = {}) {
   } else for (let i = 0; i < N; i++) pcm[i] = Math.tanh(pcm[i] * g * 1.6) / 1.6;
   const fade = Math.min(N, 80); for (let i = 0; i < fade; i++) { pcm[i] *= i / fade; pcm[N - 1 - i] *= i / fade; }
   if (pk > 0) for (let f = 0; f < n; f++) env[f] = Math.min(1, env[f] / pk * 1.15);
-  return { pcm, env, dur: N / sr };
+  return { pcm, env, jaw, round, dur: N / sr };
 }
 /* the engine: one voice at a time. say() renders the line and plays it; whoever speaks next cuts the last speaker off */
 const vox = (() => {
@@ -1640,12 +1739,17 @@ const vox = (() => {
       let r; try { r = voxRender(voxOf(ch), text, { fx }); } catch (e) { console.error('voice', e); return 0; }
       for (let i = 0; i < r.pcm.length; i++) if (!isFinite(r.pcm[i])) return 0;   /* never hand the mixer a bad sample */
       const b = ac.createBuffer(1, r.pcm.length, VOX_SR), s = ac.createBufferSource(), g = ac.createGain(), t0 = ac.currentTime + .13; b.copyToChannel(r.pcm, 0); s.buffer = b; s.connect(g).connect(out); s.start(t0);
-      const me = cur = { s, g, t0, env: r.env, dur: r.dur }; s.onended = () => { if (cur === me) cur = null; }; return r.dur;
+      const me = cur = { s, g, t0, env: r.env, jaw: r.jaw, round: r.round, dur: r.dur }; s.onended = () => { if (cur === me) cur = null; }; return r.dur;
     },
     stop() { const c = cur; if (!c) return; cur = null; try { c.g.gain.setTargetAtTime(0, ac.currentTime, .012); c.s.stop(ac.currentTime + .07); } catch (e) { } },
     busy() { return !!cur && ac.currentTime < cur.t0 + cur.dur; },
-    /* how wide the speaker's mouth is right now, 0..1 */
-    level() { if (!cur) return 0; const i = Math.floor((ac.currentTime - cur.t0) * VOX_SR / VOX_HOP); return i >= 0 && i < cur.env.length ? cur.env[i] : 0; },
+    /* Lead the sound slightly to allow for the time it takes the jaw to move. */
+    mouth() {
+      if (!cur) return null;
+      const i = Math.floor((ac.currentTime - cur.t0 + .035) * VOX_SR / VOX_HOP);
+      if (i < 0 || i >= cur.env.length) return { open: 0, round: 0 };
+      return { open: cur.jaw[i] * (.68 + .32 * cur.env[i]), round: cur.round[i] };
+    },
   };
 })();
 
@@ -4149,7 +4253,7 @@ function saveBlob() {
     game: GAME_ID, v: 2, saved: new Date().toISOString(), company: { name: YARD.name, logo: { ...YARD.logo }, founded: YARD.founded },
     ledger: { cb: Math.round(CO.cb), day: CO.day, hour: +CO.hour.toFixed(2), rep: { ...CO.rep }, done: CO.done, fails: CO.fails, seed: CO.seed, ...rivSave() },
     inventory: { ...YARD.inv }, bays: YARD.bays.map(b => ({ ...b })), activeBay: YARD.act, market: { rot: YARD.shop.rot, stock: YARD.shop.stock.map(e => ({ ...e })), mechs: YARD.shop.mechs ? YARD.shop.mechs.map(e => ({ ...e })) : undefined, mrot: YARD.shop.mrot },
-    board: CO.board.filter(c => !c.story).map(c => ({ ...c })), active: CO.active && !CO.active.story ? CO.active.id : null, news: CO.news.slice(0, 9),
+    board: CO.board.filter(c => !c.story).map(c => ({ ...c })), active: CO.active && !CO.active.story && !CO.active.front ? CO.active.id : null, front: frontSave(), news: CO.news.slice(0, 9),
     pilots: PILOTS.map(p => ({ fee: p.fee, until: p.until, hag: !!p.hag })), wing: CO.wing ? { i: PILOTS.indexOf(CO.wing.p), share: CO.wing.share, s: CO.wing.p.seed || 0, paid: CO.wing.paid || 0 } : null, bar: barSave(), story: storySave(), tut: tutSave(), stats: talSave(),
   };
 }
@@ -4166,10 +4270,11 @@ function ledgerApply(s) {
 function boardApply(s) {
   CO.board = []; CO.news = []; CO.active = CO.sel = null;
   const ok = c => c && !c.story && TYPES[c.type] && TYPES[c.type].plots.includes(c.plot) && FAC[c.emp] && FAC[c.foe] && BIOMES[c.biome] && PERSONA[c.persona] && c.contact && c.contact.name && Array.isArray(c.pos) && typeof c.pay === 'number' && typeof c.seed === 'number';
-  if (s && Array.isArray(s.board)) for (const c of s.board) if (ok(c)) { c.twists = (c.twists || []).filter(t => TWISTS[t]); rivClean(c); c.intel = Array.isArray(c.intel) ? c.intel : []; c.diff = clamp(c.diff | 0, 1, 5); c.cap = [45, 65, 85].includes(c.cap) ? c.cap : 0; c.mood = c.mood ? 1 : 0; if (!TOD_KEYS.includes(c.tod)) c.tod = todDeal(c.biome, CO.board.map(b => b.tod)); CO.board.push(c); cid = Math.max(cid, c.id | 0); }
+  if (s && Array.isArray(s.board)) for (const c of s.board) if (ok(c) && !c.front) { c.twists = (c.twists || []).filter(t => TWISTS[t]); rivClean(c); c.intel = Array.isArray(c.intel) ? c.intel : []; c.diff = clamp(c.diff | 0, 1, 5); c.cap = [45, 65, 85].includes(c.cap) ? c.cap : 0; c.mood = c.mood ? 1 : 0; if (!TOD_KEYS.includes(c.tod)) c.tod = todDeal(c.biome, CO.board.map(b => b.tod)); CO.board.push(c); cid = Math.max(cid, c.id | 0); }
   if (s && Array.isArray(s.news)) CO.news = s.news.filter(n => typeof n === 'string').slice(0, 9);
   if (s && s.active != null) CO.active = CO.board.find(c => c.id === s.active) || null;
   if (!CO.board.length) { fillBoard(); news(tutLock() ? TUT_WIRE() : `${YARD.name} mercenary company is open for contracts.`); } else { boardSpread(); fillBoard(); }
+  frontLoad(s);
   if (YARD.shop.rot < 0) shopRoll(true); CO.dirty = true;
 }
 function pilotsApply(s) {
@@ -4248,7 +4353,7 @@ function talKill(e, owner) {
 function talSortie(c) {
   const F = TALLY.f; TALLY.sk = 0; TALLY.mk = 0; TALLY.mkT = -9; F.x = P.pos.x; F.z = P.pos.z; F.hd = P.yaw + P.twist; F.jet = false; F.t = 0; talBy = null; F.g0 = { 'g.s': talN('g.s'), 'g.h': talN('g.h'), 'g.d': talN('g.d'), 'd.n': talN('d.n') };   /* what settle() takes away to get this sortie's own figures */
   if (!c) return tal('pg.n');
-  tal('s.n'); tal('s.ty.' + (c.story ? 'story' : c.type)); tal('s.bi.' + c.biome); tal('s.h.' + EV.tod.key); tal('s.c.' + player.stats.cls); if (CO.wing) tal('s.wing'); if (c.cap) tal('s.cap');
+  tal('s.n'); tal('s.ty.' + (c.story ? 'story' : c.front ? 'front' : c.type)); tal('s.bi.' + c.biome); tal('s.h.' + EV.tod.key); tal('s.c.' + player.stats.cls); if (CO.wing) tal('s.wing'); if (c.cap) tal('s.cap');
   if (c.cok === 'joint') tal('s.co'); else if (c.cok === 'sub') tal('s.sub');
 }
 /* once a frame from updateField, so only while the sortie is really being flown */
@@ -4269,7 +4374,7 @@ function talSettle(c, ok, D, own) {
   /* a sortie lost on the company's own account (the shakedown) is no failure on the books, so it is none here */
   const t = TALLY.f.t || 0; if (ok) tal('s.won'); else if (!own) { tal('s.lost'); if (MS.abort) tal('s.quit'); } if (P.dead) tal('s.dead'); talMax('s.long', t);
   if (ok) {
-    tal('s.tw.' + (c.story ? 'story' : c.type)); tal('s.d.' + clamp(c.diff | 0, 1, 5)); if (t > 1) talMin('s.fast', t); if (c.story) tal(STORY[c.story].main ? 's.camp' : 's.ch');
+    tal('s.tw.' + (c.story ? 'story' : c.front ? 'front' : c.type)); tal('s.d.' + clamp(c.diff | 0, 1, 5)); if (t > 1) talMin('s.fast', t); if (c.story) tal(STORY[c.story].main ? 's.camp' : 's.ch');
     const a = clamp(P.armor / P.max, 0, 1); if (a > .999 && !Object.keys(P.lost || {}).length) tal('s.clean'); else if (a < .1) tal('s.thin');
   }
   tal('s.obj', MS.obj.filter(o => o.st === 1).length); tal('s.bonus', MS.bonus.filter(b => b[1] > 0).length);
@@ -4314,6 +4419,7 @@ const TAL_DEF = [
     ['s.n', 'SORTIES FLOWN ON CONTRACT', 'n', 1], ['s.won', 'CONTRACTS WON', 'n', 1], ['s.lost', 'CONTRACTS LOST', 'n', 1], ['s.quit', 'CONTRACTS ABANDONED', 'n'],
     [N => (N['s.won'] || 0) + (N['s.lost'] || 0) ? (N['s.won'] || 0) / ((N['s.won'] || 0) + (N['s.lost'] || 0)) : null, 'CONTRACT WIN RATE', 'p'],
     ['s.t', 'TIME ON CONTRACT', 't', 1], ['s.long', 'LONGEST SORTIE', 't'], ['s.fast', 'FASTEST WIN', 't'], ['s.clean', 'WINS WITHOUT A SCRATCH', 'n'], ['s.thin', 'WINS ON UNDER A TENTH OF HER ARMOUR', 'n'],
+    ['s.ty.front', 'FRONTIER SORTIES FLOWN', 'n'], ['s.tw.front', 'FRONTIER SORTIES WON', 'n'], ['s.ace', 'SECTOR COMMANDERS BEATEN', 'n'], ['s.sweep', 'NINE-STAR OPERATIONS', 'n'], ['s.tier', 'HIGHEST FRONTIER TIER CLEARED', 'n'], ['s.bounty', 'FACTORY BOUNTIES CLAIMED', 'n'],
     ['s.dead', 'MACHINES SHOT OUT FROM UNDER YOU', 'n', 1], ['s.wing', 'SORTIES WITH A WINGMAN', 'n'], ['s.co', 'SORTIES BESIDE ANOTHER COMPANY', 'n'], ['s.sub', 'SUBCONTRACTS FLOWN', 'n'], ['s.cap', 'WEIGHT-LIMITED CONTRACTS FLOWN', 'n'],
     ['s.c.LIGHT', 'SORTIES IN A LIGHT MACHINE', 'n'], ['s.c.MEDIUM', 'SORTIES IN A MEDIUM MACHINE', 'n'], ['s.c.HEAVY', 'SORTIES IN A HEAVY MACHINE', 'n'], ['s.c.ASSAULT', 'SORTIES IN AN ASSAULT MACHINE', 'n'],
     ['s.ch', 'STORY CHAPTERS WON', 'n'], ['s.camp', 'CAMPAIGN CHAPTERS WON', 'n'], ['s.obj', 'OBJECTIVES COMPLETED', 'n'], ['s.bonus', 'BONUSES EARNED', 'n'],
@@ -4917,7 +5023,7 @@ async function switchBay(i) {
   setGang(1); busy = false; mechName = bayTitle(); setStatus(has ? 'STAND READY — ' + mechName : `BAY ${i + 1} EMPTY — BUILD FROM STORES`); yardChanged(); refreshUI();
 }
 function deployLabel(rd = mechReady(player.cfg, CO.active && CO.active.biome, CO.active)) { const b = $('btnDeploy'), arm = rd.ok && HG.armT > T; b.textContent = !rd.ok ? 'NOT READY' : arm ? 'CONFIRM LAUNCH' : CO.active ? 'LAUNCH CONTRACT' : 'LAUNCH FIELD TEST'; b.classList.toggle('no', !rd.ok); b.classList.toggle('arm', arm); }
-const randomConfig = () => { const c = { paint: Math.floor(rand(PAINTS.length)) }; for (const s of SLOTS) c[s] = pick(Object.keys(PARTS[CAT[s]])); return c; };
+const randomConfig = () => { const c = { paint: Math.floor(rand(FRONT.paint)) }; for (const s of SLOTS) c[s] = pick(Object.keys(PARTS[CAT[s]])); return c; };
 function paintMech(i) {
   if (busy) return; player.setPaint(i); const p = new THREE.Color(PAINTS[i].pri); sfx.play('steam');
   for (let k = 0; k < 36; k++) { const a = rand(TAU), r = rand(3, 6); HG.fx.smoke.emit(Math.sin(a) * r, rand(2, player.height), Math.cos(a) * r, -Math.sin(a) * 2, rand(-.3, .6), -Math.cos(a) * 2, rand(.32, .76), rand(1.1, 2.7), p.r, p.g, p.b, .24, 0, 1.5, 1.5); }
@@ -5960,11 +6066,12 @@ function shFlash(e) {
 function damage(e, dmg, at, owner, zone) {
   if (e === PE) {
     if (P.dead || MS.over || kcamSafe()) return;   /* (nor while the kill camera has the view: 185_kill_cam.js) */ let d = dmg * .24;
+    if (P.front) d *= P.front.guard * (MS.t < P.front.cover ? .7 : 1) * (P.front.rig === 6 && MS.t < P.front.until ? .3 : 1);
     if (P.sh > 0) { const a = Math.min(P.sh, d); P.sh -= a; d -= a; shFlash(PE); tal('d.sh', a); } P.shT = 5; if (d <= .001) return sfx.play('shield', .6);
     if (zone && P.zones) d *= zoneTake(PE, zone, d, owner);
     P.armor -= d; tal('d.h'); tal('d.n', d); talMax('d.big', d); P.shake = Math.min(1.5, P.shake + dmg * .03); $('dmg').style.opacity = .7; sfx.play('hit'); if (P.armor <= 0) playerLost(); return;
   }
-  if (e.dead || e.inv) return; let d = dmg * (e.team === 0 ? .5 : 1); e.alert = true; if (owner === 0) e.hitP = 6;
+  if (e.dead || e.inv) return; let d = dmg * (e.team === 0 ? .5 : 1); e.alert = true; if (owner === 0) { e.hitP = 6; d = frontDamage(e, d); }
   let sh = 0; if (e.sh > 0) { sh = Math.min(e.sh, d); e.sh -= sh; d -= sh; shFlash(e); } if (e.shMax) e.shT = 5; if (owner === 0 && talBy) talDealt(e, d, sh); if (d <= .001) return;
   if (zone && e.zones && e.team === 1 && !e.nz) d *= zoneTake(e, zone, d, owner);
   e.hp -= d; if (at) sparks(FD.fx, at, 8, 7); if (e.hp <= 0) killEnt(e, owner);
@@ -7337,12 +7444,13 @@ function fieldFx(dt, t) {
   }
 }
 function updateField(dt, t) {
+  const rig = P.front && MS.t < P.front.until ? P.front.rig : -1;
   const st = player.stats, K = keys, ctl = !P.dead && P.shut <= 0;
   let trn = ctl ? (K.KeyA ? 1 : 0) - (K.KeyD ? 1 : 0) : 0; if (trn) P.center = false;
   if (P.center && ctl) { if (Math.abs(P.twist) < .04) P.center = false; else trn = clamp(P.twist * 4, -1, 1); }
   const thr = ctl ? (K.KeyW ? 1 : 0) - (K.KeyS ? .6 : 0) : 0, sprint = thr > 0 && (K.ShiftLeft || K.ShiftRight) && !P.lost.legs;
   const dyaw = trn * st.turn * dt * (P.air ? .4 : 1); P.yaw += dyaw; P.twist -= dyaw; P.twist = st.twist < 3 ? clamp(P.twist, -st.twist, st.twist) : angDiff(0, P.twist);
-  const wade = !P.air && EV.B.liq === 'water' && P.pos.y < EV.wl - 2.5, top = st.speed * RUN * (P.carry ? .88 : 1) * (wade ? .7 : 1) * (P.lost.legs ? .3 : 1);
+  const wade = !P.air && EV.B.liq === 'water' && P.pos.y < EV.wl - 2.5, top = st.speed * RUN * (P.front?.speed || 1) * (rig === 0 ? 1.55 : rig === 6 ? .5 : 1) * (P.carry ? .88 : 1) * (wade ? .7 : 1) * (P.lost.legs ? .3 : 1);
   P.v = damp(P.v, thr * top * (sprint ? 1.45 : 1), P.air ? .25 : 1.7, dt); if (sprint) P.heat += SPRINT_K.heat * (st.fx === 'boost' ? .67 : 1) * dt;
   const step = P.v * dt, nx = P.pos.x + Math.sin(P.yaw) * step, nz = P.pos.z + Math.cos(P.yaw) * step;
   if (!P.air && heightAt(nx, nz) - heightAt(P.pos.x, P.pos.z) > Math.abs(step) * 1.2 + .02) P.v *= .6; else { P.pos.x = nx; P.pos.z = nz; }
@@ -7357,7 +7465,8 @@ function updateField(dt, t) {
   else P.pos.y = damp(P.pos.y, ground, 14, dt);
   stompTick(dt);
   /* heat + shutdown */
-  P.heat = Math.max(0, P.heat - st.cool * FD.coolK * (P.coolK || 1) * dt * (P.shut > 0 ? 2 : sprint ? SPRINT_K.shed : 1));
+  const groundHeat = P.front?.p?.laws.includes(3) && Math.abs(P.v) < 1;
+  P.heat = Math.max(0, P.heat - st.cool * FD.coolK * (groundHeat ? .55 : 1) * (P.front?.cool || 1) * (P.coolK || 1) * dt * (P.shut > 0 ? 2 : sprint ? SPRINT_K.shed : 1));
   if (P.buzz && !P.dead) { P.twist += (Math.sin(t * .83) + Math.sin(t * 1.37 + 1)) * .055 * P.buzz * dt; P.pitch = clamp(P.pitch + Math.sin(t * 1.1 + 2) * .04 * P.buzz * dt, -.38, .5); }
   if (EV.wl != null && !P.air && !P.dead && P.pos.y < EV.wl - .6) { if (EV.B.liq === 'lava') { P.heat += 26 * dt; P.armor -= 5 * dt; tal('m.lava', dt); tal('d.lava', 5 * dt); tal('h.lava', 26 * dt); if (Math.random() < .3) { _v.copy(P.pos); _v.y = EV.wl; sparks(FD.fx, _v, 2, 5, 5, 1.6, .3); } if (P.armor <= 0) playerLost(); } else P.heat = Math.max(0, P.heat - 9 * dt); }
   if (P.shMax && (P.shT -= dt) < 0 && P.sh < P.shMax) P.sh = Math.min(P.shMax, P.sh + P.shMax * .2 * dt);
@@ -7386,7 +7495,7 @@ function updateField(dt, t) {
   /* weapons */
   for (const [k, on] of [['armL', P.md[0]], ['armR', P.md[2]], ['back', K.KeyF]]) {
     P.cd[k] = Math.max(0, P.cd[k] - dt); const w = wepOf(k); if (!w || !on || !ctl || !locked || P.cd[k] > 0 || P.lost[k]) continue;
-    fire(player, k, w, P.aim, 0, (hit.ent && hit.ent.team === 1 ? hit.ent : null) || nearestToAim()); P.cd[k] = w.cd; P.heat += w.heat; P.shake += w.cd < .2 ? (w.type === 'bullet' ? .03 : .012) : w.type === 'melee' ? .05 : .12;
+    fire(player, k, w, P.aim, 0, (hit.ent && hit.ent.team === 1 ? hit.ent : null) || nearestToAim()); P.cd[k] = w.cd * (P.front?.reload || 1) * (rig === 4 ? .5 : 1); P.heat += w.heat; P.shake += w.cd < .2 ? (w.type === 'bullet' ? .03 : .012) : w.type === 'melee' ? .05 : .12;
   }
   retarget(); fieldUnits(dt, t);
   updateMission(dt); fieldFx(dt, t);
@@ -7395,7 +7504,7 @@ function updateField(dt, t) {
   FD.fx.spark.update(dt); FD.fx.smoke.update(dt);
   /* HUD */
   const pct = v => clamp(v, 0, 1) * 100 + '%';
-  gA.b.style.width = pct(P.armor / P.max); gA.em.textContent = Math.max(0, P.armor).toFixed(0) + (P.shMax ? ' +' + P.sh.toFixed(0) : '');
+  gA.b.style.width = pct(P.armor / P.max); gA.em.textContent = Math.max(0, P.armor).toFixed(0) + (P.shMax || P.sh > 0 ? ' +' + P.sh.toFixed(0) : '');
   if ((P.zdT = (P.zdT || 0) - dt) < 0) { P.zdT = .2; for (const [k, id] of ZD_IDS) { const el = $(id), s = k === 'torso' ? { hp: P.armor, max: P.max } : P.zones[k], c = !s ? 'zq4' : s.hp <= 0 ? 'zq3' : s.hp < s.max * .34 ? 'zq2' : s.hp < s.max * .67 ? 'zq1' : ''; if (el.className !== c) el.className = c; } } gH.b.style.width = pct(P.heat / 100); gH.em.textContent = P.shut > 0 ? 'SHUT' : P.heat.toFixed(0) + '%';
   gJ.b.style.width = st.jets ? pct(P.fuel) : '0%'; gJ.em.textContent = st.jets ? (P.fuel * 100).toFixed(0) + '%' : 'N/A'; gS.b.style.width = pct(Math.abs(P.v) / (st.speed * RUN * 1.45)); gS.em.textContent = (Math.abs(P.v) * 3.6).toFixed(0) + ' kph';
   for (const r of wepRows) r.b.style.width = pct(1 - P.cd[r.k] / r.w.cd);
@@ -7615,7 +7724,7 @@ function setObj(id, text, st = 0, opt) {
   if (typeof text === 'function') o.fn = text; else if (text != null) { o.text = text; o.fn = null; } if (st === 1 && o.st !== 1) sfx.play('ok'); o.st = st; if (opt !== undefined) o.opt = opt; MS.dirty = true; return o;
 }
 const objSt = id => (MS.obj.find(o => o.id === id) || {}).st;
-function drawObjs() { $('objList').innerHTML = MS.obj.map(o => `<div class="ob s${o.st}${o.opt ? ' op' : ''}">${'▢✔✖—'[o.st]} ${o.fn ? o.fn() : o.text}${o.opt && o.st === 0 ? ' <em>OPTIONAL</em>' : ''}</div>`).join(''); const m = Math.floor(MS.t / 60); $('msClock').textContent = `T+${String(m).padStart(2, '0')}:${String(Math.floor(MS.t % 60)).padStart(2, '0')}`; }
+function drawObjs() { frontHud(); $('objList').innerHTML = MS.obj.map(o => `<div class="ob s${o.st}${o.opt ? ' op' : ''}">${'▢✔✖—'[o.st]} ${o.fn ? o.fn() : o.text}${o.opt && o.st === 0 ? ' <em>OPTIONAL</em>' : ''}</div>`).join(''); const m = Math.floor(MS.t / 60); $('msClock').textContent = `T+${String(m).padStart(2, '0')}:${String(Math.floor(MS.t % 60)).padStart(2, '0')}`; }
 /* nav markers: pos is a Vector3 or a live unit */
 function nav(id, pos, label, col = '#ffb21a') { unnav(id); MS.navs.push({ id, pos, label, col }); }
 function unnav(id) { const i = MS.navs.findIndex(n => n.id === id); if (i >= 0) MS.navs.splice(i, 1); }
@@ -7674,10 +7783,10 @@ function beginMission(c) {
     LZ: gpos(...lz), A: gpos(...A), B: gpos(...B), C: gpos(...C), foePaint: FAC[c.foe].paint, allyPaint: FAC[c.emp].paint, ops: CREW.xo, hnd: c.contact, foe: mkChar(c.seed + 5, FAC[c.foe].short + ' COMMANDER', FAC[c.foe].col, 'Maj.') });
   MS.W = Wk ? gpos(...Wk) : null; commReset(); if (ST) ST.ready(MS);
   P.pos.copy(MS.LZ).add(_v.set(-Math.sin(a) * 50, 0, -Math.cos(a) * 50)); P.pos.y = heightAt(P.pos.x, P.pos.z); P.yaw = Math.atan2(A[0] - P.pos.x, A[1] - P.pos.z); shipProp(MS.LZ, a);
-  $('msTitle').textContent = (ST ? `${STORY[c.story].name} · ${c.title}` : `${TYPES[c.type].name} — ${c.site}`).toUpperCase();
+  $('msTitle').textContent = (ST ? `${STORY[c.story].name} · ${c.title}` : c.front ? c.title : `${TYPES[c.type].name} — ${c.site}`).toUpperCase();
   const go = f => Promise.resolve().then(() => f(MS)).catch(e => console.error('mission script', e));
   if (CO.wing && !(ST && MS.H.solo)) { const w = CO.wing, e = mkMech(P.pos.x + 14, P.pos.z + 6, w.cfg ? { ...w.cfg } : w.p === PILOTS[0] && stFlag('derby.mag') ? { ...ST_MAGPIE, paint: player.cfg.paint } : { ...PRESETS[w.mech], paint: player.cfg.paint }, 0, { ai: 'follow', name: w.ch.name, skill: w.skill || 1.25, hpK: w.hpK || 1.5, yaw: P.yaw }); MS.wing = e; e.onKill = () => { say(MS.ops, `${w.ch.first}'s mech is down. The pilot got out. We'll recover them.`); note(`${w.ch.name} was shot down.`); CO.wingDown = true; }; go(async () => { await after(4); chatter(w.ch, pick(['On your wing. Ready when you are.', 'Formed up. Call your targets.', 'All green here. After you, boss.'])); }); } else MS.wing = null;
-  go(ST ? ST.run : MISSIONS[c.type]); for (const t of c.twists) if (TWISTS[t]) go(TWISTS[t]);
+  go(ST ? ST.run : c.front ? frontMission : MISSIONS[c.type]); for (const t of c.twists) if (TWISTS[t]) go(TWISTS[t]);
   if (c.cok === 'joint' && RIV[c.co]) go(rivJoint); if (c.cok === 'sub' && RIV[c.co]) go(async () => { await after(7); say(RIV[c.co].ch, RIVL[c.co].subHi); });
 }
 
@@ -8434,6 +8543,217 @@ function tickClock(dt) {
   if (shopRoll()) { news('The quartermaster has posted new stock on the market.'); saveCO(); if (ST.open) storesDraw(); }
 }
 const NEXT = { strike: ['garrison', 'They are coming back for what you burned. '], garrison: ['strike', 'Time to hit back while they regroup. '], escort: ['recovery', 'One of ours never made it home. '], headhunt: ['recon', 'With their ace gone, we want to see what is left. '], recon: ['strike', 'Your scans found something worth destroying. '], recovery: ['escort', 'The package has to move, and it cannot fly. '] };
+/* ============ THE FRONTIER: COMPANY RECORD, OPERATIONS AND FIELD RIGS ============ */
+/* Two independent fronts. A company can put either down between drops, even in the
+   middle of a week. The seed owns the geography and cast, the save owns the decisions. */
+const FRONT = {
+  paint: 12,
+  classes: ['LIGHT', 'MEDIUM', 'HEAVY', 'ASSAULT'],
+  arms: ['ENERGY', 'BALLISTIC', 'MISSILE', 'MELEE', 'INCENDIARY'],
+  /* Each family teaches a technique that can be carried over to a different build. */
+  drills: [
+    ['Crossfire', 'Alternate weapon families on one target within 2 seconds for +25% damage.'],
+    ['Deadeye', 'Hits beyond 165 m deal +22% damage.'],
+    ['Scrambler', 'Score a hit while sprinting to take 30% less damage for 4 seconds.'],
+    ['Infighter', 'Deal +30% damage inside 55 m.'],
+    ['Heat pump', 'Hits above 65 heat return 1 second of rig recharge, once per second.'],
+  ],
+  laws: [
+    ['Ion tide', 'A pulse marks your position every 23 seconds. Get outside its ring.'],
+    ['Close quarters', 'Mobile enemies take 40% less damage beyond 135 m.'],
+    ['Open circuit', 'Both sides deal 35% more damage.'],
+    ['Hot ground', 'Cooling drops by 45% while standing still.'],
+    ['Pursuit', 'Flanking patrols at 35 and 80 seconds.'],
+    ['Flux', 'Every 15 seconds, change weapon families or give up 35% damage for the next 15.'],
+  ],
+  sites: [
+    { name: 'Skyhook', type: 'recon', tag: 'RELAY RUN', brief: 'Tag the three uplinks in any order, then race back to the ship before the broadcast ends.', asset: 'Fighter cover', gain: '20% more road speed', hint: 'Fast legs and a cool sprint' },
+    { name: 'Cold Forge', type: 'strike', tag: 'TWIN REACTORS', brief: 'Crack both reactors within 24 seconds of each other. Soften them first or split the distance and shoot from the ridge.', asset: 'Repair crews', gain: '25% faster cooling', hint: 'Reach or burst damage' },
+    { name: 'Redoubt', type: 'garrison', tag: 'HOLD THE LINE', brief: 'Stay in the relay circle for a minute under attack. Leaving pauses the upload. Shooting from outside still works.', asset: 'Fortified gun line', gain: '15% less incoming damage', hint: 'Armour and sustained fire' },
+    { name: 'Switchyard', type: 'recovery', tag: 'POWER THEFT', brief: 'Lift two batteries from opposite ends of the grid. Carry them to the receiver one at a time. Each pickup draws pursuit.', asset: 'Shield bank', gain: '20% extra starting shield', hint: 'Mobility under fire' },
+    { name: 'Wolf Den', type: 'headhunt', tag: 'HUNTER PAIR', brief: 'Two hunters share a link. Take either down and the survivor accelerates. Divide your fire or risk the chase.', asset: 'A second ace', gain: '15% faster reloads', hint: 'Precision and component hits' },
+    { name: 'Glasshouse', type: 'strike', tag: 'SIGNAL BREACH', brief: 'A jammer shields the command post. Hold either outer ring to open a firing window. Breach again if it closes.', asset: 'Jammer screen', gain: 'Enemy adaptation cancelled', hint: 'Long range and a clear firing lane' },
+  ],
+  aces: [
+    ['SAINT', 17, 'Bastion', 'Raises a second shield at half hull.'],
+    ['HARRIER', 18, 'Pack leader', 'Calls two flankers as soon as you close.'],
+    ['FURNACE', 11, 'Heat bloom', 'Heat surges within 85 m. Keep moving out of reach.'],
+    ['BELL', 12, 'Static field', 'Repeated pulses disrupt nearby fire control. Back off on the warning.'],
+    ['VANDAL', 19, 'Redline', 'Doubles pace below half hull. Take out the legs early.'],
+    ['ORACLE', 13, 'Relay link', 'Repairs until you break the marked relay.'],
+  ],
+  hail: [
+    'Let me guess. You packed enough for one shield.',
+    'I brought friends. Try to keep up.',
+    'Come closer, Commander. The air is lovely in here.',
+    'Hear that? That is the warning. There is only one.',
+    'I had the brakes taken out. Never used them.',
+    'Someone on that ridge is going to keep putting me back together.',
+  ],
+  rigs: [
+    ['Slipstream', 'Surge forward at +55% speed for 7 seconds. Full jump fuel.', 28],
+    ['Ghost wire', 'Stall hostile units within 125 m for 4 seconds.', 40],
+    ['Cold start', 'Vent all heat and restart a shut-down reactor.', 38],
+    ['Field surgeon', 'Restore broken parts and 12% of your armour.', 75],
+    ['Afterburn', 'Halve reload times for 6 seconds. Watch your heat.', 35],
+    ['Shock front', 'Stagger and hit nearby hostiles for 120 inside 55 m.', 42],
+    ['Anchor', 'Brace for 9 seconds. Take 70% less damage at half speed.', 39],
+    ['Reserve lance', 'Call in a friendly Warden once per sortie.', 0],
+  ],
+};
+const frontCount = b => (b & 1) + ((b >> 1) & 1) + ((b >> 2) & 1);
+const frontStars = i => Object.keys(CO.front.badges).reduce((n, k) => n + (itemInfo(k).wclass === FRONT.arms[i] ? frontCount(CO.front.badges[k]) : 0), 0);
+const frontDay = () => Math.floor(Date.now() / 86400000);
+const frontWeek = () => Math.floor((frontDay() + 3) / 7);
+const frontRun = seed => ({ seed, path: [], score: 0, losses: 0, seconds: 0, classes: [], medals: 0 });
+const frontSeed = n => (Math.imul(CO.seed, 7919) ^ Math.imul(n, 104729)) >>> 0;
+const frontWeekly = w => Math.imul(w, 2654435761) >>> 0;
+/* A company with an established record can skip the early tiers. */
+const frontCeiling = clears => Math.min(12, 1 + clears + Math.min(4, Math.floor(CO.done / 3)));
+const frontNum = n => Number.isFinite(n) ? clamp(Math.floor(n), 0, 1e9) : 0;
+function frontLoad(s) {
+  const z = s?.front || {}, num = frontNum, list = (a, choices) => choices.map((_, i) => num(a?.[i]));
+  const restore = (v, seed) => {
+    const r = frontRun(seed);
+    if (!Array.isArray(v?.path)) return r;
+    r.path = [...new Set(v.path.filter(i => [0, 1, 2].includes(i)))].slice(0, 2);
+    r.classes = FRONT.classes.filter(k => Array.isArray(v.classes) && v.classes.includes(k)).slice(0, r.path.length);
+    for (const k of ['score', 'losses', 'seconds', 'medals']) r[k] = num(v[k]);
+    return r;
+  };
+  const clears = num(z.clears), week = Math.min(frontWeek(), num(z.week) || frontWeek());
+  const f = CO.front = {
+    clears, week, tour: restore(z.tour, frontSeed(clears)), weekly: restore(z.weekly, frontWeekly(week)),
+    weekTime: num(z.weekTime), weekWon: !!z.weekWon, marks: num(z.marks), wins: list(z.wins, FRONT.classes), ace: list(z.ace, FRONT.aces), best: list(z.best, FRONT.aces),
+    rig: -1, built: num(z.built) & 255, daily: num(z.daily), weeks: num(z.weeks), record: num(z.record), high: num(z.high),
+    seen: FRONT.arms.includes(z.seen) ? z.seen : '', repeat: Math.min(2, num(z.repeat)),
+    focus: z.focus === 'weekly' ? 'weekly' : 'tour', tier: Math.max(1, Math.min(frontCeiling(clears), num(z.tier) || frontCeiling(clears))),
+  };
+  f.badges = {};
+  for (const k of allItemKeys()) if (itemInfo(k).wclass && num(z.badges?.[k])) f.badges[k] = num(z.badges[k]) & 7;
+  f.drill = Number.isInteger(z.drill) && FRONT.drills[z.drill] && frontStars(z.drill) >= 5 ? z.drill : -1;
+  if (Number.isInteger(z.rig) && FRONT.rigs[z.rig] && f.built & (1 << z.rig)) f.rig = z.rig;
+  if (!CO.active && !tutLock() && ['tour', 'weekly'].includes(z.signed) && frontOpen(f[z.signed], z.target)) {
+    CO.active = frontContract(z.signed, z.target);
+  }
+}
+function frontSave() {
+  const c = CO.active;
+  return { ...CO.front, signed: c?.front, target: c?.target };
+}
+const frontOpen = (r, i) => r.path.length === 2 ? i === 3 : [0, 1, 2].includes(i) && !r.path.includes(i);
+const frontReady = () => !tutLock();
+const frontRank = mode => mode === 'weekly' ? 4 : CO.front.tier;
+const frontOrder = day => FRONT.classes[(day + 1) % 4];
+const frontMark = (i, f = CO.front) => ({ cls: FRONT.classes[i >> 1], wins: i % 2 ? 5 : 1, marks: i % 2 ? 10 : 3, cost: i % 2 ? 245000 : 72000, n: f.wins[i >> 1] });
+function frontPlan(mode) {
+  const f = CO.front, r = f[mode], R = mulberry(r.seed), roll = a => a[Math.floor(R() * a.length)];
+  const draw = a => a.splice(Math.floor(R() * a.length), 1)[0];
+  const names = ['SABLE', 'TALON', 'IRON', 'CINDER', 'DRIFT', 'COBALT', 'ONYX', 'ASH', 'WINTER', 'CHROME'];
+  const op = roll(names) + ' ' + roll(['REEF', 'CROWN', 'SPEAR', 'VALE', 'GATE', 'STAR', 'FALL', 'DUST', 'TIDE']);
+  const foe = roll([...EMPS, 'maw']), emp = roll(EMPS.filter(e => e !== foe)), pool = [...BIOME_KEYS], sites = FRONT.sites.map((_, i) => i), roles = [...FRONT.classes];
+  /* All six ace liveries are reachable in the first six sectors. Later circuits reshuffle. */
+  const turn = mode === 'weekly' ? f.week : f.clears;
+  const ace = (turn + (mode === 'weekly' ? 3 : Math.abs(CO.seed) % 6) + Math.floor(turn / 6)) % 6;
+  const nodes = Array.from({ length: 4 }, (_, i) => ({
+    site: i === 3 ? -1 : draw(sites), biome: draw(pool), tod: roll(['day', 'night', 'dawn', 'dusk']), role: draw(roles), seed: Math.floor(R() * 1e6),
+  }));
+  const tier = frontRank(mode), options = FRONT.laws.map((_, i) => i);
+  const laws = Array.from({ length: tier < 2 ? 0 : tier < 6 ? 1 : tier < 10 ? 2 : 3 }, () => draw(options));
+  return { r, nodes, ace, emp, foe, op, tier, laws, held: r.path.map(i => nodes[i].site), left: nodes.filter((n, i) => i < 3 && !r.path.includes(i)).map(n => n.site) };
+}
+function frontContract(mode, target) {
+  const p = frontPlan(mode), n = p.nodes[target], boss = target === 3, a = FRONT.aces[p.ace], site = FRONT.sites[n.site];
+  const type = boss ? 'headhunt' : site.type, diff = clamp(2 + Math.ceil(p.tier / 2) + (boss ? 1 : 0), 3, 5);
+  const title = boss ? a[0] + ' · ' + PRESETS[a[1]].name : site.tag, biome = n.biome;
+  const brief = boss ? `Bring down ${a[0]}. ${a[3]} Support still active — ${FRONT.sites[p.left[0]].asset.toLowerCase()}.` : site.brief;
+  return { front: mode, target, type, diff, title, biome, emp: p.emp, foe: p.foe, op: p.op, seed: n.seed, tod: n.tod, mood: n.seed % 2,
+    site: boss ? a[0] : site.name, pay: (boss ? 175000 : 95000) + 15000 * Math.min(p.tier, 12), salv: boss ? 40 : 25,
+    objective: brief, brief: [brief, ...p.laws.map(i => FRONT.laws[i].join(' — '))].join(' '), persona: 'clerk', contact: mkChar(n.seed + 1, FAC[p.emp].short + ' FIELD OFFICE'), plot: TYPES[type].plots[0], twists: [], intel: [], cap: 0 };
+}
+/* Countermeasures are learned from damage actually dealt. They apply only to
+   hostile mobile units. A different family, a wingman or a stomp gets through. */
+function frontAdapt(c) {
+  if (!c || c.story || !CO.front.seen || (!c.front && c.diff < 4)) return '';
+  if (c.front && frontPlan(c.front).held.includes(5)) return '';
+  return CO.front.seen;
+}
+const frontResist = () => CO.front.repeat >= 2 ? 45 : 30;
+/* A manufacturer's bounty on regular jobs is posted before fitting. Draw the
+   offer from the contract seed, so shopping or reloading can't reroll it. */
+function frontBounty(c) {
+  if (!c || c.front || c.story || CO.done < 3) return null;
+  const k = Math.abs(c.seed | 0), family = FRONT.arms[k % FRONT.arms.length];
+  const pool = ARM_FAM.filter(a => a[1] > 1);
+  const prize = 'arm.' + pool[Math.floor(k / 17) % pool.length][0];
+  const reach = k % 4, count = 120 + 20 * c.diff;
+  const text = [`Deal ${count} ${family.toLowerCase()} damage`, `Land ${count} damage beyond 140 m`,
+    `Land ${count} damage inside 65 m`, `Deal 80 damage each with two families`][reach];
+  return { text, prize, met: s => [(s.hits[family] || 0) >= count, s.long >= count, s.close >= count, Object.values(s.hits).filter(v => v >= 80).length >= 2][reach] };
+}
+function frontSettle(D, add) {
+  const { c, ok, fig } = D, f = CO.front, state = MS.v.front, cls = player.stats.cls, ci = FRONT.classes.indexOf(cls);
+  if (!state || ci < 0) return;
+  const lines = [], p = c.front && frontPlan(c.front), r = p && p.r, boss = c.target === 3;
+  if (r) r.seconds += Math.ceil(fig.t);
+  if (!ok) {
+    if (p) { r.losses++; D.front = `${p.op} is still live. Your captured sites are safe. Retry or change course from FRONTIER.`; }
+    return;
+  }
+  const lead = Object.keys(state.hits).sort((a, b) => state.hits[b] - state.hits[a])[0];
+  if (lead) { f.repeat = f.seen === lead ? 2 : 1; f.seen = lead; }
+  let marks = c.front ? 2 : 1;
+  if (state.bounty?.met(state)) {
+    invAdd(state.bounty.prize, 1); marks++; tal('s.bounty');
+    lines.push(`Factory bounty delivered to stores — ${itemInfo(state.bounty.prize).name}.`);
+  }
+  /* Badges are independent, earned with the weapon itself on a winning sortie.
+     A particularly good commander fight can qualify for all three at once. */
+  for (const [k, dealt] of Object.entries(state.weapons)) {
+    const old = f.badges[k] || 0, it = itemInfo(k), i = FRONT.arms.indexOf(it.wclass);
+    const earned = (dealt >= 100 ? 1 : 0) | (c.diff >= 4 && dealt >= 250 ? 2 : 0) | (state.duel[k] >= 100 ? 4 : 0);
+    if ((earned | old) === old) continue;
+    const before = frontStars(i);
+    f.badges[k] = old | earned;
+    marks += frontCount(earned & ~old);
+    lines.push(`${it.name} · ${frontCount(f.badges[k])}/3 badges.`);
+    if (before < 5 && frontStars(i) >= 5) lines.push(FRONT.drills[i][0] + ' unlocked in Arsenal.');
+  }
+  f.wins[ci]++;
+  if ([1, 5].includes(f.wins[ci])) lines.push(`${FRONT.rigs[ci * 2 + (f.wins[ci] === 5 ? 1 : 0)][0]} is ready to research in the workshop.`);
+  if (state.day > f.daily && cls === frontOrder(state.day)) {
+    f.daily = state.day; marks += 3; add('Daily order · ' + cls, 35000, 'bonus'); lines.push('Daily order filled.');
+  }
+  if (p) {
+    const medals = [cls === p.nodes[c.target].role, !r.classes.includes(cls), fig.armor >= .65].filter(Boolean).length;
+    if (!r.classes.includes(cls)) r.classes.push(cls);
+    D.stars = medals; r.medals += medals; marks += medals;
+    r.score += 1000 + 350 * medals + 100 * p.tier + Math.round(500 * fig.armor) + Math.max(0, 240 - Math.ceil(fig.t)) * 3;
+    if (!boss) {
+      r.path.push(c.target);
+      const site = FRONT.sites[p.nodes[c.target].site];
+      lines.push(`${site.name} secured. ${site.gain} for the rest of ${p.op}. ${medals}/3 stars. ${r.path.length === 2 ? 'The commander is exposed.' : 'Take one more site to expose the commander.'}`);
+    } else {
+      const score = Math.max(0, r.score - 500 * r.losses), weekly = c.front === 'weekly', first = !f.ace[p.ace];
+      const record = score > f.best[p.ace], ace = FRONT.aces[p.ace][0];
+      tal('s.ace'); talMax('s.tier', p.tier); if (r.medals === 9) tal('s.sweep');
+      f.ace[p.ace]++; f.best[p.ace] = Math.max(score, f.best[p.ace]);
+      if (weekly) {
+        if (!f.weekWon) { f.weeks++; f.weekWon = true; marks += 6; }
+        f.weekTime = Math.min(f.weekTime || Infinity, r.seconds);
+        f.high = Math.max(f.high, score); f.record = Math.max(f.record, score);
+        f.weekly = frontRun(frontWeekly(f.week));
+      } else {
+        f.clears++; f.tier = Math.min(12, p.tier + 1); f.tour = frontRun(frontSeed(f.clears));
+      }
+      marks += 4;
+      lines.push(`${ace} down. ${p.op} closed in ${stClock(r.seconds)} with ${r.medals}/9 stars. ${score} points${record ? ' — personal best' : ''}. ${first ? ace + ' paint unlocked in the bay. ' : ''}${weekly ? 'Replay to beat your time and score.' : 'Sector ' + (f.clears + 1) + ' is open.'}`);
+    }
+    news(lines[lines.length - 1]);
+  }
+  D.merit = marks; f.marks += marks;
+  D.front = `+${marks} merit · ${cls} record ${f.wins[ci]} ${f.wins[ci] === 1 ? 'win' : 'wins'}. ${lines.join(' ')}`;
+}
 /* ============ TWO MORE KINDS OF CONTRACT, BUILT ROUND THE BIG THINGS, AND THREE MORE THINGS THAT CAN GO WRONG ON ANY OF THEM ============ */
 Object.assign(TYPES, {
   assault: { name: 'Assault', tag: 'ASL', base: 124000, plots: ['plant', 'twin', 'worm', 'yard'], desc: 'Break a works that builds its own defenders.' },
@@ -8570,17 +8890,297 @@ function settle() {
   if (payer === c.emp && !own) rep(c.emp, Math.round((ok ? 4 + c.diff : MS.abort ? -8 : -5) * (c.cok === 'sub' ? .5 : 1))); if (ok && FAC[c.foe] && c.foe !== 'maw') rep(c.foe, -3); rivSettle(c, ok, D, add, base);
   D.rep = Object.entries(MS.repD).filter(([f, v]) => CO.rep[f] !== undefined && Math.round(v)); for (const [f, v] of D.rep) repAdd(f, v, f === c.emp ? `${ok ? 'completed' : MS.abort ? 'abandoned' : 'failed'} their ${TYPES[c.type].name.toLowerCase()} contract at ${c.site}` : f === c.foe ? `flew against them at ${c.site}` : `the ${TYPES[c.type].name.toLowerCase()} contract at ${c.site}`);
   D.rel = []; for (const [k, L] of Object.entries(MS.relD || {})) if (RIV[k]) for (const [d, why] of L) if (Math.round(d)) { D.rel.push([k, Math.round(d), why]); rivRel(k, Math.round(d), why || `the ${c.site} contract`); }
+  frontSettle(D, add);
   if (c.story) storySettle(c, ok, D, add);
   D.renege = ok && payer === c.emp && c.twists.includes('renege') && base > 0; D.total = L.reduce((s, l) => s + l[1], 0); CO.cb += D.total; if (ok) CO.done++; else if (!own) CO.fails++; talSettle(c, ok, D, own);
   /* the world moves on */
   const was = CO.board.filter(o => !o.story && o !== c); CO.hour += rand(8, 20); while (CO.hour >= 24) { CO.hour -= 24; CO.day++; } dropContract(c);
   if (c.story) news(D.story.news); else news(ok ? `${YARD.name} completed a ${TYPES[c.type].name.toLowerCase()} contract at ${c.site}${payer && payer !== c.emp ? ', though not for the original client' : ''}.` : `${YARD.name} failed a ${FAC[c.emp].short} contract at ${c.site}.`);
   for (const o of CO.board.filter(o => !o.story && Math.random() < .4)) { dropContract(o); news(`${rivOutfit()} took the ${FAC[o.emp].short} job at ${o.site}.`); }
-  if (c.story) { } else if (ok && payer === c.emp && Math.random() < .7) { const [t, pre] = NEXT[c.type]; CO.board.push(genContract({ type: t, emp: c.emp, foe: c.foe, biome: Math.random() < .6 ? c.biome : undefined, pre: `FOLLOW-UP to ${c.site}. ${pre}`, upd: 'FOLLOW-UP' })); }
+  if (c.story || c.front) { } else if (ok && payer === c.emp && Math.random() < .7) { const [t, pre] = NEXT[c.type]; CO.board.push(genContract({ type: t, emp: c.emp, foe: c.foe, biome: Math.random() < .6 ? c.biome : undefined, pre: `FOLLOW-UP to ${c.site}. ${pre}`, upd: 'FOLLOW-UP' })); }
   else if (!ok && Math.random() < .6) CO.board.push(genContract({ type: pick(['strike', 'recovery']), emp: c.foe === 'maw' ? pick(EMPS) : c.foe, foe: c.emp, pre: `${FAC[c.emp].short} took a beating at ${c.site}, and their rivals mean to press it. `, upd: 'OPPORTUNITY' }));
   fillBoard(); drift(); drift(); if (CO.wing && !solo) { if (CO.wingDown) { CO.wing.p.until = now() + 48; if (CO.wing.p.bar) BARSV.pst[CO.wing.p.seed] = { until: CO.wing.p.until }; } CO.wing = null; CO.wingDown = false; }
   { const fresh = CO.board.filter(o => !o.story && !was.includes(o)); D.bd = { gone: was.filter(o => !CO.board.includes(o)).length, fresh: fresh.length, follow: fresh.some(o => o.upd === 'FOLLOW-UP'), opp: fresh.some(o => o.upd === 'OPPORTUNITY') }; }
   saveCO(); return D;
+}
+/* ============ THE FRONTIER: FIELD RIGS, OBJECTIVES AND COMMANDERS ============ */
+function frontLaunch(c) {
+  P.front = null;
+  if (!c || (c.story && STORY[c.story].first)) return;
+  const p = c.front && frontPlan(c.front), held = p?.held || [], adapt = frontAdapt(c);
+  const s = MS.v.front = { day: frontDay(), hits: {}, bounty: frontBounty(c), long: 0, close: 0, weapons: {}, duel: {}, drill: CO.front.drill, adapt, p, rig: CO.front.rig, ready: 0, until: 0, speed: 1, cool: 1, reload: 1, guard: 1 };
+  if (c.story) return;   /* campaign races, duels and set pieces have their own rules */
+  P.front = s;
+  if (s.bounty) {
+    setObj('factoryBonus', s.bounty.text + ' · ' + itemInfo(s.bounty.prize).name, 0, true);
+    stTick(() => {
+      if (MS.over) return false;
+      if (!s.bounty.met(s)) return true;
+      setObj('factoryBonus', 'Factory bounty · finish the job to claim', 1); return false;
+    });
+  }
+  if (held.includes(0)) s.speed = 1.2;
+  if (held.includes(1)) s.cool = 1.25;
+  if (held.includes(2)) s.guard = .85;
+  if (held.includes(3)) { P.sh += P.max * .2; P.shT = 5; }
+  if (held.includes(4)) s.reload = .85;
+  if (p) {
+    s.guard *= 1 + .055 * (p.tier - 1);
+    if (p.laws.includes(2)) s.guard *= 1.35;
+    if (p.laws.includes(0)) {
+      let t = 19, ring;
+      stTick(() => {
+        if (MS.over) return false;
+        if (MS.t < t) return true;
+        if (!ring?.visible) {
+          if (!ring) ring = stRing(P.pos, 32, 0xff5326);
+          else { ring.position.copy(P.pos); ring.position.y = heightAt(P.pos.x, P.pos.z) + .6; ring.visible = true; }
+          msg('ION SURGE — CLEAR THE RED RING', 3.5); t += 4;
+        } else {
+          if (near(ring.position, 32)) stunEnt(PE, 2.8, 1);
+          shockAt(ring.position, 2); ring.visible = false; t += 19;
+        }
+        return true;
+      });
+    }
+    if (p.laws.includes(4)) {
+      let wave = 0;
+      stTick(() => {
+        if (MS.over) return false;
+        if (MS.t >= [35, 80][wave]) { hot1(spawn({ mech: 1, drone: 1, tier: 2 }, ...ringPt(P.pos, 160), 0, 25)); wave++; }
+        return wave < 2;
+      });
+    }
+    if (p.laws.includes(5)) {
+      let t = 15;
+      stTick(() => {
+        if (MS.over) return false;
+        if (MS.t >= t) { s.flux = s.last; t += 15; }
+        return true;
+      });
+    }
+  }
+  /* Veteran clients pay for work in contested airspace. One fast, telegraphed
+     interception on the open board, regardless of how long the contract lasts. */
+  if (!p && c.diff === 5 && CO.done >= 10) {
+    let warned = false;
+    stTick(() => {
+      if (MS.over) return false;
+      if (!warned && MS.t >= 24) { warned = true; chatter(MS.ops, 'A fast patrol just turned back towards you. Watch your flanks.'); }
+      if (MS.t < 34) return true;
+      hot1(spawn({ drone: 2, tank: 1, tier: 2 }, ...ringPt(P.pos, 185), 0, 30));
+      return false;
+    });
+  }
+}
+function frontUse() {
+  const s = P.front;
+  if (!s || !MS.on || MS.over || P.dead || s.rig < 0 || MS.t < s.ready) return;
+  const k = s.rig, [name, , cd] = FRONT.rigs[k];
+  if (k === 0) { s.until = MS.t + 7; P.fuel = 1; }
+  if (k === 1 || k === 5) {
+    const r = k === 1 ? 125 : 55;
+    for (const e of [...FD.ents]) if (e.team === 1 && e.kind !== 'struct' && !e.dead && near(e.pos, r)) {
+      stunEnt(e, k === 1 ? 4 : 1.3, 0); if (k === 5) damage(e, 120, null, 0);
+    }
+    shockAt(P.pos, r / 17);
+  }
+  if (k === 2) { P.heat = P.shut = 0; sfx.play('steam'); }
+  if (k === 3) { zoneMend(); P.armor = Math.min(P.max, P.armor + P.max * .12); }
+  if (k === 4) s.until = MS.t + 6;
+  if (k === 6) s.until = MS.t + 9;
+  if (k === 7) mkMech(...groundSpot(P.pos.x, P.pos.z, 18, 34), { ...PRESETS[1], paint: player.cfg.paint }, 0, { ai: 'follow', name: 'RESERVE', skill: 1.35, minor: true, drop: 38 });
+  s.ready = cd ? MS.t + cd : Infinity; sfx.play('ok'); msg(name.toUpperCase() + ' ONLINE', 2);
+}
+function frontHud() {
+  const s = P.front, out = [];
+  if (s?.p && !MS.over) {
+    const cls = player.stats.cls, stars = +(s.p.nodes[MS.c.target].role === cls) + +!s.p.r.classes.includes(cls) + +(P.armor >= P.max * .65);
+    out.push(`TIER ${s.p.tier} · ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`);
+  }
+  if (s?.adapt) out.push(`${s.adapt} RESIST −${frontResist()}%`);
+  if (s?.flux) out.push(s.flux + ' FLUX −35%');
+  if (s && s.rig >= 0) {
+    const t = s.until > MS.t ? 'ACTIVE ' + Math.ceil(s.until - MS.t) : s.ready === Infinity ? 'SPENT' : MS.t < s.ready ? Math.ceil(s.ready - MS.t) + 's' : 'READY';
+    out.push(`[Q] ${FRONT.rigs[s.rig][0].toUpperCase()} · ${t}`);
+  }
+  $('frontHud').textContent = out.join('  /  ');
+}
+function frontDamage(e, d) {
+  const s = P.front;
+  if (!s || !MS.on || e.team !== 1 || !talMine(talBy)) return d;
+  const fam = itemInfo(talBy).wclass;
+  if (!fam) return d;
+  const mobile = e.kind !== 'struct' && e.kind !== 'turret', range = P.pos.distanceTo(e.pos);
+  if (mobile && fam === s.adapt) d *= 1 - frontResist() / 100;
+  if (s.p) {
+    if (mobile && s.p.laws.includes(1) && range > 135) d *= .6;
+    if (s.p.laws.includes(2)) d *= 1.35;
+    if (fam === s.flux) d *= .65;
+    s.last = fam;
+  }
+  if (s.drill === 0) {
+    if (e.frontFam && e.frontFam !== fam && MS.t - e.frontHit < 2) d *= 1.25;
+    e.frontFam = fam; e.frontHit = MS.t;
+  }
+  if (s.drill === 1 && range > 165) d *= 1.22;
+  if (s.drill === 2 && P.v > player.stats.speed * RUN * 1.06) s.cover = MS.t + 4;
+  if (s.drill === 3 && range < 55) d *= 1.3;
+  if (s.drill === 4 && P.heat > 65 && MS.t >= (s.pump || 0)) { s.ready -= 1; s.pump = MS.t + 1; }
+  const credit = Math.min(d, Math.max(0, e.hp) + (e.sh || 0));
+  if (range > 140) s.long += credit;
+  if (range < 65) s.close += credit;
+  s.hits[fam] = (s.hits[fam] || 0) + credit;
+  s.weapons[talBy] = (s.weapons[talBy] || 0) + credit;
+  if (e === s.commander) s.duel[talBy] = (s.duel[talBy] || 0) + credit;
+  return d;
+}
+/* The contract generator owns the three clear landing pads, ship and weather.
+   Here even a fast pilot can choose when and where to commit to a fight. */
+async function frontMission(ms) {
+  const { A, B, C, c } = ms, plan = ms.v.front.p, tier = Math.min(12, plan.tier), n = plan.nodes[c.target], job = n.site;
+  const hard = tier >= 4, elite = tier >= 7;
+  const opts = { skill: 1.12 + tier * .07, hpK: 1 + tier * .055 };
+  const pack = (pt, spec, guard) => {
+    const group = spawn({ tier: hard ? 2 : 1, ...spec }, pt.x, pt.z, 19, 44, 1, { ...opts, ai: guard ? 'guard' : 'hunt' });
+    return guard ? group : hot1(group);
+  };
+  const pursuit = pt => pack(gpos(...ringPt(pt, 165)), { tank: 1, drone: hard ? 2 : 1, mech: elite ? 1 : 0 });
+  const mark = (id, p, label, radius) => { nav(id, p, label); stBeacon(p); stRing(p, radius); };
+  const ace = (p, i, name, scale) => {
+    const e = mkMech(p.x, p.z, { ...PRESETS[i], paint: c.target === 3 ? FRONT.paint + plan.ace : ms.foePaint }, 1, { ...opts, name, hpK: opts.hpK * scale });
+    e.alert = true; return e;
+  };
+  const step = () => after(.15);
+  const status = e => Math.max(0, Math.ceil(e.hp / e.max * 100)) + '%';
+  say(ms.ops, `Operation ${c.op}. ${c.brief}`);
+  if (c.target === 3) {
+    const [name, id] = FRONT.aces[plan.ace], support = plan.left[0];
+    const boss = ace(A, id, name, 2.1 + .11 * tier);
+    ms.v.front.commander = boss;
+    const rival = { ...mkChar(813 + plan.ace, 'SECTOR COMMAND', '#ff7645'), name }; fieldWho(rival, boss);
+    const again = CO.front.ace[plan.ace] && c.front === 'tour';
+    if (again) boss.skill += .18;
+    chatter(rival, (again ? 'Back for another round, Commander? ' : '') + FRONT.hail[plan.ace]);
+    const relay = plan.ace === 5 ? mkStruct('comm', B.x, B.z, 1, { name: 'REPAIR RELAY' }) : null;
+    if (relay) { nav('link', relay, 'REPAIRS', '#7fe7ff'); relay.onKill = () => unnav('link'); }
+    if (support === 0) pack(A, { drone: hard ? 5 : 3 });
+    if (support === 2) pack(A, { turret: 4, tank: 2 }, true);
+    if (support === 3) boss.sh = (boss.sh || 0) + boss.max * .65;
+    if (support === 4) ace(B, 10, 'SECOND', 1.15);
+    if (support === 5) { ms.jam = true; const g = mkStruct('comm', C.x, C.z, 1, { name: 'JAMMER' }); nav('jam', g, 'JAMMER'); g.onKill = () => { ms.jam = false; unnav('jam'); }; }
+    if (hard) pack(B, { mech: 1, tank: 1 });
+    if (elite) pack(C, { drone: 2, mech: 1 });
+    nav('ace', boss, name, '#ff653a');
+    setObj('ace', () => `Defeat ${name} · ${status(boss)}${boss.sh > 0 ? ' + SHIELD' : ''}`);
+    let phase = false, flank = false, pulse = 10, warned = false;
+    stTick(dt => {
+      if (ms.over || boss.dead) return false;
+      if ((relay && !relay.dead) || support === 1) boss.hp = Math.min(boss.max, boss.hp + boss.max * .009 * dt);
+      if (!flank && plan.ace === 1 && near(boss.pos, 225)) { flank = true; pursuit(P.pos); pursuit(P.pos); }
+      if (plan.ace === 2 && near(boss.pos, 85)) P.heat += dt * 12;
+      if (plan.ace === 3) {
+        pulse -= dt;
+        if (!warned && pulse < 3) { warned = true; msg('PULSE CHARGING — CLEAR 120 M', 2.9); }
+        if (pulse <= 0) { if (near(boss.pos, 120)) stunEnt(PE, 2.5, 1); shockAt(boss.pos, 7); pulse = 13; warned = false; }
+      }
+      if (!phase && boss.hp < boss.max * .5) {
+        phase = true;
+        if (plan.ace === 0) boss.sh = (boss.sh || 0) + boss.max * .4;
+        if (plan.ace === 4) boss.vk = 2;
+        if (tier >= 2) pursuit(P.pos);
+        chatter(rival, 'All remaining units. Close on my position.');
+      }
+      return true;
+    });
+    await until(() => boss.dead); unnav('ace'); setObj('ace', name + ' defeated', 1); return win(`${name} is down. The sector is ours.`);
+  }
+  if (job === 0) {
+    const stations = [A, B, C], limit = 142 - 3 * tier;
+    stations.forEach((p, i) => { mark('u' + i, p, 'UPLINK ' + (i + 1), 36); pack(p, { turret: 1, tank: +hard }, true); });
+    const seen = new Set();
+    setObj('tag', () => `${seen.size}/3 uplinks · ${stClock(limit - ms.t)}${seen.size === 3 ? ' · reach the ship' : ''}`);
+    while (ms.t < limit) {
+      stations.forEach((p, i) => {
+        if (seen.has(i) || !near(p, 36)) return;
+        seen.add(i); unnav('u' + i); sfx.play('ok'); pursuit(p);
+        if (seen.size === 3) nav('home', ms.LZ, 'DROPSHIP', '#8dff6a');
+      });
+      if (seen.size === 3 && near(ms.LZ, 38)) return win('Uplinks tagged. The fighters are grounded.');
+      await step();
+    }
+    return lose('The uplinks finished broadcasting. We missed the window.');
+  }
+  if (job === 1) {
+    const plants = [A, B].map((p, i) => {
+      const e = mkStruct('gen', p.x, p.z, 1, { hpK: 1.6 + .1 * tier });
+      nav('gen' + i, e, 'CORE ' + (i + 1)); e.onKill = () => unnav('gen' + i);
+      pack(p, { turret: 1, mech: 1, tank: +hard }, true); return e;
+    });
+    let limit = 0;
+    setObj('twin', () => 'Break both cores · ' + plants.map(status).join(' / ') + (limit ? ' · ' + stClock(limit - ms.t) : ''));
+    await until(() => alive(plants) < 2); limit = ms.t + 24; msg('CASCADE STARTED — 24 SECONDS', 3);
+    await until(() => !alive(plants) || ms.t >= limit);
+    return alive(plants) ? lose('The surviving core isolated the fault.') : win('Both reactors went dark together.');
+  }
+  if (job === 2) {
+    mark('hold', A, 'RELAY', 58); let t = 0, wave = 0;
+    pack(A, { tank: 2, turret: 2 }, true);
+    setObj('hold', () => `Upload in the ring · ${stClock(60 - t)}${near(A, 58) ? '' : ' · PAUSED'}`);
+    await until(() => near(A, 58));
+    stTick(dt => {
+      if (ms.over || t >= 60) return false;
+      if (near(A, 58)) t += dt;
+      if (wave < 3 && t >= wave * 20) { pack(gpos(...ringPt(A, 158)), { mech: 1 + +(elite && wave === 2), drone: 1 + +hard, tank: wave++ % 2 }); }
+      return true;
+    });
+    await until(() => t >= 60); return win('Upload complete. Their gun line answers to us.');
+  }
+  if (job === 3) {
+    const cells = [B, C]; stRing(A, 38, 0x8dff6a); stBeacon(A, 0x8dff6a);
+    cells.forEach((p, i) => { mark('cell' + i, p, 'BATTERY', 34); pack(p, { tank: 1, mech: +hard }, true); });
+    for (let i = 0; i < 2; i++) {
+      setObj('haul', 'Pick up a battery · ' + i + '/2 delivered');
+      await until(() => cells.some(p => p && near(p, 34)));
+      const j = cells.findIndex(p => p && near(p, 34)); cells[j] = null;
+      unnav('cell0'); unnav('cell1'); nav('dock', A, 'RECEIVER', '#8dff6a'); P.carry = true; pursuit(P.pos);
+      setObj('haul', 'Carrying a battery · deliver to the receiver');
+      await until(() => near(A, 38)); P.carry = false; unnav('dock'); sfx.play('ok');
+      if (!i) nav('cell' + (1 - j), cells[1 - j], 'BATTERY');
+    }
+    return win('Two batteries aboard. We have their shield bank.');
+  }
+  if (job === 4) {
+    const pair = [ace(A, 9, 'TOOTH', 1.5), ace(B, 18, 'NAIL', 1.85)];
+    pair.forEach((e, i) => { nav('hunt' + i, e, e.name); e.onKill = () => unnav('hunt' + i); });
+    if (hard) pack(C, { drone: 3, tank: 1 });
+    setObj('hunt', () => pair.map(e => e.name + ' ' + status(e)).join(' · '));
+    await until(() => alive(pair) < 2);
+    const survivor = pair.find(e => !e.dead);
+    if (survivor) { survivor.vk = 1.8; survivor.skill *= 1.35; msg(survivor.name + ' IS OVERDRIVING', 3); }
+    await until(() => !alive(pair)); return win('Both hunters accounted for.');
+  }
+  const hq = mkStruct('hq', A.x, A.z, 1); hq.inv = true; nav('hq', hq, 'SHIELDED HQ', '#ff653a');
+  pack(A, { mech: 1, turret: 2, drone: +hard }, true);
+  [B, C].forEach((p, i) => { mark('key' + i, p, 'BREACH', 40); pack(p, { tank: 1, turret: +hard }, true); });
+  while (!hq.dead) {
+    setObj('open', 'Hold either outer ring for 4 seconds');
+    await until(() => near(B, 40) || near(C, 40));
+    let upload = 0;
+    setObj('open', () => 'Hold either outer ring · ' + stBar(upload * 25));
+    stTick(dt => {
+      if (ms.over) return false;
+      if (near(B, 40) || near(C, 40)) upload = Math.min(4, upload + dt);
+      return upload < 4;
+    });
+    await until(() => upload >= 4);
+    hq.inv = false; nav('hq', hq, 'EXPOSED HQ', '#8dff6a');
+    const end = ms.t + 55 - tier;
+    setObj('open', () => `Destroy HQ · ${status(hq)} · ${stClock(end - ms.t)}`);
+    await until(() => hq.dead || ms.t >= end);
+    if (!hq.dead) { hq.inv = true; nav('hq', hq, 'SHIELDED HQ', '#ff653a'); pursuit(P.pos); }
+  }
+  return win('The command post is gone. Their network is ours.');
 }
 /* ============ RIVAL COMPANIES ON THE BOARD AND IN THE FIELD ============ */
 /* a company that subcontracts to you is the one you bargain with, so each commander is also a negotiating persona (never drawn at random: PERSONA_STD is the ordinary five) */
@@ -8626,7 +9226,7 @@ function rivClean(c) {
   if (c.co || !c.rival) c.twists = c.twists.filter(t => t !== 'rival'); if (c.co) delete c.rival;
 }
 /* walking away from signed paper costs you with whoever was counting on it */
-function quitCost(c) { if (c.story) return; const why = `walked away from the ${c.site} job`; if (c.cok === 'sub') return rivRel(c.co, -6, why); repAdd(c.emp, -3, why); if (c.cok === 'joint') rivRel(c.co, -4, why); }
+function quitCost(c) { if (c.story || c.front) return; const why = `walked away from the ${c.site} job`; if (c.cok === 'sub') return rivRel(c.co, -6, why); repAdd(c.emp, -3, why); if (c.cok === 'joint') rivRel(c.co, -4, why); }
 
 /* ---- what each commander says. E the client, F the opposition, W a sum of money ---- */
 const RIVL = {
@@ -8941,6 +9541,7 @@ function startField() {
   $('pauseTxt').innerHTML = c ? `<b style="color:#fff">OP. ${c.op} — ${BIOMES[c.biome].name} · ${EV.sky}</b><br>${c.brief}` : 'Proving grounds: free skirmish against endless waves.<br>Mouse aims the torso; the legs steer separately.'; $('pauseTxt').innerHTML += barSortie(!!c);
   PE.cy = player.chestY; PE.r = player.radius * .7 + 1.5; PE.hs = mechHs(player, PE.cy, PE.r); PE.ecm = player.stats.fx === 'ecm'; PE.shF = 0;
   P.lost = {}; P.zones = zonesFor(player, P.max, 1.45); P.sh = P.shMax = player.stats.fx === 'shield' ? P.max * .3 : 0; scoreArm = P.armor + P.sh; P.shT = 0; P.burnT = 0; P.burnD = 0; player.gait.sag = 0; player.off = false;
+  frontLaunch(c); frontHud();
   talSortie(c); kcamEnd(); KCAM.n = 0; KCAM.dn = 0; KCAM.cool = 0;
   player.onStep = L => { tal('m.step'); L.ankP.getWorldPosition(_v); puff(FD.fx, _v, 4, 2, .55, .3, 1.2, 2.5); sfx.play('step', .8); P.shake += .06 * player.stats.tons / 60; if (!P.dead) stompFoot(player, _v, true, 0, Math.abs(P.v) / (player.stats.speed * RUN)); };   /* and whatever hostile is under that foot takes her weight (165_stomp.js) */
   P.lance = sunKey() ? 1 : 0; buildWepHud(); sunHud(); $('hangarUI').classList.add('hid'); $('fieldUI').classList.remove('hid'); $('pause').classList.remove('hid');
@@ -8949,7 +9550,7 @@ function startField() {
 async function toHangar() {
   if (mode !== 'field' || P.leaving) return; P.leaving = true; mapClose(false); if (document.pointerLockElement) document.exitPointerLock(); locked = false; $('pause').classList.add('hid');
   if (MS.on && !MS.over) { MS.abort = true; endMission(false, 'You withdrew from the contract area.'); }
-  await tween(.7, fade); const D = MS.on ? settle() : null; if (!D) saveCO();   /* the proving ground has no books to settle, but what was fired there was fired */ MS.on = false; sortieGuard(false); commReset(); clearField(); mode = 'hangar'; player.run = 1; player.gait.sk = 1; soft = false;
+  await tween(.7, fade); const D = MS.on ? settle() : null; if (!D) saveCO();   /* the proving ground has no books to settle, but what was fired there was fired */ MS.on = false; P.front = null; sortieGuard(false); commReset(); clearField(); mode = 'hangar'; player.run = 1; player.gait.sk = 1; soft = false;
   HG.turn.add(player.root); HG.turn.rotation.y = 0; player.root.position.set(0, MECH_Y, 0); player.root.rotation.set(0, 0, 0); player.twist = player.pitch = 0; player.gait.amt = player.gait.turn = 0; player.setJets(false); if (Object.keys(P.lost || {}).length) { P.lost = {}; player.build(); }   /* the bay puts back whatever was shot off */
   player.gait.sag = 0; if (player.slot.head) player.slot.head.visible = true; player.onStep = null;
   setDoor(0); HG.lift.position.y = .1; orb.cine = false; orb.idle = 0; setGang(1); busy = false;
@@ -9117,7 +9718,7 @@ class Human {
     this.L = L; this.o = o; this.far = !!o.far; this.holo = !!o.holo; const k = this.k = L.h / 1.78, B = BUILDS[L.build], col = o.col || '#ffb21a', acc = tintC(col, .42);
     const F = this.fit = { boot: '#101114', sole: '#060607', belt: '#0c0c0e', ...(OUTFIT[o.role] || OUTFIT.suit)(L, acc), ...(o.fit || {}) };
     const sk0 = new THREE.Color(L.skin), skK = lerp(.8, .46, clamp((sk0.r * .3 + sk0.g * .6 + sk0.b * .1) * 1.5, 0, 1));
-    const C = this.C = { skin: sk0.multiplyScalar(skK), hair: new THREE.Color(L.hair).multiplyScalar(.8), top: new THREE.Color(F.top), bot: new THREE.Color(F.bot), boot: new THREE.Color(F.boot), eye: new THREE.Color(L.eye) }; C.blush = new THREE.Color(C.skin).multiply(_c4.setRGB(1.1, .78, .76)); C.lip = mixC(C.skin, '#7a2f2c', .45);
+    const C = this.C = { skin: sk0.multiplyScalar(skK), hair: new THREE.Color(L.hair).multiplyScalar(.8), top: new THREE.Color(F.top), bot: new THREE.Color(F.bot), boot: new THREE.Color(F.boot), eye: new THREE.Color(L.eye) }; C.blush = new THREE.Color(C.skin).multiply(_c4.setRGB(1.1, .78, .76)); C.lip = C.skin.clone().multiply(_c4.setRGB(.86, .59, .62));
     const mat = this.holo ? HUM.holo : HUM.mat, geos = this.geos = [], mesh = (p, S, m = mat) => { const g = S.geo ? S.geo() : S; geos.push(g); const x = new THREE.Mesh(g, m); x.castShadow = !this.holo; x.receiveShadow = !this.holo; p.add(x); return x; };
     const sw = B.sw * k, ww = B.ww * k, wd = B.wd * k, cd = B.cd * k, hw = B.hw * k, hd = B.hd * k, bl = B.bl * k, bu = B.bu * k, lk = B.lk * k, cl = 1.16;
     const L1 = this.L1 = .44 * k, L2 = this.L2 = .42 * k, AH = this.AH = .085 * k, A1 = .285 * k, A2 = .255 * k; this.hipY = L1 + L2 + AH; this.hipW = .09 * k * B.hw / .16; this.eyeY = this.hipY + (.16 + .475 + .066) * k;
@@ -9205,7 +9806,7 @@ class Human {
     const piv = .058 * fh, MH = TRS(0, -piv * e, .004 * e, 0, 0, 0, e), M = m => MH.clone().multiply(m), top = HR[HR.length - 1][0];
     const sx = (y, x, off = 0) => { const r = hRing(HR, y), c = clamp(Math.abs(x) / r[0], 0, 1) ** (r[3] / 2); return hPt(r, Math.acos(c * Math.sign(x || 1)), off).setY(y); };
     const ey = .119 * fh, ex = .0315 * fw, my = .054 * fh, mz = sx(my, 0).z;
-    crewFace(this, mesh, S, HR, MH, ey);
+    const bindJaw = crewFace(this, mesh, S, HR, MH, ey);
     /* hair */
     const hat = F.hat, st = hat && (L.st === 2 || L.st === 3) ? 0 : L.st, crop = [[.04, .45], [.07, 1], [.1, 1.36], [.138, 1.5], [.152, 1.9], [.172, 2.35], [.19, 2.9], [.2, 3.15]], bob = [[.06, 1.15], [.1, 1.72], [.15, 2.02], [.175, 2.4], [.193, 3.15]];
     const hairF = c0 => { const c = new THREE.Color(c0); return p => _c4.copy(c).multiplyScalar(lerp(.72, 1.18, clamp((p.y / e + piv) / (.25 * fh), 0, 1))); };
@@ -9217,12 +9818,14 @@ class Human {
     if (st === 3) { cap(crop, .04, .008, .013, C.hair); S.add(PGEO.s, C.hair, M(TRS(0, .238 * fh, -.064, 0, 0, 0, .037, .034, .037))); }
     if (st === 4 && L.seed % 2) cap(crop, .04, .0025, .003, mixC(C.skin, C.hair, .3));
     if (!hat && !far) crewHair(S, L, C, MH, st);
+    const beardStart = S.k;
     if (L.beard) {
       S.add(hLoft(HR, 32, { y0: .0005, y1: .098 * fh, ny: 11, cap: 1, cb: .007, cov: () => [FR - 1.91, FR + 1.91], off: (y, a, v, u) => {
         const x = Math.abs(a - FR), line = x < .47 ? .039 : .046 + (x - .47) * .048;
         return lerp(-.008, .008, clamp((line - y / fh) / .012, 0, 1)) * Math.min(1, Math.sin(u * PI) * 3);
       } }), p => tintC(C.hair, .58 + .17 * Math.sin(p.x * 501) + .23 * p.y * 11), MH);
     }
+    const beardEnd = S.k;
     /* things worn on the head */
     const frame = this.holo ? '#fff' : '#333941', band = (c, ry, cup, both) => {
       S.add(PGEO.arc, c, M(TRS(0, ey, -.012, 0, 0, 0, .079 * fw + .012, (top - ey) + ry, .08)));
@@ -9240,7 +9843,9 @@ class Human {
     if (hat === 'hard') { S.add(hLoft(HR, 20, { y0: .163 * fh, y1: top, ny: 8, cap: 2, ct: .012, off: .017 }), F.hatCol, MH); S.add(hLoft([[.16 * fh, .101 * fw, .128, .008, 2.1], [.169 * fh, .098 * fw, .124, .008, 2.1]], 20, { sub: 1 }), tintC(F.hatCol, .9), MH); S.add(UB, tintC(F.hatCol, .85), M(TRS(0, top + .012, -.016, 0, 0, 0, .016, .012, .15))); }
     if (hat === 'cap') { S.add(hLoft(HR, 20, { y0: .158 * fh, y1: top, ny: 8, cap: 2, ct: .006, off: .009 }), F.hatCol, MH); S.add(hLoft([[.166 * fh, .068, .062, .112, 2.3], [.173 * fh, .066, .06, .11, 2.3]], 14, { sub: 1 }), tintC(F.hatCol, .8), M(TRS(0, .012, -.006, .14, 0, 0))); }
     if (hat === 'beanie') { S.add(hLoft(HR, 20, { y0: .14 * fh, y1: top, ny: 9, cap: 2, ct: .012, off: .013 }), F.hatCol, MH); S.add(hLoft(HR, 20, { y0: .14 * fh, y1: .166 * fh, ny: 2, cap: 0, off: .018 }), tintC(F.hatCol, 1.35), MH); }
-    const head = this.head; mesh(head, S, this.holo ? HUM.holo : HUM.head); this.headTop = (top - piv) * e;
+    const head = this.head, gear = mesh(head, S, this.holo ? HUM.holo : HUM.head);
+    if (L.beard && bindJaw) bindJaw(gear.geometry, beardStart, beardEnd);
+    this.headTop = (top - piv) * e;
     if (F.mask) { const ms = new Sculpt(); ms.add(hLoft(HR, 12, { y0: -.012, y1: .2 * fh, ny: 7, cov: () => [FR - 1.25, FR + 1.25], off: .03 }), '#1b1d21', TRS(0, -.15 * fh * e, 0, 0, 0, 0, e)); const w = sx(ey, 0, .034); ms.add(UB, '#0a2a2e', TRS(0, (ey - .15 * fh) * e, w.z * e, 0, 0, 0, .085 * e, .03 * e, .006 * e)); this.mask = grp(head, 0, (.15 * fh - piv) * e, .004 * e); mesh(this.mask, ms); this.mask.rotation.x = -1.45; this.maskK = 0; }
   }
   /* props ride in the hand; "level" props keep their own orientation relative to the body (a mug stays upright, a tablet faces its reader) */
@@ -9289,7 +9894,8 @@ function crewFace(h, mesh, S, HR, MH, ey) {
       + 7 * sq((a - 10) / 6, (y - 84) / 6);
     const relief = nose + 5 * sq((a - 42) / 19, (y - 97) / 13) - 4 * sq((a - 50) / 12, (y - 63) / 17)
       + 4.5 * sq((a - 28) / 26, (y - 139) / 8) - 5.6 * sq((a - 31) / 20, (y - 118) / 13)
-      + 3 * sq(a / 22, (y - 56) / 7) + 4 * sq(a / 23, (y - 22) / 11);
+      + 3.5 * sq(a / 20, (y - 59) / 6) + 3 * sq(a / 18, (y - 49) / 5)
+      - 1.6 * sq((a - 24) / 6, (y - 54) / 5) + 4 * sq(a / 23, (y - 22) / 11);
     p.setZ(i, z + .001 * relief * smooth(clamp(z * 24, 0, 1)));
     uv.push(.5 + x / 180, z > .002 ? y / 250 : 1);
   }
@@ -9327,7 +9933,7 @@ function crewFace(h, mesh, S, HR, MH, ey) {
     g.restore();
   }
   path('M0 121 L3 95 6 90 -3 90Z', '#ffddbb57');
-  path('M-9 40 Q0 38 9 40 L6 37 -5 36Z', '#39192270');
+  wash(0, 67, 5, 10, '#5526213d');
   if (L.scar) {
     path('M51 163 L35 110 23 79', '#742d2bbf', 2.5); path('M52 163 L37 111 24 79', '#ffdeb79c', 1.1);
   }
@@ -9339,17 +9945,76 @@ function crewFace(h, mesh, S, HR, MH, ey) {
   }
   const tex = labelTex(size, size, () => {}); tex.anisotropy = 1;
   if (!far) { tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter; }
+  /* Keep the projected face opaque so the glowing neck can't shine through the lips. */
   const mat = h.holo ? new THREE.ShaderMaterial({
     vertexShader: HUM.holo.vertexShader, fragmentShader: HUM.holo.fragmentShader, defines: { CREW_FACE: 1 },
-    blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     uniforms: { ...HUM.holo.uniforms, ink: { value: tex }, tone: { value: Math.max(.015, .3*C.skin.r+.6*C.skin.g+.1*C.skin.b) } }
   }) : new THREE.MeshStandardMaterial({ map: tex, roughness: .94, envMapIntensity: .22, emissiveMap: tex, emissive: 0x333236 });
   mesh(head, geo.applyMatrix4(MH), mat); h.geos.push(tex, mat);
   g = tex.image.getContext('2d');
-  let last;
-  const paint = (yaw, pitch, blink, talk, rise) => {
-    const key = [yaw, pitch, blink, talk, rise].map(v => Math.round(v * 13)).join('/');
+  /* Hinge the chin back and down. Blend the motion out across the cheeks and
+     upper lip. Bind just the beard vertices of the second mesh, leaving the mic fixed. */
+  const jaw = [];
+  const bindJaw = (geometry, start = 0, end = geometry.attributes.position.count) => {
+    const pos = geometry.attributes.position, points = [];
+    for (let i = start; i < end; i++) {
+      const y = pos.getY(i), z = pos.getZ(i);
+      const height = (y - MH.elements[13]) / (h.he * fh), depth = (z - MH.elements[14]) / h.he;
+      const w = smooth(clamp((.061 - height) / .034, 0, 1)) * smooth(clamp((depth + .02) / .065, 0, 1));
+      if (w > 0) points.push(i, y, z, -depth * w * h.he, (height - .09) * w * h.he * fh);
+    }
+    jaw.push({ pos, points });
+  };
+  if (!far) bindJaw(geo);
+  const lip = C.lip.getStyle(), shade = tintC(C.lip, lean ? .73 : .8).getStyle();
+  const width = .965 + (L.seed % 7) * .014, tilt = (L.seed % 5 - 2) * .009;
+  const mouth = (open, round) => {
+    const corner = -.9 - 2.25 * open, top = .45 + open * 1.55, bottom = -.82 - open * 6.1;
+    const span = 22 - Math.max(0, round) * 7, bow = lean ? 4.4 : 3.5;
+    g.save(); g.translate(0, 55); g.rotate(tilt); g.scale(width * (1 - round * .19 - open * .03), 1);
+    wash(0, bottom - 5, 15, 5.5, '#421d1d38');
+    /* Both lips meet at the corners. Keep the lower lip soft as it turns into the chin. */
+    const lips = new Path2D();
+    lips.moveTo(-24, corner);
+    lips.bezierCurveTo(-12, corner + 1.4, -9, top + bow + 1.8, 0, top + bow - 1);
+    lips.bezierCurveTo(9, top + bow + 1.8, 12, corner + 1.4, 24, corner);
+    lips.bezierCurveTo(13, corner - 1, 11, bottom - 5.7, 0, bottom - 5.7);
+    lips.bezierCurveTo(-11, bottom - 5.7, -13, corner - 1, -24, corner);
+    const gloss = g.createLinearGradient(0, top, 0, bottom - 5.7);
+    gloss.addColorStop(0, shade); gloss.addColorStop(.52, lip); gloss.addColorStop(1, skin);
+    g.fillStyle = gloss; g.fill(lips);
+    /* A flatter upper edge and a mobile lower edge. Round vowels draw the opening inward. */
+    const rim = new Path2D();
+    rim.moveTo(-span, corner);
+    rim.bezierCurveTo(-span * .74, corner, -span * .45, top + .95, 0, top - .24);
+    rim.bezierCurveTo(span * .45, top + .95, span * .74, corner, span, corner);
+    rim.bezierCurveTo(span * .69, corner - .7, span * .58, bottom, 0, bottom);
+    rim.bezierCurveTo(-span * .58, bottom, -span * .69, corner - .7, -span, corner);
+    g.fillStyle = '#321a1b'; g.fill(rim);
+    if (open > .1) {
+      g.clip(rim);
+      wash(0, bottom - 1, span * .8, 3.6, '#a24e4778');
+      g.globalAlpha = .78 * smooth(clamp((open - .1) * 1.6, 0, 1)) * (1 - Math.max(0, round) * .85);
+      wash(0, top + .4, span * .8, 2.7, '#dbc4ac');
+    }
+    g.restore();
+  };
+  let last, drop = 0;
+  const paint = (yaw, pitch, blink, talk, rise, round = 0) => {
+    const key = [yaw, pitch, blink, talk, rise, round].map(v => Math.round(v * 13)).join('/');
     if (key === last) return;
+    const open = talk < .04 ? 0 : talk;
+    if (drop !== open) {
+      drop = open;
+      for (const { pos, points } of jaw) {
+        const angle = open * .085;
+        for (let j = 0; j < points.length; j += 5) {
+          pos.setY(points[j], points[j + 1] + points[j + 3] * angle);
+          pos.setZ(points[j], points[j + 2] + points[j + 4] * angle);
+        }
+        pos.needsUpdate = true;
+      }
+    }
     last = key; g.resetTransform(); g.drawImage(base, 0, 0); profile();
     for (const s of [-1, 1]) {
       g.save(); g.scale(s, 1); g.translate(0, 119);
@@ -9366,16 +10031,10 @@ function crewFace(h, mesh, S, HR, MH, ey) {
       path(lean ? 'M10 2 L15 6 38 10 52 4 38 6 16 0Z' : 'M9 2 L13 9 37 11 55 2 37 5 14 -1Z', arch);
       g.restore();
     }
-    g.save(); g.translate(0, 54); g.scale(1 - talk * .13, 1);
-    const gap = talk * 9;
-    path('M-23 0 Q-7 5 -4 4 L0 3 5 4 Q12 3 23 0 Q0 -2 -23 0', C.lip.getStyle());
-    path('M-22 0 Q-1 2 22 0 Q2 ' + (-3 - gap * 1.7) + ' -22 0', '#35171b');
-    if (gap > 3) path('M-14 0 L14 0 Q1 -3 -14 0', '#c2aa90');
-    g.translate(0, -gap * .8);
-    path('M-20 -1 Q0 -11 20 -1 Q0 -5 -20 -1', C.lip.getStyle()); path('M-10 -4 L5 -4', '#ffcea566', 1.4);
-    g.restore(); tex.needsUpdate = true;
+    mouth(open, round); tex.needsUpdate = true;
   };
   paint(0, 0, 0, 0, 0); if (!far) h.crewGaze = paint;
+  return far ? null : bindJaw;
 }
 
 /* Locks swept over the skull, built as ridged tapered ribbons. Coordinates are in head space. */
@@ -9609,9 +10268,14 @@ Object.assign(Human.prototype, {
       this.bl += dt; const b = this.bl, lid = Math.max(b < .07 ? b / .07 : b < .11 ? 1 : Math.max(0, 1 - (b - .11) / .12), this.yawn * .8);
       if ((this.scT -= dt) < 0) { this.scT = rand(.5, 2.4); this.scY = rand(-.14, .14); this.scP = rand(-.07, .07); }
       this.eY = damp(this.eY || 0, lk ? eyY : this.scY, 22, dt); this.eP = damp(this.eP || 0, lk ? eyP : this.scP, 22, dt);
-      const m = !this.speak ? 0 : vox.busy() ? Math.min(1.1, vox.level() * 1.7) : Math.max(0, Math.sin(t * 13.1) * .6 + Math.sin(t * 7.3 + 1) * .5); this.mo = damp(this.mo || 0, Math.max(m, this.yawn * 1.6), 26, dt);
+      /* Only the current speaker follows the voice. Background conversations and
+         silent dialogue keep their own quieter rhythm. */
+      const speech = this.speak && talking ? vox.mouth() : null;
+      const m = speech ? speech.open : this.speak ? Math.max(0, .23 + Math.sin(t * 14) * .29 + Math.sin(t * 6.7) * .2) : 0;
+      this.mo = damp(this.mo || 0, Math.max(m, this.yawn * 1.35), m < .05 ? 38 : 26, dt);
+      this.lipRound = damp(this.lipRound || 0, speech ? speech.round : this.yawn * .65, 21, dt);
       const rise = (this.speak ? 2.8 * Math.max(0, Math.sin(t * 1.9 + this.L.seed)) : 0) + this.yawn * 2 - lid * .8;
-      this.crewGaze(this.eY, this.eP, lid, this.mo, rise);
+      this.crewGaze(this.eY, this.eP, lid, this.mo, rise, this.lipRound);
     }
     if (this.mask) { this.maskK = damp(this.maskK, act === 'crouch' || act === 'weld' ? 1 : 0, 6, dt); this.mask.rotation.x = -1.45 * (1 - this.maskK); }
     for (const A of this.arm) if (A.prop && A.prop.level) { A.hand.getWorldQuaternion(_q3); this.g.getWorldQuaternion(_q4); A.prop.g.quaternion.copy(_q3.invert()).multiply(_q4).multiply(A.prop.level); }
@@ -10084,8 +10748,8 @@ const pipStr = n => '◆'.repeat(n) + '◇'.repeat(5 - n);
 /* the people in a room are a row of buttons along the bottom of it (.tkb: #hqBar, #barBar). What one of them has for you rides the top edge of their button, in a <u> */
 function talkChip(b, text, cls = '') { const u = b && b.querySelector('u'); if (u && (u.textContent !== text || u.className !== cls)) { u.textContent = text; u.className = cls; } }
 function renderHangarContract() {
-  const c = CO.active; $('ctr').innerHTML = c ? `${c.story ? 'STORY' : 'CONTRACT'} <b>${(c.story ? c.title : TYPES[c.type].name).toUpperCase()} — ${c.site.toUpperCase()}</b><br>${BIOMES[c.biome].name} · ${c.story && STORY[c.story].forS || FAC[c.emp].short} · <span class="pips">${pipStr(c.diff)}</span> · ${fmt(c.pay)}${c.cap ? ` · <span style="color:var(--am)">LIMIT ${c.cap} T</span>` : ''}${wingRec(c) ? ` · <span style="color:var(--${CO.wing ? 'ok' : 'hot'})">${CO.wing ? 'WINGMAN ABOARD' : 'WINGMAN RECOMMENDED'}</span>` : ''}` : 'NO CONTRACT — <b>PROVING GROUNDS</b><br>Visit the command deck to sign one.';
-  deployLabel();
+  const c = CO.active; $('ctr').innerHTML = c ? `${c.story ? 'STORY' : c.front ? 'FRONTIER' : 'CONTRACT'} <b>${(c.story || c.front ? c.title : TYPES[c.type].name).toUpperCase()} — ${(c.front ? c.op : c.site).toUpperCase()}</b><br>${BIOMES[c.biome].name} · ${c.story && STORY[c.story].forS || FAC[c.emp].short} · <span class="pips">${pipStr(c.diff)}</span> · ${fmt(c.pay)}${c.cap ? ` · <span style="color:var(--am)">LIMIT ${c.cap} T</span>` : ''}${wingRec(c) ? ` · <span style="color:var(--${CO.wing ? 'ok' : 'hot'})">${CO.wing ? 'WINGMAN ABOARD' : 'WINGMAN RECOMMENDED'}</span>` : ''}` : 'NO CONTRACT — <b>PROVING GROUNDS</b><br>Visit the command deck to sign one.';
+  frontLabels(c); deployLabel();
 }
 function renderDetail() {
   if (HQV.tab === 'stand') return renderStandDetail();
@@ -10099,7 +10763,7 @@ function contractDetail(c, el) {
   const T = TYPES[c.type], B = BIOMES[c.biome], m = B.wx[c.mood] || B.wx[0], h = Math.max(0, c.exp - now()), act = c === CO.active;
   el.innerHTML = `<h2>CONTRACT DETAIL <small>OP. ${c.op}</small></h2><div class="dsc"><h3>${T.name.toUpperCase()} — ${c.site.toUpperCase()}</h3><div class="sub">${T.desc}</div>
 <div class="kv">CLIENT <b style="color:${FAC[c.emp].col}">${FAC[c.emp].name}</b></div>${c.co && RIV[c.co] ? `<div class="kv">${c.cok === 'sub' ? 'PRIME CONTRACTOR' : 'FLYING WITH'} <b style="color:${RIV[c.co].col}">${RIV[c.co].name}${c.share ? ` · ${Math.round(c.share * 100)}% SHARE` : ''}</b></div>` : ''}<div class="kv">OPPOSITION <b style="color:${FAC[c.foe].col}">${FAC[c.foe].name}</b></div><div class="kv">THEATRE <b style="color:${B.css}">${B.name}</b></div><div class="kv">CONDITIONS <b class="tod ${todKey(c.biome, c.mood, c.tod)}">${skyOf(c.biome, c.mood, c.tod)}</b></div>
-<div class="kv">THREAT <b class="pips">${pipStr(c.diff)}</b></div>${capKv(c)}<div class="kv">FEE <b>${fmt(c.pay)}</b></div><div class="kv">SALVAGE <b>${c.salv}%</b></div><div class="kv">SUPPORT <b>${c.support ? 'REPAIR DROP' : 'NONE'}</b></div><div class="kv">${act ? 'STATUS' : 'OFFER CLOSES IN'} <b>${act ? 'ACCEPTED' : h.toFixed(0) + ' h'}</b></div>
+<div class="kv">THREAT <b class="pips">${pipStr(c.diff)}</b></div>${capKv(c)}${frontIntel(c)}<div class="kv">FEE <b>${fmt(c.pay)}</b></div><div class="kv">SALVAGE <b>${c.salv}%</b></div><div class="kv">SUPPORT <b>${c.support ? 'REPAIR DROP' : 'NONE'}</b></div><div class="kv">${act ? 'STATUS' : 'OFFER CLOSES IN'} <b>${act ? 'ACCEPTED' : h.toFixed(0) + ' h'}</b></div>
 <p>${c.brief}</p><p class="nt">${B.note}</p>${c.intel.map(i => `<div class="intel${i.src === 'contact' || i.src === 'bar' ? ' q' : ''}">${i.src === 'contact' ? 'CLIENT CLAIMS' : i.src === 'bar' ? 'BAR TALK' : i.src === 'terms' ? 'TERMS' : 'CONFIRMED'} — ${i.s}</div>`).join('')}</div>
 <div class="dact"><div class="row"><button id="dNeg">OPEN CHANNEL — ${dealer(c).name.toUpperCase()}</button></div><div class="row"><button id="dAcc">${act ? 'ABANDON CONTRACT' : 'ACCEPT AS OFFERED'}</button><button id="dGo">TO THE MECH BAY ▶</button></div></div>`;
   $('dNeg').onclick = () => { sfx.play('ui'); talkContact(c); }; $('dGo').onclick = toBay;
@@ -10969,6 +11633,7 @@ const aarRe = (key, text) => { const b = AAR.L.find(q => q.key === key); if (b &
 function aarLines(D) {
   const c = D.c, x = CREW.xo, S = D.salv, notes = D.log.slice(0, -1).filter(s => !s.includes(': "')).slice(-4), n1 = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   aarLine(x, `${D.text}${notes.length ? '\n' + notes.map(s => '· ' + s).join('\n') : ''}\n${D.ok ? pick(['Good work out there.', "That's how it's done, Commander.", "The contract's closed, Commander. Well flown."]) : pick(["We lost that one, Commander. There'll be other contracts.", "It happens. You came back, and that's what I need from you. We go again."])}`);
+  if (D.front) aarLine(CREW.intel, D.front);
   if (D.story) for (const [ch, text] of storyLines(D)) aarLine(ch, text);
   else if (D.renege) aarDispute(D);
   else if (c.cok !== 'sub' && c.contact) { const T = AAR_CLIENT[c.persona] || AAR_CLIENT.clerk; aarLine(c.contact, D.ok && D.payer !== c.emp ? `We know who paid you for ${c.site}. Every client in the sector will know it too before long.` : D.fig.abort ? 'You walked off our contract. That goes on your file, and it stays there.' : pick(D.ok ? T.ok : T.bad)); }
@@ -11068,7 +11733,7 @@ function aarNav() {
 /* what goes with a piece of feedback written here: the contract and how it went, and nothing about the company */
 function aarCtx(D) {
   const c = D.c, F = D.fig, st = player.stats;
-  return { what: c.story ? `${c.story}.${c.chap + 1}` : `${c.type}.${c.plot}`, title: c.story ? c.title : TYPES[c.type].name, site: c.site, biome: c.biome, hour: todKey(c.biome, c.mood, c.tod), diff: c.diff, twists: (c.twists || []).join(' '),
+  return { what: c.story ? `${c.story}.${c.chap + 1}` : `${c.type}.${c.plot}`, title: c.story || c.front ? c.title : TYPES[c.type].name, site: c.site, biome: c.biome, hour: todKey(c.biome, c.mood, c.tod), diff: c.diff, twists: (c.twists || []).join(' '),
     result: D.ok ? 'won' : F.dead ? 'destroyed' : F.abort ? 'withdrew' : 'lost', secs: Math.round(F.t), kills: F.kills, armor: Math.round(F.armor * 100), mech: `${st.cls} ${Math.round(st.tons)}t`, wing: !!D.wing, net: D.total, flown: CO.done + CO.fails };
 }
 /* where the camera stands so that the screen fills the space the head and the way out leave it, whatever the shape of the window: the screen is 7.2 m by 4.05 m in a frame, flat on the wall */
@@ -11089,7 +11754,7 @@ function aarDraw(t) {
   g.globalAlpha = .045; g.drawImage(AAR.mark, 690, 150); g.globalAlpha = 1;
   /* how it went */
   const k0 = up(.15, .3); g.globalAlpha = k0; g.fillStyle = col; g.fillRect(44, 36, 12, 62); g.font = `bold 62px ${MONO}`; sp(5); g.fillText(S ? (ok ? 'COMPLETE' : 'FAILED') : ok ? 'CONTRACT COMPLETE' : 'CONTRACT FAILED', 74 - (1 - k0) * 30, 92); sp(1);
-  g.fillStyle = S ? S.col : '#e6f4ff'; g.font = `bold 28px ${MONO}`; g.fillText(S ? `${S.name} · ${STNUM[c.chap]} · ${c.title.toUpperCase()}` : `${TYPES[c.type].name.toUpperCase()} — ${c.site.toUpperCase()}`, 44, 134, 1010);
+  g.fillStyle = S ? S.col : '#e6f4ff'; g.font = `bold 28px ${MONO}`; g.fillText(S ? `${S.name} · ${STNUM[c.chap]} · ${c.title.toUpperCase()}` : c.front ? `FRONTIER · ${c.title.toUpperCase()}` : `${TYPES[c.type].name.toUpperCase()} — ${c.site.toUpperCase()}`, 44, 134, 1010);
   g.fillStyle = '#8fbcd2'; g.font = `20px ${MONO}`; g.fillText(`${S ? c.site.toUpperCase() : `${FAC[c.emp].short.toUpperCase()} ▸ ${FAC[c.foe].short.toUpperCase()}`} · ${B.name} · ${skyOf(c.biome, c.mood, c.tod).toUpperCase()} · THREAT ${pipStr(c.diff)}`, 44, 165, 1192);
   g.textAlign = 'right'; g.fillStyle = '#e6f4ff'; g.font = `bold 24px ${MONO}`; g.fillText(`OP. ${c.op}`, 1118, 72, 330); g.fillStyle = '#8fbcd2'; g.font = `20px ${MONO}`; g.fillText(`DAY ${CO.day}`, 1118, 100); g.textAlign = 'left'; drawLogo(g, 1186, 78, 46);
   g.fillStyle = col; g.fillRect(44, 182, 1192 * up(.2, .5), 3); g.globalAlpha = 1;
@@ -11103,6 +11768,10 @@ function aarDraw(t) {
   g.font = `21px ${MONO}`; g.fillStyle = '#8fbcd2'; g.fillText(`FUNDS ${fmt(CO.cb)}`, X1, 664); g.textAlign = 'left'; g.globalAlpha = 1;
   /* the sortie in figures */
   const R0 = 748, R1 = 1236, mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, rows = [['TIME ON THE GROUND', mmss(F.t)], ['OBJECTIVES MET', `${F.obj[0]} OF ${F.obj[1]}`], ['KILLS', String(F.kills)], ['ROUNDS ON TARGET', F.shots ? `${Math.round(F.hits / F.shots * 100)}%` : '—'], ['DAMAGE DEALT', Math.round(F.dealt).toLocaleString('en-US')], ['ARMOUR LEFT', F.dead ? 'NONE' : Math.round(F.armor * 100) + '%'], ['SHOT OFF HER', F.lost.length ? F.lost.join(', ') : 'NOTHING']];
+  if (D.merit) {
+    g.globalAlpha = up(1.35, .3); g.fillStyle = '#ffb21a'; g.font = `bold 21px ${MONO}`; g.textAlign = 'left';
+    g.fillText(`+${D.merit} MERIT${D.stars != null ? '    ' + '★'.repeat(D.stars) + '☆'.repeat(3 - D.stars) : ''}    ${CO.front.marks} IN RESERVE`, X0, 664, 354);
+  }
   head('THE SORTIE', R0, 226, R1 - R0); rows.forEach(([l, v], i) => { const k = up(.7 + i * .09), y = 266 + i * 31; if (!k) return; g.globalAlpha = k; g.font = `22px ${MONO}`; g.fillStyle = '#a9c8d6'; g.fillText(l, R0, y); const w = g.measureText(l).width; g.textAlign = 'right'; g.fillStyle = l === 'ARMOUR LEFT' && (F.dead || F.armor < .3) ? '#ff8a6a' : '#f0f8ff'; g.fillText(v, R1, y, R1 - R0 - w - 18); g.textAlign = 'left'; });
   g.globalAlpha = 1;
   /* who thinks differently of us for it */
@@ -14596,7 +15265,7 @@ function storesDraw() {
   const row = r => {
     const it = r.it, C = ICAT[it.cat], same = fit && !r.cur && it.id === cur, cmp = fit && !r.cur && !same;
     return `<div class="it${salv && ST.picked.has(r.i) ? ' on' : ''}${r.cur ? ' cur' : ''}" style="--c:${C.col}"><div class="ii">${iconSvg(it.key, 44)}${it.rare ? `<span class="r${it.rare}">${RARE_N[it.rare]}</span>` : ''}</div>
-<div class="ib"><b>${it.name}</b>${r.qty > 1 ? `<em>×${r.qty}</em>` : ''}${r.tag ? `<u>${r.tag}</u>` : ''}${r.cur ? '<u class="fnow">FITTED NOW</u>' : same ? '<u class="fnow">SAME AS FITTED</u>' : ''}<small><span style="color:${C.col}">${C.one}${it.wclass ? ' · ' + it.wclass : ''}</span> · ${it.desc}</small><div class="ch">${cmp && ref ? fitChips(it, ref, sk) : plain(it)}</div>${cmp ? `<div class="ch fme"><em>ON THE MACHINE</em>${fitMech(ST.slot, it.id)}</div>` : ''}</div>
+<div class="ib"><b>${it.name}</b>${CO.front.badges[it.key] ? `<u class="fnow">★ ${frontCount(CO.front.badges[it.key])}/3</u>` : ''}${r.qty > 1 ? `<em>×${r.qty}</em>` : ''}${r.tag ? `<u>${r.tag}</u>` : ''}${r.cur ? '<u class="fnow">FITTED NOW</u>' : same ? '<u class="fnow">SAME AS FITTED</u>' : ''}<small><span style="color:${C.col}">${C.one}${it.wclass ? ' · ' + it.wclass : ''}</span> · ${it.desc}</small><div class="ch">${cmp && ref ? fitChips(it, ref, sk) : plain(it)}</div>${cmp ? `<div class="ch fme"><em>ON THE MACHINE</em>${fitMech(ST.slot, it.id)}</div>` : ''}</div>
 <div class="ia"><u>${salv ? 'worth ' : ''}${fmt(r.price)}</u>${act(r)}</div></div>`;
   };
   $('stGrid').innerHTML = (now0 ? row(now0) : '') + (L.map(row).join('') || `<p class="nil">${fit ? `No ${cur ? 'other ' : ''}${ICAT[CAT[ST.slot]].label.toLowerCase()} in stores. Try the market, or bring some home as salvage.` : f || ST.cat !== 'all' ? 'Nothing matches that filter.' : M0 === 'shop' ? 'Sold out. New stock arrives with the next rotation.' : 'The stores are empty.'}</p>`);
@@ -14785,6 +15454,197 @@ function dealDraw() {
   });
   $('stInfo').textContent = ST.mSaid || `${L.length} of ${all.length} machines shown · ${dealLot().length} on the lot`;
 }
+/* ============ THE FRONTIER: OPERATIONS TABLE AND WORKSHOP ============ */
+const frontDesk = { tab: 'tour', target: 0, family: 0, pending: '', returnTo: null };
+function frontIntel(c) {
+  if (c.story) return '';
+  const a = frontAdapt(c), bounty = frontBounty(c);
+  return (bounty ? `<div class="frontRig">BOUNTY · ${bounty.text} to earn ${itemInfo(bounty.prize).name} on a win.</div>` : '') + (a ? `<div class="frontAlert">COUNTERMEASURES · ${a} −${frontResist()}%<br>Switch weapon families against mobile units.</div>` : '') +
+    (c.diff === 5 && !c.front && CO.done >= 10 ? '<div class="frontAlert">EXTRA PATROL · EXPECT INTERCEPTION</div>' : '');
+}
+function frontLabels(c) {
+  const f = CO.front, tier = c?.front === 'weekly' ? 'WEEKLY' : 'SECTOR ' + (f.clears + 1);
+  for (const id of ['frontDeck', 'frontBay']) {
+    const b = $(id); b.classList.toggle('hid', !frontReady());
+    b.innerHTML = `<b>◆ FRONTIER</b><span>${tier} · ${f.marks} M ›</span>`;
+  }
+  if (c && !c.story) {
+    const info = frontIntel(c);
+    const perks = [f.rig >= 0 && '[Q] ' + FRONT.rigs[f.rig][0], f.drill >= 0 && FRONT.drills[f.drill][0]].filter(Boolean);
+    $('ctr').insertAdjacentHTML('beforeend', info + (perks.length ? `<div class="frontRig">${perks.join(' · ').toUpperCase()}</div>` : ''));
+  }
+}
+function frontShow() {
+  if (!frontReady() || busy || uiModal() || dlgCur) return;
+  const f = CO.front;
+  if (f.week !== frontWeek() && !f.weekly.path.length && CO.active?.front !== 'weekly') {
+    f.week = frontWeek(); f.weekly = frontRun(frontWeekly(f.week)); f.high = f.weekTime = 0; f.weekWon = false;
+  }
+  frontDesk.returnTo = document.activeElement;
+  frontDesk.tab = CO.active?.front || f.focus; frontDesk.target = CO.active?.target ?? -1;
+  frontDesk.pending = ''; $('frontUI').classList.remove('hid'); frontDraw(); $('frontExit').focus(); sfx.play('ui');
+}
+function frontClose() {
+  $('frontUI').classList.add('hid'); CO.dirty = true; renderHangarContract(); saveCO();
+  if (mode === 'hangar') refreshUI();
+  frontDesk.returnTo?.focus({ preventScroll: true });
+}
+/* Deterministic contours on the tactical display. Contour spacing and the three
+   approach routes stay put when returning to this operation after a sortie. */
+function frontMap(p) {
+  const cv = $('frontChart'), g = cv.getContext('2d'), R = mulberry(p.r.seed), w = cv.width, h = cv.height;
+  g.fillStyle = '#09151b'; g.fillRect(0, 0, w, h);
+  for (let k = 0; k < 12; k++) {
+    const x = R() * w, y = R() * h, a = R() * 6, b = R() * 7;
+    for (let j = 1; j <= 14; j++) {
+      g.beginPath();
+      for (let i = 0; i <= 90; i++) {
+        const t = TAU * i / 90, r = j * 11 * (1 + .17 * Math.cos(t * 3 + a) + .08 * Math.sin(t * 5 + b + j * .09));
+        g.lineTo(x + r * Math.cos(t) * 1.35, y + r * Math.sin(t));
+      }
+      g.strokeStyle = j % 4 ? '#549ab328' : '#7cd1e343'; g.stroke();
+    }
+  }
+  g.strokeStyle = '#7fe7ff15'; g.beginPath();
+  for (let i = 0; i < w; i += 45) { g.moveTo(i, 0); g.lineTo(i, h); g.moveTo(0, i); g.lineTo(w, i); }
+  g.stroke();
+  for (let i = 0; i < 3; i++) {
+    g.beginPath(); g.moveTo(w * .26, h * (.18 + i * .32)); g.lineTo(w * .45, h * (.18 + i * .32)); g.lineTo(w * .62, h / 2); g.lineTo(w * .75, h / 2);
+    g.strokeStyle = p.r.path.includes(i) ? '#99ff78' : p.r.path.length === 2 ? '#ff6236' : '#ffb21a'; g.lineWidth = 2;
+    g.setLineDash(p.r.path.includes(i) ? [] : [7, 6]); g.stroke();
+  }
+}
+function frontOperations(mode) {
+  const p = frontPlan(mode), f = CO.front, { r } = p, week = mode === 'weekly', a = FRONT.aces[p.ace];
+  if (!frontOpen(r, frontDesk.target)) frontDesk.target = [0, 1, 2, 3].find(i => frontOpen(r, i));
+  const j = frontDesk.target, n = p.nodes[j], c = frontContract(mode, j), site = FRONT.sites[n.site];
+  const active = CO.active?.front === mode && CO.active.target === j, held = p.held.map(i => FRONT.sites[i].gain);
+  const node = (q, i) => {
+    const s = FRONT.sites[q.site], done = r.path.includes(i), open = frontOpen(r, i);
+    return `<button class="ftNode${j === i ? ' sel' : done ? ' held' : ''}" style="top:${i === 3 ? 50 : 18 + i * 32}%" data-site="${i}" ${open ? '' : 'disabled'}>
+      <small>${i === 3 ? 'COMMAND' : '0' + (i + 1)} · ${done ? 'CAPTURED' : open ? BIOMES[q.biome].name : s ? 'REINFORCING' : 'LOCKED'}</small>
+      <strong>${s ? s.name : a[0]}</strong><span>${s ? s.asset : a[2]}</span></button>`;
+  };
+  const old = week && f.week !== frontWeek(), locked = r.path.length || CO.active?.front === mode;
+  const canEase = !week && r.losses > 0 && CO.active?.front !== mode;
+  return `<div class="ftLayout">
+    <div class="ftMain">
+      <div class="ftHead"><div><small>${week ? 'WEEKLY · ' + new Date((f.week * 7 - 3) * 86400000).toISOString().slice(0,10) : 'SECTOR ' + String(f.clears + 1).padStart(2,'0')} / ${FAC[p.emp].short} ▸ ${FAC[p.foe].short}</small>
+      <h3>${p.op}</h3></div><div class="ftLevel">${week ? '' : `<button data-step="-1" aria-label="Lower tier" ${(locked && !canEase) || p.tier === 1 ? 'disabled' : ''}>−</button>`} TIER ${p.tier} ${week ? '' : `<button data-step="1" aria-label="Raise tier" ${locked || p.tier >= frontCeiling(f.clears) ? 'disabled' : ''}>+</button>`}</div></div>
+      <p>${r.path.length < 2 ? 'Capture two sites. Their bonuses carry into the next fights. The third site backs the commander.' : 'Two sites secured. The remaining site is reinforcing the commander. Defeat the ace to finish the operation.'}</p>
+      <div class="ftMap"><canvas id="frontChart" width="990" height="540"></canvas>${p.nodes.map(node).join('')}</div>
+      <div class="ftRow"><strong>${r.path.length}/2 SITES</strong> <span>★ ${r.medals}/9</span> <span>${Math.max(0,r.score - r.losses * 500)} PTS</span><span>${stClock(r.seconds)}</span></div>
+      <p class="ftGains">${held.length ? 'IN PLAY · ' + held.join(' · ') : 'Your progress saves after each drop. A loss costs 500 points. Captured sites stay yours.'}</p>
+      <p>${week ? (old ? 'Finish this run to open the current week.' : 'A new operation every Monday UTC. First clear earns 6 extra merit. Replay for a better score.') + ' Best this week · ' + f.high + (f.weekTime ? ' / fastest ' + stClock(f.weekTime) : '') : canEase && p.tier > 1 ? 'You can lower the tier after a loss and keep your sites. The next sector lets you raise it again.' : p.tier === 12 ? 'Maximum threat. New sectors keep opening with different routes and combat conditions.' : 'Each victory opens a new sector. Threat rises to tier 12. Choose your tier before the first drop.'}</p>
+    </div>
+    <div class="ftSide">
+      <small>${site ? site.name.toUpperCase() : 'COMMANDER'} / ${BIOMES[n.biome].name} · ${TOD[todKey(c.biome,c.mood,c.tod)].name}</small>
+      <h3>${c.title}</h3><p>${c.objective}</p>
+      ${p.laws.map(i => `<div class="ftLaw"><b>${FRONT.laws[i][0]}</b> · ${FRONT.laws[i][1]}</div>`).join('')}
+      ${site ? `<p class="ftGains">TAKE · ${site.gain}<br>LEAVE · ${site.asset} in the final fight</p><p>${site.hint}</p>` : `<p class="ftGains">${f.ace[p.ace] ? 'REMATCH · Best ' + f.best[p.ace] + ' pts' : 'PRIZE · ' + a[0] + ' livery'} + 4 merit</p>`}
+      ${frontIntel(c)}
+      <div class="ftRow"><b>${fmt(c.pay)}</b><span>${c.salv}% SALVAGE</span></div>
+      <small>OPTIONAL · +1 MERIT PER STAR</small>
+      ${[[player.stats.cls === n.role,'Fly ' + n.role.toLowerCase() + ' class'],[!r.classes.includes(player.stats.cls),'New class this operation'],[false,'Finish with 65% armour']].map(([on,l]) => `<div class="ftStar ${on ? 'lit' : ''}">★ ${l}</div>`).join('')}
+      <div class="ftRow"><span>${player.stats.cls} · ${player.stats.tons.toFixed(0)} T</span><span>${f.rig >= 0 ? '[Q] ' + FRONT.rigs[f.rig][0] : 'NO RIG'}</span></div>
+      ${CO.active && !active ? `<p class="ftWarn">Replaces ${sdEsc(CO.active.site)}${CO.active.front || CO.active.story ? '. Progress saved.' : ' with the usual standing penalty.'}</p>` : ''}
+      <button id="frontSign" class="ftGo">${active ? 'RETURN TO BAY' : CO.active && frontDesk.pending !== 'sign' ? 'REPLACE JOB…' : 'SIGN & FIT OUT ▶'}</button>
+      ${active ? '<button id="frontStandDown">STAND DOWN · KEEP PROGRESS</button>' : ''}
+    </div></div>`;
+}
+function frontWorkshop() {
+  const f = CO.front;
+  return `<div class="ftHead"><div><small>COMPANY RESEARCH</small><h3>Field rigs</h3></div><b>${f.rig < 0 ? 'NO RIG FITTED' : '[Q] ' + FRONT.rigs[f.rig][0].toUpperCase()}</b></div>
+    <p>Win in each class to open designs. Earn 1 merit on a contract win or 2 on a Frontier win, plus stars. Fit one rig at a time. Press Q in ordinary contracts and Frontier operations. Story sorties use their own rules.</p>
+    <div class="ftRacks">${FRONT.rigs.map(([name, desc, cd], i) => {
+      const m = frontMark(i), owned = f.built & (1 << i), ready = m.n >= m.wins, on = f.rig === i;
+      return `<div class="ftPart ${on ? 'sel' : ''}"><small>${m.cls} · ${m.n} WINS</small><h4>${name}</h4>
+        <p>${desc}</p><small>${cd ? cd + 's RECHARGE' : 'ONCE PER DROP'}</small>
+        <button data-rig="${i}" ${owned || ready && f.marks >= m.marks && CO.cb >= m.cost ? '' : 'disabled'}>${owned ? on ? '✓ FITTED · REMOVE' : 'FIT RIG' : !ready ? `WIN ${m.wins - m.n} MORE` : frontDesk.pending === i ? 'CONFIRM RESEARCH' : `${m.marks} M + ${fmt(m.cost)}`}</button></div>`;
+    }).join('')}</div>`;
+}
+/* Badges are per model. Money and merit let a veteran order a missing model
+   directly, while the ordinary market and battlefield salvage remain cheaper. */
+function frontArsenal() {
+  const f = CO.front, i = frontDesk.family, [name, desc] = FRONT.drills[i], n = frontStars(i);
+  const keys = allItemKeys().filter(k => itemInfo(k).wclass === FRONT.arms[i]);
+  const total = FRONT.arms.reduce((sum, _, j) => sum + frontStars(j), 0), possible = allItemKeys().filter(k => itemInfo(k).wclass).length * 3;
+  return `<div class="ftHead"><div><small>WEAPON QUALIFICATIONS · ${total} / ${possible} BADGES</small><h3>Arsenal</h3></div>
+    <b>${f.drill < 0 ? 'NO TECHNIQUE' : 'ACTIVE · ' + FRONT.drills[f.drill][0].toUpperCase()}</b></div>
+    <p>Win an ordinary or Frontier contract to bank badges and +1 merit per new badge. Earn five in a family to learn its technique. Carry one technique across all your machines alongside your rig.</p>
+    <div class="ftFamilies">${FRONT.arms.map((a, j) => `<button data-family="${j}" class="${j === i ? 'on' : ''}">${a} · ${frontStars(j)}</button>`).join('')}</div>
+    <div class="ftRow"><div><strong>${name.toUpperCase()}</strong> · ${desc}</div><button data-drill="${i}" ${n < 5 ? 'disabled' : ''}>${n < 5 ? n + '/5 BADGES' : f.drill === i ? '✓ ACTIVE · REMOVE' : 'ACTIVATE'}</button></div>
+    <p>01 · Deal 100 damage. &nbsp; 02 · Deal 250 on a threat ◆◆◆◆ or higher. &nbsp; 03 · Deal 100 to a Frontier commander.<br>Each goal takes one winning sortie. Special orders go straight to stores for 4 merit and 150% of list price.</p>
+    <div class="ftWeapons">${keys.map(k => {
+      const it = itemInfo(k), flags = f.badges[k] || 0, cost = it.price * 1.5, fit = YARD.bays.some(b => it.cat === 'arm' ? b.armL === it.id || b.armR === it.id : b.back === it.id);
+      return `<div>${iconSvg(k, 32)}<span>${it.name}<small>${fit ? 'FITTED · ' : ''}${invN(k)} STORED</small></span><span class="ftBadges">${[1,2,4].map((v,j) => `<b class="${flags & v ? 'lit' : ''}">0${j+1}</b>`).join('')}</span>
+        <button data-order="${k}" ${CO.cb < cost || f.marks < 4 ? 'disabled' : ''}>${frontDesk.pending === k ? 'CONFIRM ORDER' : fmt(cost)}</button></div>`;
+    }).join('')}</div>`;
+}
+function frontBook() {
+  const f = CO.front;
+  return `<div class="ftHead"><div><small>COMPANY ARCHIVE</small><h3>Ace colours</h3></div><b>${f.ace.filter(Boolean).length}/6 LIVERIES</b></div>
+    <p>Beat a commander to claim their colours in the bay. Stars, hull integrity, time and tier raise your score.</p>
+    <div class="ftRacks ftBook">${FRONT.aces.map(([name, id, role, text], i) => `<div class="ftPart">
+    <div class="ftFlag" style="background-image:url(${mechSwatch(PAINTS[FRONT.paint + i])})"><canvas width="80" height="80" data-ace="${i}"></canvas></div>
+    <small>${role.toUpperCase()} · ${PRESETS[id].name}</small><h4>${name}</h4><p>${text}</p>
+    <b>${f.ace[i] ? `${f.ace[i]} DOWN · BEST ${f.best[i]}` : 'UNCLAIMED'}</b></div>`).join('')}</div>
+    <div class="ftRow"><span>${f.clears} SECTORS CLEARED</span><span>${f.weeks} WEEKLY VICTORIES</span><span>WEEKLY BEST · ${f.record}</span></div>`;
+}
+function frontDraw() {
+  const f = CO.front, t = frontDesk.tab, win = $('frontWin');
+  const prev = win.querySelector('section'), scroll = prev?.dataset.page === t ? prev.scrollTop : 0;
+  win.innerHTML = `<header><b>◆ FRONTIER</b><span>${fmt(CO.cb)} · ${f.marks} MERIT</span><button id="frontExit" aria-label="Close Frontier">ESC ✕</button></header>
+    <nav>${[['tour','CAMPAIGN'],['weekly','WEEKLY'],['rigs','WORKSHOP'],['arms','ARSENAL'],['aces','ACE FILES']].map(([k,l]) => `<button data-tab="${k}" class="${t === k ? 'on' : ''}">${l}</button>`).join('')}</nav>
+    <section data-page="${t}">${t === 'rigs' ? frontWorkshop() : t === 'aces' ? frontBook() : t === 'arms' ? frontArsenal() : frontOperations(t)}</section>
+    <footer><strong>DAILY ORDER</strong> ${frontDay() <= f.daily ? '✓ COMPLETE' : 'WIN · ' + frontOrder(frontDay()) + ' CLASS · +3 MERIT + ¢35,000'} <span>00:00 UTC</span></footer>`;
+  win.querySelector('section').scrollTop = scroll;
+  if ($('frontChart')) frontMap(frontPlan(t));
+  win.querySelectorAll('[data-ace]').forEach(cv => drawFace(cv, mkChar(813 + +cv.dataset.ace, 'ACE')));
+}
+function frontClick(e) {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  const f = CO.front, t = frontDesk.tab, d = b.dataset, k = +d.rig, pending = frontDesk.pending;
+  frontDesk.pending = ''; sfx.play('ui');
+  if (b.id === 'frontExit') return frontClose();
+  if (d.tab) {
+    frontDesk.tab = d.tab; frontDesk.target = CO.active?.front === d.tab ? CO.active.target : -1;
+    if (d.tab === 'weekly' || d.tab === 'tour') f.focus = d.tab;
+  } else if (d.site) frontDesk.target = +d.site;
+  else if (d.step) f.tier = clamp(f.tier + +d.step, 1, frontCeiling(f.clears));
+  else if (d.rig) {
+    if (!(f.built & (1 << k))) {
+      const m = frontMark(k);
+      if (pending !== k) { frontDesk.pending = k; return frontDraw(); }
+      if (m.n < m.wins || f.marks < m.marks || !spend(m.cost, 'market')) return;
+      f.marks -= m.marks; f.built |= 1 << k; sfx.play('ok');
+    }
+    f.rig = f.rig === k ? -1 : k;
+  } else if (d.family) frontDesk.family = +d.family;
+  else if (d.drill) {
+    if (frontStars(+d.drill) >= 5) f.drill = f.drill === +d.drill ? -1 : +d.drill;
+  } else if (d.order) {
+    if (pending !== d.order) { frontDesk.pending = d.order; return frontDraw(); }
+    if (f.marks < 4 || !spend(itemInfo(d.order).price * 1.5, 'market')) return;
+    f.marks -= 4; invAdd(d.order, 1); tal('y.buy'); sfx.play('ok');
+  } else if (b.id === 'frontStandDown') { CO.active = null; CO.dirty = true; }
+  else if (b.id === 'frontSign') {
+    const j = frontDesk.target;
+    if (!frontOpen(f[t], j)) return;
+    if (CO.active?.front !== t || CO.active.target !== j) {
+      if (CO.active && pending !== 'sign') { frontDesk.pending = 'sign'; return frontDraw(); }
+      accept(frontContract(t, j)); CO.sel = null;
+    }
+    frontClose(); if (mode === 'hq') toBay(); else setStatus('FRONTIER — ' + CO.active.title + ' · FIT OUT AND LAUNCH');
+    return;
+  }
+  saveCO(); frontDraw();
+}
+$('frontDeck').onclick = $('frontBay').onclick = frontShow;
+$('frontWin').onclick = frontClick;
+addEventListener('keydown', e => {
+  if (!$('frontUI').classList.contains('hid') && e.code === 'Escape') { e.stopPropagation(); frontClose(); }
+});
 /* ============ SETTINGS, COMPANY IDENTITY, SAVE FILES, NEW GAME ============ */
 const SET = { open: false, tab: 'audio', found: false, wipe: false, msg: '', bad: false, pv: -1, pvT: 0, q: '', sec: '' };
 /* paint the company name and emblem wherever they appear */
@@ -15139,7 +15999,7 @@ const STATS = [['TONNAGE', s => s.tons, 110, v => v.toFixed(0) + ' t'], ['ARMOR'
       d.querySelector('.sn').innerHTML = p ? `${p.name}<small>${p.desc}</small>` : `<i>${lock ? 'NEEDS A TORSO' : 'EMPTY'}</i><small>${lock ? 'fit a torso first' : n ? `${n} in stores — click to fit` : 'nothing in stores'}</small>`; d.querySelector('.sx').style.visibility = p ? '' : 'hidden';
     }
     $('sinkN').innerHTML = cfg.torso ? `${st.sinks} / ${st.slots} FITTED<small>${invN('gear.sink')} in stores · +${SINK_COOL} cooling each</small>` : '<i>NEEDS A TORSO</i><small>sinks mount in the torso</small>'; $('sinkDn').disabled = busy || !st.sinks; $('sinkUp').disabled = busy || !cfg.torso || st.sinks >= st.slots || !invN('gear.sink');
-    $('paints').querySelectorAll('button').forEach((b, i) => { b.classList.toggle('on', i === cfg.paint); b.setAttribute('aria-pressed', i === cfg.paint); }); $('paintName').textContent = PAINTS[cfg.paint].n;
+    $('paints').querySelectorAll('button').forEach((b, i) => { b.classList.toggle('hid', i >= FRONT.paint && !CO.front.ace[i - FRONT.paint]); b.classList.toggle('on', i === cfg.paint); b.setAttribute('aria-pressed', i === cfg.paint); }); $('paintName').textContent = PAINTS[cfg.paint].n;
     STATS.forEach(([n, f, mx, fmt], i) => { const v = f(st); statEl[i].querySelector('b').style.width = clamp(v / mx, 0, 1) * 100 + '%'; statEl[i].querySelector('em').textContent = fmt(v); });
     if (!$('mechName').querySelector('input')) $('mechName').textContent = bayTitle(); $('mechName').title = any ? 'Click to rename' : '';
     $('mechClass').textContent = any ? `BAY ${YARD.act + 1} · ${st.cls}${st.cls === 'INCOMPLETE' ? '' : ' CLASS'} · ${st.tons.toFixed(0)} TONS` : `BAY ${YARD.act + 1} · NOTHING ON THE STAND`;
@@ -15173,6 +16033,7 @@ const STATS = [['TONNAGE', s => s.tons, 110, v => v.toFixed(0) + ' t'], ['ARMOR'
     if (mode === 'field' && mapKey(e)) return; keys[e.code] = true; if (mode !== 'field') return; if (e.code === 'Space' || e.code === 'Tab') e.preventDefault();
     if (e.code.startsWith('Digit')) commKey(+e.code[5] - 1);
     if (e.code === 'KeyR' && locked && CO.kit > 0 && !P.dead && (P.armor < P.max * .98 || Object.keys(P.lost).length)) { CO.kit--; tal('s.kit'); tal('d.kit', Math.min(P.max, P.armor + P.max * .4) - P.armor); P.armor = Math.min(P.max, P.armor + P.max * .4); const n = zoneMend(); msg(`REPAIR KIT USED${n ? ` — ${n} COMPONENT${n > 1 ? 'S' : ''} BACK ON LINE` : ''} — ${CO.kit} LEFT`, 2.5); sfx.play('ok'); }
+    if (e.code === 'KeyQ' && locked && !e.repeat) frontUse();
     if (e.code === 'KeyB' && locked && !e.repeat) sunCall();
     if (e.code === 'KeyV' && locked && !P.dead && invN('gear.cool') > 0 && P.heat > 20) { invAdd('gear.cool', -1); tal('h.flush'); P.heat = Math.max(0, P.heat - 60); msg(`COOLANT FLUSH — ${invN('gear.cool')} LEFT`, 2.5); sfx.play('steam'); }
     if (e.code === 'KeyC') { P.cam = 1 - P.cam; tal('s.cam'); } if (e.code === 'KeyX') P.center = true; if (e.code === 'KeyH') withdrawKey(); if (e.code === 'Escape' && soft) { soft = false; setLock(false); }

@@ -98,7 +98,8 @@ function voxOf(ch) {
   }
   if (VOX_Z.size > 240) VOX_Z.clear(); VOX_Z.set(key, z); return z;
 }
-/* render one line. Returns the samples, a loudness envelope per control frame (it moves the speaker's mouth) and the length in seconds. o.fx: 'radio' — a cockpit set, 'holo' — a projection on the deck. o.seed fixes the take */
+/* render one line. Keep the articulation alongside the samples and loudness envelope.
+   o.fx: 'radio' — a cockpit set, 'holo' — a projection on the deck. o.seed fixes the take */
 function voxRender(z, text, o = {}) {
   const R = mulberry((o.seed ?? Math.random() * 1e9) | 0), rr = (a, b) => a + R() * (b - a), HS = VOX_HOP / VOX_SR, K = HS * 1000, MAXF = Math.ceil(5.4 / HS), sr = VOX_SR;
   const T = {}; for (const k of ['f1', 'f2', 'f3', 'av', 'ah', 'af', 'ff', 'fb', 'ns', 'p']) T[k] = new Float32Array(MAXF);
@@ -157,6 +158,16 @@ function voxRender(z, text, o = {}) {
     if (!L.length) emote(z.emo[0]);
   }
   if (!(L.length && L[L.length - 1].end === 'K')) rest(70); else rest(12);
+  /* Read the phoneme targets before the filters smooth the stops away. Undo the speaker's
+     throat scale so a deep and a high voice shape the same vowel alike. */
+  const jaw = new Float32Array(n), round = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const f1 = T.f1[i] / z.tr, f2 = T.f2[i] / z.tr;
+    if (f1 < 255) continue;  /* closed lips on m, b and p */
+    const voiced = clamp(T.av[i] * 2 + T.ah[i], 0, 1);
+    jaw[i] = voiced * (.19 + .81 * clamp((f1 - 270) / 460, 0, 1)) + .24 * T.af[i];
+    round[i] = voiced * clamp((1350 - f2) / 530, -.55, 1) * clamp((760 - f1) / 270, 0, 1);
+  }
   /* ---- the mouth cannot jump: every target is approached, quickly by a crisp speaker, lazily by a brassy one ---- */
   const sm = (a, tau) => { const k = 1 - Math.exp(-HS / tau); let y = a[0]; for (let i = 0; i < n; i++) { y += (a[i] - y) * k; a[i] = y; } };
   const tf = .02 / z.crisp + .016 * z.brass; sm(T.f1, tf); sm(T.f2, tf); sm(T.f3, tf * 1.1); sm(T.av, .007); sm(T.ah, .005); sm(T.af, .004); sm(T.ns, .01); sm(T.p, .022 + .03 * z.brass);
@@ -194,7 +205,7 @@ function voxRender(z, text, o = {}) {
   } else for (let i = 0; i < N; i++) pcm[i] = Math.tanh(pcm[i] * g * 1.6) / 1.6;
   const fade = Math.min(N, 80); for (let i = 0; i < fade; i++) { pcm[i] *= i / fade; pcm[N - 1 - i] *= i / fade; }
   if (pk > 0) for (let f = 0; f < n; f++) env[f] = Math.min(1, env[f] / pk * 1.15);
-  return { pcm, env, dur: N / sr };
+  return { pcm, env, jaw, round, dur: N / sr };
 }
 /* the engine: one voice at a time. say() renders the line and plays it; whoever speaks next cuts the last speaker off */
 const vox = (() => {
@@ -207,12 +218,17 @@ const vox = (() => {
       let r; try { r = voxRender(voxOf(ch), text, { fx }); } catch (e) { console.error('voice', e); return 0; }
       for (let i = 0; i < r.pcm.length; i++) if (!isFinite(r.pcm[i])) return 0;   /* never hand the mixer a bad sample */
       const b = ac.createBuffer(1, r.pcm.length, VOX_SR), s = ac.createBufferSource(), g = ac.createGain(), t0 = ac.currentTime + .13; b.copyToChannel(r.pcm, 0); s.buffer = b; s.connect(g).connect(out); s.start(t0);
-      const me = cur = { s, g, t0, env: r.env, dur: r.dur }; s.onended = () => { if (cur === me) cur = null; }; return r.dur;
+      const me = cur = { s, g, t0, env: r.env, jaw: r.jaw, round: r.round, dur: r.dur }; s.onended = () => { if (cur === me) cur = null; }; return r.dur;
     },
     stop() { const c = cur; if (!c) return; cur = null; try { c.g.gain.setTargetAtTime(0, ac.currentTime, .012); c.s.stop(ac.currentTime + .07); } catch (e) { } },
     busy() { return !!cur && ac.currentTime < cur.t0 + cur.dur; },
-    /* how wide the speaker's mouth is right now, 0..1 */
-    level() { if (!cur) return 0; const i = Math.floor((ac.currentTime - cur.t0) * VOX_SR / VOX_HOP); return i >= 0 && i < cur.env.length ? cur.env[i] : 0; },
+    /* Lead the sound slightly to allow for the time it takes the jaw to move. */
+    mouth() {
+      if (!cur) return null;
+      const i = Math.floor((ac.currentTime - cur.t0 + .035) * VOX_SR / VOX_HOP);
+      if (i < 0 || i >= cur.env.length) return { open: 0, round: 0 };
+      return { open: cur.jaw[i] * (.68 + .32 * cur.env[i]), round: cur.round[i] };
+    },
   };
 })();
 

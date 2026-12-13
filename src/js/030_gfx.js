@@ -171,6 +171,13 @@ const PAINTS = [
   { n: 'FIRE WATCH', pri: 0xff5819, sec: 0x382e2d, acc: 0xffeebc, glow: 0x78edff, pattern: 'rally' },
   { n: 'MANTIS', pri: 0x136761, sec: 0x162e38, acc: 0xc2e848, glow: 0xbcff5a, pattern: 'shard', patch: 0x289388 },
   { n: 'SUPERNOVA', pri: 0x6c42a2, sec: 0x33204f, acc: 0xff6a91, glow: 0xff73ec, pattern: 'tiger', ink: 0xc1488a },
+  /* Frontier commander trophies. Swatches appear as the aces are beaten. */
+  { n: 'SAINT', pri: 0xf2e2b8, sec: 0x4d2540, acc: 0xffcf49, glow: 0xffe6ae, pattern: 'v', patch: 0x901f49 },
+  { n: 'HARRIER', pri: 0x136f88, sec: 0x162040, acc: 0xffcd36, glow: 0x60efff, pattern: 'rally', patch: 0x8af3dc },
+  { n: 'FURNACE', pri: 0x70132d, sec: 0x1c1721, acc: 0xffae31, glow: 0xff5818, pattern: 'tiger', patch: 0xff5525, ink: 0x380a22 },
+  { n: 'BELL', pri: 0x32256c, sec: 0x261539, acc: 0xff92d9, glow: 0xff59d7, pattern: 'shard', patch: 0x9475ff, ink: 0xc9acf7 },
+  { n: 'VANDAL', pri: 0xc5de32, sec: 0x1c271f, acc: 0xff6930, glow: 0xcaff6e, pattern: 'check', patch: 0x233127 },
+  { n: 'ORACLE', pri: 0x151e36, sec: 0x16484f, acc: 0x5ffff2, glow: 0x50ffd8, pattern: 'ice', patch: 0x4c818e, ink: 0x26726b },
 ];
 function makeMats(pi) {
   const m = {
