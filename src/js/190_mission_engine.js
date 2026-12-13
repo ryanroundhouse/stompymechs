@@ -192,7 +192,7 @@ function beginMission(c) {
     LZ: gpos(...lz), A: gpos(...A), B: gpos(...B), C: gpos(...C), foePaint: FAC[c.foe].paint, allyPaint: FAC[c.emp].paint, ops: CREW.xo, hnd: c.contact, foe: mkChar(c.seed + 5, FAC[c.foe].short + ' COMMANDER', FAC[c.foe].col, 'Maj.') });
   MS.W = Wk ? gpos(...Wk) : null; commReset(); if (ST) ST.ready(MS);
   P.pos.copy(MS.LZ).add(_v.set(-Math.sin(a) * 50, 0, -Math.cos(a) * 50)); P.pos.y = heightAt(P.pos.x, P.pos.z); P.yaw = Math.atan2(A[0] - P.pos.x, A[1] - P.pos.z); shipProp(MS.LZ, a);
-  $('msTitle').textContent = (ST ? `${STORY[c.story].name} · ${c.title}` : c.front ? c.title : `${TYPES[c.type].name} — ${c.site}`).toUpperCase();
+  $('msTitle').textContent = (ST ? `${STORY[c.story].name} · ${c.title}` : c.front ? `${c.world.name} · ${c.title}` : `${TYPES[c.type].name} — ${c.site}`).toUpperCase();
   const go = f => Promise.resolve().then(() => f(MS)).catch(e => console.error('mission script', e));
   if (CO.wing && !(ST && MS.H.solo)) { const w = CO.wing, e = mkMech(P.pos.x + 14, P.pos.z + 6, w.cfg ? { ...w.cfg } : w.p === PILOTS[0] && stFlag('derby.mag') ? { ...ST_MAGPIE, paint: player.cfg.paint } : { ...PRESETS[w.mech], paint: player.cfg.paint }, 0, { ai: 'follow', name: w.ch.name, skill: w.skill || 1.25, hpK: w.hpK || 1.5, yaw: P.yaw }); MS.wing = e; e.onKill = () => { say(MS.ops, `${w.ch.first}'s mech is down. The pilot got out. We'll recover them.`); note(`${w.ch.name} was shot down.`); CO.wingDown = true; }; go(async () => { await after(4); chatter(w.ch, pick(['On your wing. Ready when you are.', 'Formed up. Call your targets.', 'All green here. After you, boss.'])); }); } else MS.wing = null;
   go(ST ? ST.run : c.front ? frontMission : MISSIONS[c.type]); for (const t of c.twists) if (TWISTS[t]) go(TWISTS[t]);

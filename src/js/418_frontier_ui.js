@@ -1,5 +1,5 @@
 /* ============ THE FRONTIER: OPERATIONS TABLE AND WORKSHOP ============ */
-const frontDesk = { tab: 'tour', target: 0, family: 0, pending: '', returnTo: null };
+const frontDesk = { tab: 'tour', world: 0, target: 0, family: 0, pending: '', returnTo: null };
 function frontIntel(c) {
   if (c.story) return '';
   const a = frontAdapt(c), bounty = frontBounty(c);
@@ -7,7 +7,7 @@ function frontIntel(c) {
     (c.diff === 5 && !c.front && CO.done >= 10 ? '<div class="frontAlert">EXTRA PATROL · EXPECT INTERCEPTION</div>' : '');
 }
 function frontLabels(c) {
-  const f = CO.front, tier = c?.front === 'weekly' ? 'WEEKLY' : 'SECTOR ' + (f.clears + 1);
+  const f = CO.front, tier = (c?.front || f.focus) === 'weekly' ? 'WEEKLY' : frontWorld(f.clears).name.toUpperCase();
   for (const id of ['frontDeck', 'frontBay']) {
     const b = $(id); b.classList.toggle('hid', !frontReady());
     b.innerHTML = `<b>◆ FRONTIER</b><span>${tier} · ${f.marks} M ›</span>`;
@@ -24,7 +24,7 @@ function frontShow() {
   if (f.week !== frontWeek() && !f.weekly.path.length && CO.active?.front !== 'weekly') {
     f.week = frontWeek(); f.weekly = frontRun(frontWeekly(f.week)); f.high = f.weekTime = 0; f.weekWon = false;
   }
-  frontDesk.returnTo = document.activeElement;
+  frontDesk.returnTo = document.activeElement; frontDesk.world = f.clears;
   frontDesk.tab = CO.active?.front || f.focus; frontDesk.target = CO.active?.target ?? -1;
   frontDesk.pending = ''; $('frontUI').classList.remove('hid'); frontDraw(); $('frontExit').focus(); sfx.play('ui');
 }
@@ -33,59 +33,98 @@ function frontClose() {
   if (mode === 'hangar') refreshUI();
   frontDesk.returnTo?.focus({ preventScroll: true });
 }
-/* Deterministic contours on the tactical display. Contour spacing and the three
-   approach routes stay put when returning to this operation after a sortie. */
-function frontMap(p) {
-  const cv = $('frontChart'), g = cv.getContext('2d'), R = mulberry(p.r.seed), w = cv.width, h = cv.height;
-  g.fillStyle = '#09151b'; g.fillRect(0, 0, w, h);
-  for (let k = 0; k < 12; k++) {
-    const x = R() * w, y = R() * h, a = R() * 6, b = R() * 7;
-    for (let j = 1; j <= 14; j++) {
-      g.beginPath();
-      for (let i = 0; i <= 90; i++) {
-        const t = TAU * i / 90, r = j * 11 * (1 + .17 * Math.cos(t * 3 + a) + .08 * Math.sin(t * 5 + b + j * .09));
-        g.lineTo(x + r * Math.cos(t) * 1.35, y + r * Math.sin(t));
-      }
-      g.strokeStyle = j % 4 ? '#549ab328' : '#7cd1e343'; g.stroke();
-    }
+/* The strip is also the archive. Scouting another world never switches
+   the live contract, re-rolls the field or alters a signed tier. */
+function frontSector(p) {
+  const w = p.world, f = CO.front, start = w.sector * FRONT_WORLDS;
+  const held = Math.min(FRONT_WORLDS,f.clears-start);
+  if (w.weekly) {
+    const date = new Date((f.week*7-3)*86400000).toISOString().slice(0,10);
+    return `<div class="ftRoute ftWeek"><strong>WEEK OF ${date}</strong><span>${f.weekWon ? 'SECURED · REPLAY' : 'INDEPENDENT OPERATION'}</span><span>BEST ${f.high} PTS ${f.weekTime ? ' / ' + stClock(f.weekTime) : ''}</span></div>`;
   }
-  g.strokeStyle = '#7fe7ff15'; g.beginPath();
-  for (let i = 0; i < w; i += 45) { g.moveTo(i, 0); g.lineTo(i, h); g.moveTo(0, i); g.lineTo(w, i); }
-  g.stroke();
-  for (let i = 0; i < 3; i++) {
-    g.beginPath(); g.moveTo(w * .26, h * (.18 + i * .32)); g.lineTo(w * .45, h * (.18 + i * .32)); g.lineTo(w * .62, h / 2); g.lineTo(w * .75, h / 2);
-    g.strokeStyle = p.r.path.includes(i) ? '#99ff78' : p.r.path.length === 2 ? '#ff6236' : '#ffb21a'; g.lineWidth = 2;
-    g.setLineDash(p.r.path.includes(i) ? [] : [7, 6]); g.stroke();
-  }
+  const prev = Math.max(0,start-1), next = start+FRONT_WORLDS;
+  return `<div class="ftRoute">
+    <button data-sector="${prev}" aria-label="Previous sector" ${!start ? 'disabled' : ''}>‹</button>
+    <div class="ftSec"><strong>${w.route} sector</strong><small>${String(w.sector+1).padStart(2,'0')} / ${held === FRONT_WORLDS ? 'SECURED' : held + ' OF ' + FRONT_WORLDS + ' HELD'}</small></div>
+    ${Array.from({length:FRONT_WORLDS},(_,i) => {
+      const n = start+i, world = frontWorld(n), state = n < f.clears ? 'HELD' : n === f.clears ? 'FRONT LINE' : 'OCCUPIED';
+      return `<button data-world="${n}" aria-pressed="${n === w.turn}" class="ftWorld ${n < f.clears ? 'won' : n === f.clears ? 'live' : ''}"><canvas width="128" height="128" data-orb="${n}"></canvas>
+        <span><strong>${world.name}</strong><small>${state}</small></span></button>`;
+    }).join('')}
+    <button data-sector="${next}" aria-label="Next sector" ${next > f.clears ? 'disabled' : ''}>›</button>
+    </div>`;
 }
-function frontOperations(mode) {
-  const p = frontPlan(mode), f = CO.front, { r } = p, week = mode === 'weekly', a = FRONT.aces[p.ace];
-  if (!frontOpen(r, frontDesk.target)) frontDesk.target = [0, 1, 2, 3].find(i => frontOpen(r, i));
-  const j = frontDesk.target, n = p.nodes[j], c = frontContract(mode, j), site = FRONT.sites[n.site];
-  const active = CO.active?.front === mode && CO.active.target === j, held = p.held.map(i => FRONT.sites[i].gain);
-  const node = (q, i) => {
-    const s = FRONT.sites[q.site], done = r.path.includes(i), open = frontOpen(r, i);
-    return `<button class="ftNode${j === i ? ' sel' : done ? ' held' : ''}" style="top:${i === 3 ? 50 : 18 + i * 32}%" data-site="${i}" ${open ? '' : 'disabled'}>
-      <small>${i === 3 ? 'COMMAND' : '0' + (i + 1)} · ${done ? 'CAPTURED' : open ? BIOMES[q.biome].name : s ? 'REINFORCING' : 'LOCKED'}</small>
-      <strong>${s ? s.name : a[0]}</strong><span>${s ? s.asset : a[2]}</span></button>`;
-  };
+function frontSurface(p, target) {
+  const { world:w, r, live } = p, won = !live && w.turn < CO.front.clears, M = frontGlobe(w);
+  const nodes = p.nodes.map((n, i) => {
+    const site = FRONT.sites[n.site], done = won || r.path.includes(i), open = live && frontOpen(r, i);
+    const [x,y] = M.pins[i], right = x>0, row = y>0 ? 77 : 23;
+    const status = done ? 'SECURED' : !live ? BIOMES[n.biome].name : i===3 ? (open ? 'EXPOSED' : 'COMMAND · LOCKED') : open ? BIOMES[n.biome].name : 'REINFORCING';
+    const title = site ? site.name : FRONT.aces[p.ace][0];
+    const text = done ? (site ? BIOMES[n.biome].name : 'Command taken') : site ? site.asset : FRONT.aces[p.ace][2];
+    return `<button class="ftNode${done ? ' held' : open ? '' : ' enemy'}${i===target ? ' sel' : ''}${right ? ' east' : ''}${y>0 ? ' south' : ''}" data-site="${i}" aria-pressed="${i===target}" ${open ? '' : 'disabled'} style="--row:${row}%;--x:${x*50}cqh;--y:${50+y*50}%">
+      <span class="ftPin" aria-hidden="true">${done ? '<svg viewBox="0 0 20 20"><path d="M4 10l4 4 8-9"/></svg>' : i===3 ? '<svg viewBox="0 0 20 20"><path d="M4 13l6-5 6 5M4 9l6-5 6 5"/></svg>' : '<i></i>'}</span>
+      <span class="ftTag"><small>${status}</small><strong>${title}</strong><span>${text}</span></span></button>`;
+  });
+  const lines = M.pins.map(([x,y],i) => {
+    const side = x>0 ? 1 : -1, edge = y>0 ? 77 : 23;
+    const colour = won || r.path.includes(i) ? '#70ffbc' : i === target ? '#ffbf48' : live && frontOpen(r,i) ? '#bceeff' : '#ff7854';
+    return `<path stroke="${colour}" d="M${50+x*50} ${50+y*50} L${50+side*41} ${edge}"/>`;
+  });
+  return `<div class="ftMap"><canvas id="ftSpace" width="1400" height="750"></canvas>
+    <div class="ftSurface"><div class="ftDisc" style="--sky:${M.sky.join(' ')}"><canvas id="frontChart" width="512" height="512"></canvas>
+    <svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#9ddcff" stroke-width=".19" opacity=".45">
+      <circle cx="50" cy="50" r="51.8" stroke-dasharray="14 1 2 1 7 1"/><circle cx="50" cy="50" r="53" stroke-dasharray=".35 2.5"/>
+      <ellipse cx="50" cy="50" rx="74" ry="17" transform="rotate(-16 50 50)" opacity=".58"/></g>
+      <g fill="none" stroke-width=".37">${lines.join('')}</g></svg></div>${nodes.join('')}</div></div>`;
+}
+function frontArchive(p, won) {
+  const {r,world:w} = p, f = CO.front, a = FRONT.aces[p.ace], now = frontWorld(f.clears);
+  const log = r.path.map(j => FRONT.sites[p.nodes[j].site].name);
+  const last = FRONT.sites[p.left[0]];
+  return `<aside class="ftSide ftReport">
+    <h3>${won ? 'Port secured' : 'Occupied'}</h3><small>OP. ${p.op} · ${FAC[p.emp].short} / ${FAC[p.foe].short}</small>
+    <p>${won ? w.relief : w.crisis}</p>
+    <div class="ftCommander"><canvas width="88" height="88" data-ace="${p.ace}"></canvas><div><strong>${a[0]} · ${won ? 'DEFEATED' : a[2].toUpperCase()}</strong><small>${PRESETS[a[1]].name}</small></div></div>
+    ${won ? log.length ? `<p>We took ${log.join(' and then ')}. ${last.name} backed ${a[0]} with ${[2,3,5].includes(p.left[0]) ? 'a ' : ''}${last.asset.toLowerCase()}.</p>
+    <div class="ftRow"><b>TIER ${r.tier}</b><span>★ ${r.medals}/9</span><span>${stClock(r.seconds)}</span><span>${Math.max(0,r.score-r.losses*500)} PTS</span></div>
+    <p>${r.losses+3} drops · ${r.classes.join(' / ')}</p>` : '<p>Planet secured. No individual flight log on file.</p>' :
+    `<p>${a[3]}</p><p>Defeat the commander on ${frontWorld(w.turn-1).name} to open the approach to ${w.name}.</p>`}
+    <p>SECTORS SECURED · ${Math.floor(f.clears/FRONT_WORLDS)} &nbsp; WORLDS HELD · ${f.clears}</p>
+    <button class="ftGo" data-world="${f.clears}">RETURN TO ${now.name.toUpperCase()}</button>
+    </aside>`;
+}
+function frontOperations(mode, p) {
+  const f = CO.front, { r,world:w,live } = p, week = w.weekly, a = FRONT.aces[p.ace], won = !live && w.turn < f.clears;
+  if (live && !frontOpen(r, frontDesk.target)) frontDesk.target = [0, 1, 2, 3].find(i => frontOpen(r, i));
+  const j = live ? frontDesk.target : -1, held = p.held.map(i => FRONT.sites[i].gain);
   const old = week && f.week !== frontWeek(), locked = r.path.length || CO.active?.front === mode;
-  const canEase = !week && r.losses > 0 && CO.active?.front !== mode;
-  return `<div class="ftLayout">
+  const canEase = !week && r.losses > 0 && CO.active?.front !== mode && p.tier > 1;
+  const level = `<div class="ftLevel">${week ? '' : `<button data-step="-1" aria-label="Lower tier" ${(locked && !canEase) || p.tier === 1 ? 'disabled' : ''}>−</button>`} TIER ${p.tier} ${week ? '' : `<button data-step="1" aria-label="Raise tier" ${locked || p.tier >= frontCeiling(f.clears) ? 'disabled' : ''}>+</button>`}</div>`;
+  const finale = !week && w.slot === FRONT_WORLDS-1 ? 'the ' + w.route + ' sector' : w.name;
+  const instructions = r.path.length < 2 ? `Take ${r.path.length ? 'one more site' : 'two sites'} to expose ${a[0]}. The site you leave sends support.` : `${FRONT.sites[p.left[0]].name} is reinforcing ${a[0]}. Defeat ${a[0]} to secure ${finale}.`;
+  const hint = week ? (old ? 'Finish this operation to open the current week.' : 'New world every Monday UTC. First victory earns 6 extra merit.') : canEase ? 'You can lower the tier after a loss and keep your sites.' : !locked ? 'Set the tier before your first drop. Secure all four ports to open the sector.' : 'Captured sites stay yours.';
+  const main = `${frontSector(p)}<div class="ftLayout">
     <div class="ftMain">
-      <div class="ftHead"><div><small>${week ? 'WEEKLY · ' + new Date((f.week * 7 - 3) * 86400000).toISOString().slice(0,10) : 'SECTOR ' + String(f.clears + 1).padStart(2,'0')} / ${FAC[p.emp].short} ▸ ${FAC[p.foe].short}</small>
-      <h3>${p.op}</h3></div><div class="ftLevel">${week ? '' : `<button data-step="-1" aria-label="Lower tier" ${(locked && !canEase) || p.tier === 1 ? 'disabled' : ''}>−</button>`} TIER ${p.tier} ${week ? '' : `<button data-step="1" aria-label="Raise tier" ${locked || p.tier >= frontCeiling(f.clears) ? 'disabled' : ''}>+</button>`}</div></div>
-      <p>${r.path.length < 2 ? 'Capture two sites. Their bonuses carry into the next fights. The third site backs the commander.' : 'Two sites secured. The remaining site is reinforcing the commander. Defeat the ace to finish the operation.'}</p>
-      <div class="ftMap"><canvas id="frontChart" width="990" height="540"></canvas>${p.nodes.map(node).join('')}</div>
-      <div class="ftRow"><strong>${r.path.length}/2 SITES</strong> <span>★ ${r.medals}/9</span> <span>${Math.max(0,r.score - r.losses * 500)} PTS</span><span>${stClock(r.seconds)}</span></div>
-      <p class="ftGains">${held.length ? 'IN PLAY · ' + held.join(' · ') : 'Your progress saves after each drop. A loss costs 500 points. Captured sites stay yours.'}</p>
-      <p>${week ? (old ? 'Finish this run to open the current week.' : 'A new operation every Monday UTC. First clear earns 6 extra merit. Replay for a better score.') + ' Best this week · ' + f.high + (f.weekTime ? ' / fastest ' + stClock(f.weekTime) : '') : canEase && p.tier > 1 ? 'You can lower the tier after a loss and keep your sites. The next sector lets you raise it again.' : p.tier === 12 ? 'Maximum threat. New sectors keep opening with different routes and combat conditions.' : 'Each victory opens a new sector. Threat rises to tier 12. Choose your tier before the first drop.'}</p>
-    </div>
-    <div class="ftSide">
-      <small>${site ? site.name.toUpperCase() : 'COMMANDER'} / ${BIOMES[n.biome].name} · ${TOD[todKey(c.biome,c.mood,c.tod)].name}</small>
-      <h3>${c.title}</h3><p>${c.objective}</p>
+      <div class="ftHead"><div><h3>${w.name}</h3><small>${won ? FAC[p.emp].short + ' CONTROL' : 'CLIENT ' + FAC[p.emp].short + ' · OCCUPIED BY ' + FAC[p.foe].short} / OP. ${p.op}</small></div>${live ? level : ''}</div>
+      ${live ? `<p class="ftSituation">${w.crisis}</p>` : ''}
+      ${frontSurface(p,j)}
+      ${live ? `<div class="ftRow"><strong>${r.path.length}/2 SITES</strong> <span>★ ${r.medals}/9</span> <span>${Math.max(0,r.score - r.losses * 500)} PTS</span><span>${stClock(r.seconds)}</span></div>
+      <p class="ftOrders">${instructions}</p>
+      ${held.length ? `<p class="ftGains">HELD · ${held.join(' · ')}</p>` : ''}
+      <p class="ftHint">${hint} ${r.losses ? r.losses + ' lost · −' + 500*r.losses + ' pts.' : 'Losses cost 500 points.'}</p>` :
+      `<p class="ftSituation">${won ? w.sector < Math.floor(f.clears/FRONT_WORLDS) ? 'Civilian traffic is moving freely through the ' + w.route + ' sector.' : 'The port is open to relief ships. Other worlds in this sector are still under blockade.' : 'Long-range survey · The relief fleet is waiting for the route to open.'}</p>`}
+    </div>`;
+  if (!live) return main + frontArchive(p,won) + '</div>';
+  const n = p.nodes[j], c = frontContract(mode, j), site = FRONT.sites[n.site];
+  const active = CO.active?.front === mode && CO.active.target === j;
+  return main + `<aside class="ftSide">
+      <div class="ftCommander">${!site ? `<canvas width="88" height="88" data-ace="${p.ace}"></canvas>` : ''}
+      <div><h3>${c.title}</h3><small>${site ? site.name.toUpperCase() : 'COMMAND'} / ${BIOMES[n.biome].name} · ${TOD[todKey(c.biome,c.mood,c.tod)].name}</small></div></div>
+      <div class="ftSurvey"><canvas id="ftLook" width="800" height="200" aria-hidden="true"></canvas></div>
+      <p>${c.objective}</p>
+      ${site ? `<p class="ftGains">CAPTURE · ${site.gain}</p><p class="ftWarn">BYPASS · ${site.asset} for ${a[0]}</p><p class="ftTip">FIT · ${site.hint}</p>` : `<p class="ftGains">${f.ace[p.ace] ? 'REMATCH · Best ' + f.best[p.ace] + ' pts' : 'PRIZE · ' + a[0] + ' livery'} + 4 merit</p>`}
       ${p.laws.map(i => `<div class="ftLaw"><b>${FRONT.laws[i][0]}</b> · ${FRONT.laws[i][1]}</div>`).join('')}
-      ${site ? `<p class="ftGains">TAKE · ${site.gain}<br>LEAVE · ${site.asset} in the final fight</p><p>${site.hint}</p>` : `<p class="ftGains">${f.ace[p.ace] ? 'REMATCH · Best ' + f.best[p.ace] + ' pts' : 'PRIZE · ' + a[0] + ' livery'} + 4 merit</p>`}
       ${frontIntel(c)}
       <div class="ftRow"><b>${fmt(c.pay)}</b><span>${c.salv}% SALVAGE</span></div>
       <small>OPTIONAL · +1 MERIT PER STAR</small>
@@ -94,7 +133,7 @@ function frontOperations(mode) {
       ${CO.active && !active ? `<p class="ftWarn">Replaces ${sdEsc(CO.active.site)}${CO.active.front || CO.active.story ? '. Progress saved.' : ' with the usual standing penalty.'}</p>` : ''}
       <button id="frontSign" class="ftGo">${active ? 'RETURN TO BAY' : CO.active && frontDesk.pending !== 'sign' ? 'REPLACE JOB…' : 'SIGN & FIT OUT ▶'}</button>
       ${active ? '<button id="frontStandDown">STAND DOWN · KEEP PROGRESS</button>' : ''}
-    </div></div>`;
+    </aside></div>`;
 }
 function frontWorkshop() {
   const f = CO.front;
@@ -133,17 +172,25 @@ function frontBook() {
     <div class="ftFlag" style="background-image:url(${mechSwatch(PAINTS[FRONT.paint + i])})"><canvas width="80" height="80" data-ace="${i}"></canvas></div>
     <small>${role.toUpperCase()} · ${PRESETS[id].name}</small><h4>${name}</h4><p>${text}</p>
     <b>${f.ace[i] ? `${f.ace[i]} DOWN · BEST ${f.best[i]}` : 'UNCLAIMED'}</b></div>`).join('')}</div>
-    <div class="ftRow"><span>${f.clears} SECTORS CLEARED</span><span>${f.weeks} WEEKLY VICTORIES</span><span>WEEKLY BEST · ${f.record}</span></div>`;
+    <div class="ftRow"><span>${f.clears} WORLDS · ${Math.floor(f.clears / FRONT_WORLDS)} SECTORS</span><span>${f.weeks} WEEKLY VICTORIES</span><span>WEEKLY BEST · ${f.record}</span></div>`;
 }
 function frontDraw() {
   const f = CO.front, t = frontDesk.tab, win = $('frontWin');
-  const prev = win.querySelector('section'), scroll = prev?.dataset.page === t ? prev.scrollTop : 0;
+  const plan = t === 'tour' ? frontPlan(t, frontDesk.world) : t === 'weekly' ? frontPlan(t) : null;
+  const focused = win.contains(document.activeElement) ? document.activeElement : null, prev = win.querySelector('section'), scroll = prev?.dataset.page === t ? prev.scrollTop : 0;
   win.innerHTML = `<header><b>◆ FRONTIER</b><span>${fmt(CO.cb)} · ${f.marks} MERIT</span><button id="frontExit" aria-label="Close Frontier">ESC ✕</button></header>
     <nav>${[['tour','CAMPAIGN'],['weekly','WEEKLY'],['rigs','WORKSHOP'],['arms','ARSENAL'],['aces','ACE FILES']].map(([k,l]) => `<button data-tab="${k}" class="${t === k ? 'on' : ''}">${l}</button>`).join('')}</nav>
-    <section data-page="${t}">${t === 'rigs' ? frontWorkshop() : t === 'aces' ? frontBook() : t === 'arms' ? frontArsenal() : frontOperations(t)}</section>
+    <section data-page="${t}">${t === 'rigs' ? frontWorkshop() : t === 'aces' ? frontBook() : t === 'arms' ? frontArsenal() : frontOperations(t, plan)}</section>
     <footer><strong>DAILY ORDER</strong> ${frontDay() <= f.daily ? '✓ COMPLETE' : 'WIN · ' + frontOrder(frontDay()) + ' CLASS · +3 MERIT + ¢35,000'} <span>00:00 UTC</span></footer>`;
   win.querySelector('section').scrollTop = scroll;
-  if ($('frontChart')) frontMap(frontPlan(t));
+  if (plan) frontMap(plan);
+  if (plan?.live) frontSurvey(plan.nodes[frontDesk.target]);
+  if (focused?.tagName === 'BUTTON') {
+    const [attr] = Object.keys(focused.dataset);
+    const selector = focused.id ? '#' + focused.id : attr && '[data-' + attr + '="' + CSS.escape(focused.dataset[attr]) + '"]';
+    const btn = selector && win.querySelector(selector);
+    (btn && !btn.disabled ? btn : win.querySelector('nav .on')).focus({preventScroll:true});
+  }
   win.querySelectorAll('[data-ace]').forEach(cv => drawFace(cv, mkChar(813 + +cv.dataset.ace, 'ACE')));
 }
 function frontClick(e) {
@@ -152,9 +199,10 @@ function frontClick(e) {
   frontDesk.pending = ''; sfx.play('ui');
   if (b.id === 'frontExit') return frontClose();
   if (d.tab) {
-    frontDesk.tab = d.tab; frontDesk.target = CO.active?.front === d.tab ? CO.active.target : -1;
+    frontDesk.world = f.clears; frontDesk.tab = d.tab; frontDesk.target = CO.active?.front === d.tab ? CO.active.target : -1;
     if (d.tab === 'weekly' || d.tab === 'tour') f.focus = d.tab;
-  } else if (d.site) frontDesk.target = +d.site;
+  } else if (d.world != null || d.sector != null) { frontDesk.world = +(d.world ?? d.sector); frontDraw(); $('frontWin').querySelector('section').scrollTop = 0; return; }
+  else if (d.site) frontDesk.target = +d.site;
   else if (d.step) f.tier = clamp(f.tier + +d.step, 1, frontCeiling(f.clears));
   else if (d.rig) {
     if (!(f.built & (1 << k))) {

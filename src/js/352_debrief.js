@@ -21,10 +21,11 @@ const aarRe = (key, text) => { const b = AAR.L.find(q => q.key === key); if (b &
 function aarLines(D) {
   const c = D.c, x = CREW.xo, S = D.salv, notes = D.log.slice(0, -1).filter(s => !s.includes(': "')).slice(-4), n1 = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   aarLine(x, `${D.text}${notes.length ? '\n' + notes.map(s => '· ' + s).join('\n') : ''}\n${D.ok ? pick(['Good work out there.', "That's how it's done, Commander.", "The contract's closed, Commander. Well flown."]) : pick(["We lost that one, Commander. There'll be other contracts.", "It happens. You came back, and that's what I need from you. We go again."])}`);
+  if (D.signal) aarLine(c.contact, D.signal);
   if (D.front) aarLine(CREW.intel, D.front);
   if (D.story) for (const [ch, text] of storyLines(D)) aarLine(ch, text);
   else if (D.renege) aarDispute(D);
-  else if (c.cok !== 'sub' && c.contact) { const T = AAR_CLIENT[c.persona] || AAR_CLIENT.clerk; aarLine(c.contact, D.ok && D.payer !== c.emp ? `We know who paid you for ${c.site}. Every client in the sector will know it too before long.` : D.fig.abort ? 'You walked off our contract. That goes on your file, and it stays there.' : pick(D.ok ? T.ok : T.bad)); }
+  else if (!D.signal && c.cok !== 'sub' && c.contact) { const T = AAR_CLIENT[c.persona] || AAR_CLIENT.clerk; aarLine(c.contact, D.ok && D.payer !== c.emp ? `We know who paid you for ${c.site}. Every client in the sector will know it too before long.` : D.fig.abort ? 'You walked off our contract. That goes on your file, and it stays there.' : pick(D.ok ? T.ok : T.bad)); }
   /* a company that flew beside us, against us or over us has a commander, and the commander has a view */
   for (const k of RIVS) { const L = (D.rel || []).filter(r => r[0] === k), v = L.reduce((s, r) => s + r[1], 0), V = RIV[k]; if (!v) continue; aarLine(V.ch, pick(v > 0 ? [`Good flying. ${V.short} will remember what you did today.`, 'We owe you for that one. It will be repaid.', 'You flew that the way we would have. I mean it as praise.'] : ['We saw what you did out there, and so did everyone on our net.', `That will cost you with ${V.short}. Fly carefully.`, 'We will remember this one, Commander. Expect it to come up when we next meet.'])); }
   if (D.wing) { const w = D.wing, ch = w.ch; aarLine(ch, w.down ? pick(['They got me, Commander. The med bay says two days. Bill the client for the machine.', "I walked home and the machine didn't. The med bay says two days."]) : D.ok ? pick(['Clean drop. Call me for the next one.', "That's what you paid me for. Any time.", 'Good hunting, Commander. You know where to find me.']) : pick(['That one got away from us. It happens.', "I've had better days, and so have you. Next time."])); }
@@ -141,8 +142,14 @@ function aarDraw(t) {
   if (!AAR.mark) { const m = AAR.mark = document.createElement('canvas'); m.width = m.height = 600; drawLogo(m.getContext('2d'), 300, 300, 280); }
   g.globalAlpha = .045; g.drawImage(AAR.mark, 690, 150); g.globalAlpha = 1;
   /* how it went */
-  const k0 = up(.15, .3); g.globalAlpha = k0; g.fillStyle = col; g.fillRect(44, 36, 12, 62); g.font = `bold 62px ${MONO}`; sp(5); g.fillText(S ? (ok ? 'COMPLETE' : 'FAILED') : ok ? 'CONTRACT COMPLETE' : 'CONTRACT FAILED', 74 - (1 - k0) * 30, 92); sp(1);
-  g.fillStyle = S ? S.col : '#e6f4ff'; g.font = `bold 28px ${MONO}`; g.fillText(S ? `${S.name} · ${STNUM[c.chap]} · ${c.title.toUpperCase()}` : c.front ? `FRONTIER · ${c.title.toUpperCase()}` : `${TYPES[c.type].name.toUpperCase()} — ${c.site.toUpperCase()}`, 44, 134, 1010);
+  const w = c.front && c.world, port = c.target === 3, sector = w && !w.weekly && w.slot === FRONT_WORLDS - 1 && port;
+  const result = w ? !ok ? 'DROP FAILED' : sector ? 'SECTOR SECURED' : port ? 'PLANET SECURED' : 'SITE SECURED' : S ? (ok ? 'COMPLETE' : 'FAILED') : ok ? 'CONTRACT COMPLETE' : 'CONTRACT FAILED';
+  const k0 = up(.15, .3); g.globalAlpha = k0; g.fillStyle = col;
+  if (w) g.drawImage(AAR.globe, 44, 25, 116, 116);
+  else g.fillRect(44, 36, 12, 62);
+  const tx = w ? 181 : 74;
+  g.font = `bold 62px ${MONO}`; sp(5); g.fillText(result, tx - (1 - k0) * 30, 92, w ? 750 : 880); sp(1);
+  g.fillStyle = S ? S.col : '#e6f4ff'; g.font = `bold 28px ${MONO}`; g.fillText(S ? `${S.name} · ${STNUM[c.chap]} · ${c.title.toUpperCase()}` : w ? `${w.name} · ${c.site} · ${w.weekly ? 'WEEKLY' : w.route + ' sector'}`.toUpperCase() : `${TYPES[c.type].name.toUpperCase()} — ${c.site.toUpperCase()}`, w ? tx : 44, 134, 1010);
   g.fillStyle = '#8fbcd2'; g.font = `20px ${MONO}`; g.fillText(`${S ? c.site.toUpperCase() : `${FAC[c.emp].short.toUpperCase()} ▸ ${FAC[c.foe].short.toUpperCase()}`} · ${B.name} · ${skyOf(c.biome, c.mood, c.tod).toUpperCase()} · THREAT ${pipStr(c.diff)}`, 44, 165, 1192);
   g.textAlign = 'right'; g.fillStyle = '#e6f4ff'; g.font = `bold 24px ${MONO}`; g.fillText(`OP. ${c.op}`, 1118, 72, 330); g.fillStyle = '#8fbcd2'; g.font = `20px ${MONO}`; g.fillText(`DAY ${CO.day}`, 1118, 100); g.textAlign = 'left'; drawLogo(g, 1186, 78, 46);
   g.fillStyle = col; g.fillRect(44, 182, 1192 * up(.2, .5), 3); g.globalAlpha = 1;
@@ -172,7 +179,7 @@ function aarDraw(t) {
   if (ST.length > 4) { g.font = `16px ${MONO}`; g.fillStyle = '#6f93a4'; g.fillText(`AND ${ST.length - 4} MORE: SEE STANDING, ON THE DECK`, R0, 542 + 4 * 33 - 8, R1 - R0); }
   g.globalAlpha = 1;
   /* the foot of the screen, and the lines every screen in this building has */
-  g.fillStyle = '#5f8496'; g.font = `14px ${MONO}`; g.fillText(`${YARD.name.toUpperCase()} · AFTER ACTION · EYES ONLY`, 44, 702, 640); g.textAlign = 'right'; g.fillStyle = Math.sin(t * 3) > 0 ? col : '#24323a'; g.fillText('● ON FILE', 1236, 702);
+  g.fillStyle = '#5f8496'; g.font = `14px ${MONO}`; g.fillText(D.dispatch ? D.dispatch.toUpperCase() : `${YARD.name.toUpperCase()} · AFTER ACTION · EYES ONLY`, 44, 702, D.dispatch ? 1048 : 640); g.textAlign = 'right'; g.fillStyle = Math.sin(t * 3) > 0 ? col : '#24323a'; g.fillText('● ON FILE', 1236, 702);
   g.textAlign = 'left'; g.fillStyle = 'rgba(160,220,255,.04)'; for (let yy = (t * 40) % 6; yy < 720; yy += 6) g.fillRect(0, yy, 1280, 1.5);
   BRF.tex.needsUpdate = true;
 }
@@ -189,6 +196,13 @@ function updateAar(dt, t) {
 /* called by toHangar() with the picture faded out: the machine is back on its stand and the books are settled */
 function aarOpen(D) {
   brfBuild(); Object.assign(AAR, { D, L: [], q: [], cur: null, ct: 0, need: 0, said: false, t: 0, drawT: 0, gap: 0, arm: 0, sent: 0, note: '', mark: null }); $('aarL').innerHTML = $('aarR').innerHTML = '';
+  /* The live board may already point at the next planet. Project the
+     result onto the one the crew actually flew over. */
+  AAR.globe = null;
+  if (D.c.front) {
+    AAR.globe = txCan(512).canvas;
+    frontTerritory(AAR.globe, D.c.world, D.frontPath, D.ok && D.c.target === 3);
+  }
   D.shop = shopRoll(); if (D.shop) { news('The quartermaster has posted new stock on the market.'); saveCO(); }
   for (const id of ['hangarUI', 'fieldUI', 'hqUI']) $(id).classList.add('hid'); $('aarUI').classList.remove('hid'); mode = 'aar';
   { const g = BRF.flag.image.getContext('2d'); g.fillStyle = '#0d1116'; g.fillRect(0, 0, 256, 256); drawLogo(g, 128, 128, 112); BRF.flag.needsUpdate = true; }

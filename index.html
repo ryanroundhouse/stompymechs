@@ -502,7 +502,7 @@ button.wnew::after{content:"NEW";position:absolute;top:-7px;right:5px;font-size:
 .frontAlert,.frontRig,#frontHud:not(:empty){font-size:10px;color:var(--cy);letter-spacing:.04em;margin-top:6px}
 .frontAlert{color:#ffad70;line-height:1.5}
 #frontUI{background:#03070be3}
-#frontWin{width:min(1050px,96vw);height:min(742px,95vh);padding:0;background:#080e13;color:#dbe6ec;border-color:#47606a;font-size:12px;line-height:1.45}
+#frontWin{width:min(1240px,96vw);height:min(854px,96vh);padding:0;background:#080e13;color:#dbe6ec;border-color:#47606a;font-size:12px;line-height:1.45}
 #frontWin header,#frontWin nav,#frontWin footer,.ftRow,.ftHead{display:flex;align-items:center;gap:14px}
 #frontWin header{padding:14px 22px 10px}
 #frontWin header b{font-size:19px;letter-spacing:.28em;color:var(--am)}
@@ -531,17 +531,82 @@ button.wnew::after{content:"NEW";position:absolute;top:-7px;right:5px;font-size:
 #frontWin .ftGo{font-weight:bold;letter-spacing:.14em;font-size:13px;padding:12px;color:#111;background:var(--am)}
 #frontWin .ftGo:hover{background:#ffce67}
 #frontStandDown{margin-top:5px;font-size:10px}
-.ftMap{position:relative;flex:1;min-height:277px;border:1px solid #2d5360;isolation:isolate;margin-top:6px}
-.ftMap canvas{position:absolute;width:100%;height:100%;inset:0;z-index:-1}
-.ftNode{position:absolute;left:4%;width:40%;height:27%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;background:#0b1b24ee;border:1px solid #547780;border-left:4px solid #78bfcd;padding:5px 10px;text-align:left;color:#e4f2f8;letter-spacing:0}
-.ftNode[data-site="3"]{left:62%;width:35%;border-color:#c06943}
-.ftNode strong{display:block;font-size:16px;margin:2px 0}
-.ftNode span{font-size:11px;color:#afc0cc}
-#frontWin .ftNode small{font-size:9px;letter-spacing:.08em}
-.ftNode:hover,.ftNode.sel{background:#312718;border-color:var(--am);box-shadow:0 0 14px #ffad1930}
-.ftNode.sel strong{color:var(--am)}
-.ftNode:disabled{opacity:.88;color:#da9475;background:#20181b}
-.ftNode.held{color:var(--ok);background:#112019;border-color:#76b864}
+#frontWin section:is([data-page="tour"],[data-page="weekly"]){display:flex;flex-direction:column;gap:14px;padding:0;scrollbar-color:#466877 #0b141b}
+#frontWin section .ftLayout{flex:1;min-height:auto;gap:18px;margin:0 18px 14px}
+#frontWin button:focus-visible{outline:2px solid var(--cy);outline-offset:-2px}
+.ftRoute{display:grid;grid-template-columns:30px 1.2fr repeat(4,1fr) 30px;align-items:stretch;gap:4px;padding:0 14px;background:#0c1b25;border-bottom:1px solid #294450;text-transform:uppercase}
+.ftRoute button{border:none;background:transparent;font-size:23px;padding:4px;color:#acc3d2}
+.ftRoute button:hover{background:#1a3544;color:#fff}
+.ftRoute .ftSec,.ftRoute .ftWorld{display:flex;align-items:center;gap:10px;padding:8px 4px}
+.ftRoute .ftSec{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
+.ftSec strong{letter-spacing:.06em;color:var(--cy)}
+.ftWorld canvas{width:44px;height:44px;filter:drop-shadow(0 2px 4px #05090c)}
+.ftWorld span{text-align:left;font-size:12px}
+.ftWorld strong{text-transform:uppercase;letter-spacing:.04em}
+#frontWin .ftWorld small{letter-spacing:.09em;font-size:9px}
+.ftWorld[aria-pressed="true"]{background:#192e3b;box-shadow:inset 0 -2px currentColor;color:#f4fcff}
+#frontWin .ftWorld.won small{color:#70ffbc}
+.ftWorld.live strong,#frontWin .ftWorld.live small{color:var(--am)}
+.ftWorld.live[aria-pressed="true"]{box-shadow:inset 0 -2px var(--am)}
+.ftWeek{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#abe3fa;padding:14px 20px;flex-wrap:wrap}
+.ftMain{min-width:0}
+#frontWin .ftMain h3{font-size:clamp(24px,2.5vw,34px);margin:0 0 4px}
+#frontWin .ftSituation{font:500 15px/1.4 system-ui,sans-serif;color:#d8e5ed;margin:7px 0 12px;text-wrap:pretty}
+.ftMap{position:relative;isolation:isolate;flex:auto;min-height:318px;overflow:hidden;container-type:size;border-block:1px solid #24414e;display:grid;place-items:center}
+#ftSpace{position:absolute;width:100%;height:100%;inset:0;z-index:-1}
+.ftSurface{width:100%;height:min(55cqw,90cqh);position:relative;container-type:size;display:grid;place-items:center}
+.ftDisc,.ftDisc>canvas,.ftDisc>svg{position:absolute;width:100cqh;height:100cqh}
+.ftDisc>canvas{border-radius:50%;box-shadow:0 0 9px rgb(var(--sky)/.68),0 0 40px rgb(var(--sky)/.32),0 0 78px rgb(var(--sky)/.15)}
+.ftDisc>svg{overflow:visible;pointer-events:none}
+.ftNode,.ftNode:hover,.ftNode:disabled{--ink:#bceeff;position:absolute;inset:0;pointer-events:none;text-align:left;color:var(--ink);padding:0;background:none;border:none;opacity:1;letter-spacing:0}
+.ftNode.sel{--ink:var(--am)}
+.ftNode.held{--ink:#70ffbc}
+.ftNode.enemy{--ink:#ff8d68}
+.ftNode::before{content:"";position:absolute;left:24%;width:calc(26% - 41cqh + 1px);top:var(--row);height:1px;background:var(--ink)}
+.ftNode.east::before{left:auto;right:24%}
+.ftNode .ftTag,.ftNode .ftPin{pointer-events:auto;display:block;position:absolute}
+.ftTag{top:var(--row);left:2%;width:22%;transform:translateY(-50%);padding:8px 6px 9px 10px;background:linear-gradient(90deg,#07121ded,#060f19a6);border-top:1px solid currentColor}
+.ftNode.east .ftTag{left:auto;right:2%}
+.ftNode .ftTag strong{display:block;color:#f2f9ff;font-size:clamp(13px,2.1cqw,18px);margin:3px 0}
+.ftTag span{font-size:11px;color:#d1e3ed;display:block}
+#frontWin .ftTag small{color:inherit;letter-spacing:.06em;font-size:10px}
+.ftPin{left:calc(50% + var(--x));top:var(--y);transform:translate(-50%,-50%);width:23px;height:23px;border-radius:50%;border:2px solid currentColor;background:#08141f;box-shadow:0 1px 5px #05090c}
+.ftPin i{position:absolute;inset:5px;background:currentColor;border-radius:50%}
+.ftPin svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.4}
+.ftNode.sel .ftPin{background:var(--ink);border-color:#171405;outline:2px solid var(--ink);color:#151109}
+.ftNode.sel .ftPin::after{content:"";position:absolute;inset:-9px;border:1px solid var(--ink);border-radius:50%;animation:ftFix 2.8s ease-out infinite}
+@keyframes ftFix{0%{opacity:0;transform:scale(.7)}20%{opacity:1}95%,100%{opacity:0;transform:scale(1.5)}}
+@media(prefers-reduced-motion:reduce){.ftNode.sel .ftPin::after{animation:none}}
+#frontWin .ftNode:focus-visible{outline:0}
+.ftNode.sel .ftTag,.ftNode:enabled:hover .ftTag,.ftNode:focus-visible .ftTag{background:#322512f2;color:var(--am);border-color:var(--am)}
+.ftNode:enabled:hover .ftPin,.ftNode:focus-visible .ftPin{outline:3px solid white}
+.ftNode.sel .ftTag strong,.ftNode.held .ftTag strong{color:inherit}
+#frontWin .ftMain p:is(.ftOrders,.ftHint,.ftGains){margin:1px 0}
+#frontWin .ftMain .ftOrders{color:#e2f2fa}
+#frontWin .ftHint{font-size:11px;color:#92acb8}
+.ftCommander{display:flex;align-items:center;gap:12px}
+.ftCommander canvas{width:56px;height:56px;border:1px solid #995d47}
+#frontWin .ftCommander h3{margin:0 0 5px;color:#fff;font-size:23px}
+#frontWin .ftSide>p:first-of-type{font:14px/1.46 system-ui,sans-serif;color:#d1e2eb}
+#frontWin .ftSide p:is(.ftGains,.ftWarn,.ftTip){margin:2px 0}
+#frontWin .ftSide p.ftTip{margin-bottom:9px}
+.ftSide .ftRow{gap:5px}
+.ftSurvey{position:relative;flex:1 0 0;max-height:115px;overflow:hidden;container-type:size}
+#ftLook{position:absolute;left:0;top:9px;width:100%;height:calc(100% - 9px)}
+@container (height < 45px){#ftLook{display:none}}
+@media(min-width:871px) and (max-width:1080px){
+  .ftMain .ftHead{gap:4px;flex-wrap:nowrap}
+  .ftMain .ftLevel{white-space:nowrap;gap:5px}
+  #frontWin .ftMain .ftHead small{letter-spacing:.04em;font-size:9px}
+  #frontWin .ftSide .ftCommander h3{font-size:18px}
+  #frontWin .ftSide>p:first-of-type{font-size:13px}
+  #frontWin .ftSide .ftLaw{padding-block:1px}
+  #frontWin .ftSide .ftStar{padding:1px 0}
+}
+.ftReport .ftGo{margin-top:auto}
+@media(max-width:1060px){.ftWorld canvas{width:32px;height:32px}.ftWorld span{font-size:11px}.ftRoute .ftWorld{gap:6px}.ftTag{padding:6px}.ftTag span,#frontWin .ftTag small{font-size:9px}}
+@media(max-width:870px){.ftMap{min-height:36vw}.ftRoute{grid-template-columns:24px repeat(4,1fr) 24px;padding:0 6px}.ftRoute .ftSec{grid-column:1/-1;grid-row:1;flex-direction:row;justify-content:space-between;padding:6px 4px 0}.ftWorld span{font-size:10px}.ftMain{min-height:480px}}
+@media(max-width:650px){.ftRoute .ftWorld{flex-direction:column;gap:3px}.ftWorld span{text-align:center}.ftMap{min-height:320px}.ftSurface{height:min(62cqw,83cqh)}.ftTag{width:26%;left:1%;transform:translateY(-90%)}.ftNode.east .ftTag{right:1%}.ftNode.south .ftTag{transform:translateY(-10%)}.ftNode .ftTag strong{font-size:11px}.ftNode::before{display:none}.ftTag span{font-size:9px}#frontWin .ftTag small{font-size:8px}.ftHead{gap:4px}.ftLevel{gap:4px}.ftPin{width:20px;height:20px}#frontWin section .ftLayout{margin:0 8px 10px}#frontWin header,#frontWin nav,#frontWin footer{padding-inline:8px;gap:4px}#frontWin nav button{font-size:9px;padding:7px 1px}#frontWin .ftWorld small{font-size:8px}.ftWorld span{font-size:9px}}
 .ftRacks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
 .ftPart{padding:14px}
 .ftPart.sel{border-color:var(--am)}
@@ -554,7 +619,7 @@ button.wnew::after{content:"NEW";position:absolute;top:-7px;right:5px;font-size:
 .ftFlag canvas{float:right;width:58px;height:58px;border:1px solid #618797;background:#08131a}
 @media(max-width:870px){.ftLayout{grid-template-columns:minmax(0,1fr)}.ftRacks{grid-template-columns:repeat(2,minmax(0,1fr))}#frontWin nav button{letter-spacing:.02em}#frontWin header b{font-size:14px;letter-spacing:.1em}}
 
-.ftLaw{color:#f4bc76;border-left:2px solid #bb7543;padding:3px 7px;margin:2px 0;font-size:11px}
+.ftLaw{color:#f4bc76;border-left:1px solid #bb7543;padding:3px 7px;margin:2px 0;font-size:11px}
 .ftFamilies{display:flex;gap:6px;flex-wrap:wrap;margin-top:15px}
 .ftFamilies button{flex:1;font-size:11px}
 .ftWeapons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
@@ -565,7 +630,7 @@ button.wnew::after{content:"NEW";position:absolute;top:-7px;right:5px;font-size:
 .ftBadges b{border:1px solid #41505c;color:#788691;padding:2px 3px;font-size:10px}
 .ftBadges .lit{border-color:var(--am);color:var(--am)}
 @media(max-width:950px){.ftWeapons{grid-template-columns:1fr}}
-@media(max-height:765px){#frontWin header{padding:8px 16px}#frontWin nav{padding:0 16px 7px}#frontWin section{padding:10px 16px}#frontWin footer{padding:8px 16px}.ftSide,.ftPart{padding:11px}.ftRow{margin:6px 0;padding:6px 0}.ftMap{min-height:248px}.ftPart p{font-size:11px}#frontWin h3{font-size:22px}}
+@media(max-height:825px){#frontWin header{padding:8px 16px}#frontWin nav{padding:0 16px 7px}#frontWin section{padding:10px 16px}#frontWin footer{padding:8px 16px}.ftSide,.ftPart{padding:11px}#frontWin section:is([data-page="tour"],[data-page="weekly"]){gap:10px}.ftRoute .ftWorld{padding-block:5px}.ftWorld canvas{width:35px;height:35px}#frontWin .ftMain h3{font-size:25px}#frontWin .ftSituation{font-size:14px;line-height:1.33;margin-bottom:7px}.ftStar{padding:1px 0}.ftRow{margin:6px 0;padding:6px 0}.ftMap{min-height:270px}.ftPart p{font-size:11px}#frontWin h3{font-size:22px}}
 </style>
 </head>
 <body>
@@ -1202,6 +1267,10 @@ const scoreFor = biome => CFG.track ? CFG.track - 1 : Math.max(0, SCORES.findInd
    read): whatsFresh() is what is newer than that, and it is what puts the NEW marker on every SETTINGS button and the chip at the top of the page (425_feedback.js draws both).
    Somebody opening the game for the first time has nothing to catch up on; somebody with a company from before any of this was kept is shown the newest entry. */
 const WHATS = [
+  { n: 26, d: '13 DEC 2026', t: 'WORLDS OF THE FRONTIER', l: [
+    'Each Frontier operation now takes place on a named planet. Capture two sites, defeat the commander and bring the port back online. Four open ports secure a sector.',
+    'Select a planet to scout it or revisit your victories. Your existing wins count. The last 32 new victories keep a flight log with your route, tier, time and stars.',
+    'The weekly operation has its own world. Your campaign waits for you.' ] },
   { n: 25, d: '13 DEC 2026', t: 'VULCAN ROTARY', l: [
     'The Vulcan has a shorter, punchier report so you can hear individual rounds during sustained fire.' ] },
   { n: 24, d: '12 DEC 2026', t: 'THE FRONTIER', l: [
@@ -4430,7 +4499,7 @@ const TAL_DEF = [
     ['s.n', 'SORTIES FLOWN ON CONTRACT', 'n', 1], ['s.won', 'CONTRACTS WON', 'n', 1], ['s.lost', 'CONTRACTS LOST', 'n', 1], ['s.quit', 'CONTRACTS ABANDONED', 'n'],
     [N => (N['s.won'] || 0) + (N['s.lost'] || 0) ? (N['s.won'] || 0) / ((N['s.won'] || 0) + (N['s.lost'] || 0)) : null, 'CONTRACT WIN RATE', 'p'],
     ['s.t', 'TIME ON CONTRACT', 't', 1], ['s.long', 'LONGEST SORTIE', 't'], ['s.fast', 'FASTEST WIN', 't'], ['s.clean', 'WINS WITHOUT A SCRATCH', 'n'], ['s.thin', 'WINS ON UNDER A TENTH OF HER ARMOUR', 'n'],
-    ['s.ty.front', 'FRONTIER SORTIES FLOWN', 'n'], ['s.tw.front', 'FRONTIER SORTIES WON', 'n'], ['s.ace', 'SECTOR COMMANDERS BEATEN', 'n'], ['s.sweep', 'NINE-STAR OPERATIONS', 'n'], ['s.tier', 'HIGHEST FRONTIER TIER CLEARED', 'n'], ['s.bounty', 'FACTORY BOUNTIES CLAIMED', 'n'],
+    ['s.ty.front', 'FRONTIER SORTIES FLOWN', 'n'], ['s.tw.front', 'FRONTIER SORTIES WON', 'n'], ['s.ace', 'PLANETARY COMMANDERS BEATEN', 'n'], ['s.sweep', 'NINE-STAR OPERATIONS', 'n'], ['s.tier', 'HIGHEST FRONTIER TIER CLEARED', 'n'], ['s.bounty', 'FACTORY BOUNTIES CLAIMED', 'n'],
     ['s.dead', 'MACHINES SHOT OUT FROM UNDER YOU', 'n', 1], ['s.wing', 'SORTIES WITH A WINGMAN', 'n'], ['s.co', 'SORTIES BESIDE ANOTHER COMPANY', 'n'], ['s.sub', 'SUBCONTRACTS FLOWN', 'n'], ['s.cap', 'WEIGHT-LIMITED CONTRACTS FLOWN', 'n'],
     ['s.c.LIGHT', 'SORTIES IN A LIGHT MACHINE', 'n'], ['s.c.MEDIUM', 'SORTIES IN A MEDIUM MACHINE', 'n'], ['s.c.HEAVY', 'SORTIES IN A HEAVY MACHINE', 'n'], ['s.c.ASSAULT', 'SORTIES IN AN ASSAULT MACHINE', 'n'],
     ['s.ch', 'STORY CHAPTERS WON', 'n'], ['s.camp', 'CAMPAIGN CHAPTERS WON', 'n'], ['s.obj', 'OBJECTIVES COMPLETED', 'n'], ['s.bonus', 'BONUSES EARNED', 'n'],
@@ -7794,7 +7863,7 @@ function beginMission(c) {
     LZ: gpos(...lz), A: gpos(...A), B: gpos(...B), C: gpos(...C), foePaint: FAC[c.foe].paint, allyPaint: FAC[c.emp].paint, ops: CREW.xo, hnd: c.contact, foe: mkChar(c.seed + 5, FAC[c.foe].short + ' COMMANDER', FAC[c.foe].col, 'Maj.') });
   MS.W = Wk ? gpos(...Wk) : null; commReset(); if (ST) ST.ready(MS);
   P.pos.copy(MS.LZ).add(_v.set(-Math.sin(a) * 50, 0, -Math.cos(a) * 50)); P.pos.y = heightAt(P.pos.x, P.pos.z); P.yaw = Math.atan2(A[0] - P.pos.x, A[1] - P.pos.z); shipProp(MS.LZ, a);
-  $('msTitle').textContent = (ST ? `${STORY[c.story].name} · ${c.title}` : c.front ? c.title : `${TYPES[c.type].name} — ${c.site}`).toUpperCase();
+  $('msTitle').textContent = (ST ? `${STORY[c.story].name} · ${c.title}` : c.front ? `${c.world.name} · ${c.title}` : `${TYPES[c.type].name} — ${c.site}`).toUpperCase();
   const go = f => Promise.resolve().then(() => f(MS)).catch(e => console.error('mission script', e));
   if (CO.wing && !(ST && MS.H.solo)) { const w = CO.wing, e = mkMech(P.pos.x + 14, P.pos.z + 6, w.cfg ? { ...w.cfg } : w.p === PILOTS[0] && stFlag('derby.mag') ? { ...ST_MAGPIE, paint: player.cfg.paint } : { ...PRESETS[w.mech], paint: player.cfg.paint }, 0, { ai: 'follow', name: w.ch.name, skill: w.skill || 1.25, hpK: w.hpK || 1.5, yaw: P.yaw }); MS.wing = e; e.onKill = () => { say(MS.ops, `${w.ch.first}'s mech is down. The pilot got out. We'll recover them.`); note(`${w.ch.name} was shot down.`); CO.wingDown = true; }; go(async () => { await after(4); chatter(w.ch, pick(['On your wing. Ready when you are.', 'Formed up. Call your targets.', 'All green here. After you, boss.'])); }); } else MS.wing = null;
   go(ST ? ST.run : c.front ? frontMission : MISSIONS[c.type]); for (const t of c.twists) if (TWISTS[t]) go(TWISTS[t]);
@@ -8554,6 +8623,53 @@ function tickClock(dt) {
   if (shopRoll()) { news('The quartermaster has posted new stock on the market.'); saveCO(); if (ST.open) storesDraw(); }
 }
 const NEXT = { strike: ['garrison', 'They are coming back for what you burned. '], garrison: ['strike', 'Time to hit back while they regroup. '], escort: ['recovery', 'One of ours never made it home. '], headhunt: ['recon', 'With their ace gone, we want to see what is left. '], recon: ['strike', 'Your scans found something worth destroying. '], recovery: ['escort', 'The package has to move, and it cannot fly. '] };
+/* ============ THE FRONTIER: WORLDS ON THE TRADE ROUTE ============ */
+/* The company travels with the relief fleet. Each planet has its own client
+   and garrison. Four open ports restore traffic through a whole sector. */
+const FRONT_WORLDS = 4;
+const FRONT_PORTS = [
+  ['Lift crews have been sleeping in their cabs. The blockade has stranded a thousand families at the upper terminal.', 'The first lift down was so full the crew had to ride on the roof.'],
+  ['The pumps still work. The garrison has been selling back the drinking water by the cup.', 'The night shift cut the locks off the pumps. Water is running in every district.'],
+  ['The grain barges are holding in orbit. Bakers in the capital have flour for one last batch.', 'The barges are down. You can smell fresh bread all the way out to the landing field.'],
+  ['An entire shift is pinned below the salt flats. Command has commandeered the only rescue crawler.', 'The crawler came up with every lamp lit. The whole shift made it out.'],
+  ['Someone switched off the harbour lights. Three hospital ships are flying circles in the dark.', 'All three ships are docked. The harbour pilot wants to buy the company a round.'],
+  ['The lower wards have gone cold. The garrison is feeding the district boilers straight into its barracks.', 'Steam is rising from the lower wards again. The schools reopen tomorrow.'],
+  ['The shipbreakers walked out over unpaid wages. Now the garrison has sealed the yard with the workers inside.', 'The gates swung open at noon. The workers took the yard and elected a new foreman.'],
+  ['The last independent station is broadcasting from a moving tram. Command is closing the line one stop at a time.', 'The tram is back on its regular route. The morning show opened with your call sign.'],
+  ['The orbital foundry is down to emergency air. Its relief shuttle has been refused launch clearance six times.', 'The shuttle docked with nine minutes of air to spare. Everyone aboard is breathing easy.'],
+  ['A dust front is coming. Command has seized the storm shelters along the freight line.', 'The last freight crew got inside just as the sky went black.'],
+  ['The garrison impounded every tug in port. An ice hauler is drifting toward the crowded inner docks.', 'The tugs caught the hauler. Dockhands are cutting souvenir ice off the bow.'],
+  ['The seed vault is running on borrowed batteries. Command took the generators to power its perimeter.', 'The vault is cold again. The growers saved enough seed for next spring.'],
+  ['An armoured train has blocked the pass for weeks. Relief crews can see the campfires on the other side.', 'The first convoy is through the pass. The camp is sharing a hot meal tonight.'],
+  ['The rest of the sector depends on this refinery. Its crews are under orders to fill military tanks first.', 'The refinery is taking civilian orders. A line of freighters stretches halfway round the moon.'],
+  ['The miners built their own landing strip. The garrison charges them a month’s pay every time a ship lands.', 'The miners tore the toll booth down and used the steel for a second landing pad.'],
+  ['The beacon is sending false approach vectors. Every incoming ship gets diverted to a prison dock.', 'The beacon is true again. The dock register gave us the names of the missing crews.'],
+];
+const FRONT_SIGNALS = [
+  'Our pilots just heard the all-clear over the uplink. The first relief flights are coming in low.',
+  'We felt both reactors go from here. Their repair crews are packing up. Our mechanics want a look at those cooling loops.',
+  'That upload gave us the gun crews’ shift codes. We walked a convoy right through their checkpoint.',
+  'Those batteries are on the grid. I can see lights coming back on all the way down the valley.',
+  'The hunters used to mark the names of our pilots on their hulls. Our people are out there taking the names back.',
+  'For the first time in weeks we can hear the ships in orbit. They know we’re still here.',
+];
+function frontWorld(turn, weekly = false) {
+  const sector = Math.floor(turn / FRONT_WORLDS), slot = turn % FRONT_WORLDS;
+  /* Separate from the contract generator. Names, colours and local stories
+     can change without moving a single objective on an existing save. */
+  const seed = weekly ? frontWeekly(turn) : frontSeed(turn);
+  const root = weekly ? 1723 : Math.abs(CO.seed);
+  const names = ['Vesta','Halcyon','Orison','Talos','Caldera','Morrow','Neris','Hesper','Bastion','Sevrin','Meridian','Tycho','Iskra','Ferris','Delphi','Anvil','Selene','Lorca','Boreas','Kestrel','Aster','Carina','Sable','Solace','Tethys','Gannet','Perihel','Cyrene','Vesper','Sagan','Pallas','Haven',
+    'Dione','Levant','Peregrine','Lumen','Tallis','Orchid','Saffron','Gale','Kiel','Spindle','Rime','Bellona','Varda','Triton','Calais','Fallow','Yarrow','Oberon','Ashkel','Tern','Osric','Argent','Lintel','Veldt','Auburn','Janus','Kite','Cay','Briar','Brass','Ilion','Malta'];
+  const ends = [' Prime', ' Minor', ' Reach', ' Nova', ' Deep', ' Vale', ' IX'];
+  const sectors = ['Lantern','Vigil','Kettle','Sundown','Pilgrim','Tarn','Narrows','Tinder','Vela','Keel','Longbow','Quarry','Horizon','Crown','Cairn','Solstice'];
+  const n = turn + root % names.length, cycle = Math.floor(turn / names.length);
+  const suffix = weekly || !cycle ? '' : cycle > ends.length ? ' ' + (cycle+1) : ends[(turn*3 + cycle) % ends.length];
+  const name = names[(n * 13) % names.length] + suffix;
+  const [crisis, relief] = FRONT_PORTS[(turn * 7 + root + Math.floor(turn / 16)) % FRONT_PORTS.length];
+  const palette = (turn + Math.floor(mulberry(root)()*6)) % 6;
+  return { name, seed, sector, slot, palette, route: sectors[(sector * 5 + root) % sectors.length], crisis, relief, weekly, turn };
+}
 /* ============ THE FRONTIER: COMPANY RECORD, OPERATIONS AND FIELD RIGS ============ */
 /* Two independent fronts. A company can put either down between drops, even in the
    middle of a week. The seed owns the geography and cast, the save owns the decisions. */
@@ -8624,11 +8740,11 @@ const frontCeiling = clears => Math.min(12, 1 + clears + Math.min(4, Math.floor(
 const frontNum = n => Number.isFinite(n) ? clamp(Math.floor(n), 0, 1e9) : 0;
 function frontLoad(s) {
   const z = s?.front || {}, num = frontNum, list = (a, choices) => choices.map((_, i) => num(a?.[i]));
-  const restore = (v, seed) => {
+  const restore = (v, seed, complete = false) => {
     const r = frontRun(seed);
     if (!Array.isArray(v?.path)) return r;
     r.path = [...new Set(v.path.filter(i => [0, 1, 2].includes(i)))].slice(0, 2);
-    r.classes = FRONT.classes.filter(k => Array.isArray(v.classes) && v.classes.includes(k)).slice(0, r.path.length);
+    r.classes = FRONT.classes.filter(k => Array.isArray(v.classes) && v.classes.includes(k)).slice(0, complete ? 3 : r.path.length);
     for (const k of ['score', 'losses', 'seconds', 'medals']) r[k] = num(v[k]);
     return r;
   };
@@ -8640,6 +8756,14 @@ function frontLoad(s) {
     seen: FRONT.arms.includes(z.seen) ? z.seen : '', repeat: Math.min(2, num(z.repeat)),
     focus: z.focus === 'weekly' ? 'weekly' : 'tour', tier: Math.max(1, Math.min(frontCeiling(clears), num(z.tier) || frontCeiling(clears))),
   };
+  /* The map itself needs only the clear count. Keep the last eight sectors'
+     flight logs too, without growing the save for the life of the company. */
+  f.history = [];
+  if (Array.isArray(z.history)) for (const h of z.history.slice(-32)) {
+    if (!Number.isInteger(h?.turn) || h.turn < 0 || h.turn >= clears) continue;
+    const r = restore(h, frontSeed(h.turn), true);
+    if (r.path.length === 2) f.history.push({ ...r, turn: h.turn, tier: clamp(num(h.tier), 1, 12) });
+  }
   f.badges = {};
   for (const k of allItemKeys()) if (itemInfo(k).wclass && num(z.badges?.[k])) f.badges[k] = num(z.badges[k]) & 7;
   f.drill = Number.isInteger(z.drill) && FRONT.drills[z.drill] && frontStars(z.drill) >= 5 ? z.drill : -1;
@@ -8657,30 +8781,31 @@ const frontReady = () => !tutLock();
 const frontRank = mode => mode === 'weekly' ? 4 : CO.front.tier;
 const frontOrder = day => FRONT.classes[(day + 1) % 4];
 const frontMark = (i, f = CO.front) => ({ cls: FRONT.classes[i >> 1], wins: i % 2 ? 5 : 1, marks: i % 2 ? 10 : 3, cost: i % 2 ? 245000 : 72000, n: f.wins[i >> 1] });
-function frontPlan(mode) {
-  const f = CO.front, r = f[mode], R = mulberry(r.seed), roll = a => a[Math.floor(R() * a.length)];
+function frontPlan(mode, turn = mode === 'weekly' ? CO.front.week : CO.front.clears) {
+  const f = CO.front, world = frontWorld(turn, mode === 'weekly'), live = world.weekly || turn === f.clears;
+  const r = live ? f[mode] : f.history.find(h => h.turn === turn) || frontRun(world.seed);
+  const R = mulberry(r.seed), roll = a => a[Math.floor(R() * a.length)];
   const draw = a => a.splice(Math.floor(R() * a.length), 1)[0];
   const names = ['SABLE', 'TALON', 'IRON', 'CINDER', 'DRIFT', 'COBALT', 'ONYX', 'ASH', 'WINTER', 'CHROME'];
   const op = roll(names) + ' ' + roll(['REEF', 'CROWN', 'SPEAR', 'VALE', 'GATE', 'STAR', 'FALL', 'DUST', 'TIDE']);
   const foe = roll([...EMPS, 'maw']), emp = roll(EMPS.filter(e => e !== foe)), pool = [...BIOME_KEYS], sites = FRONT.sites.map((_, i) => i), roles = [...FRONT.classes];
-  /* All six ace liveries are reachable in the first six sectors. Later circuits reshuffle. */
-  const turn = mode === 'weekly' ? f.week : f.clears;
+  /* All six ace liveries are reachable on the first six worlds. Later circuits reshuffle. */
   const ace = (turn + (mode === 'weekly' ? 3 : Math.abs(CO.seed) % 6) + Math.floor(turn / 6)) % 6;
   const nodes = Array.from({ length: 4 }, (_, i) => ({
     site: i === 3 ? -1 : draw(sites), biome: draw(pool), tod: roll(['day', 'night', 'dawn', 'dusk']), role: draw(roles), seed: Math.floor(R() * 1e6),
   }));
-  const tier = frontRank(mode), options = FRONT.laws.map((_, i) => i);
+  const tier = live ? frontRank(mode) : r.tier || 1, options = FRONT.laws.map((_, i) => i);
   const laws = Array.from({ length: tier < 2 ? 0 : tier < 6 ? 1 : tier < 10 ? 2 : 3 }, () => draw(options));
-  return { r, nodes, ace, emp, foe, op, tier, laws, held: r.path.map(i => nodes[i].site), left: nodes.filter((n, i) => i < 3 && !r.path.includes(i)).map(n => n.site) };
+  return { r, world, live, nodes, ace, emp, foe, op, tier, laws, held: r.path.map(i => nodes[i].site), left: nodes.filter((n, i) => i < 3 && !r.path.includes(i)).map(n => n.site) };
 }
 function frontContract(mode, target) {
   const p = frontPlan(mode), n = p.nodes[target], boss = target === 3, a = FRONT.aces[p.ace], site = FRONT.sites[n.site];
   const type = boss ? 'headhunt' : site.type, diff = clamp(2 + Math.ceil(p.tier / 2) + (boss ? 1 : 0), 3, 5);
   const title = boss ? a[0] + ' · ' + PRESETS[a[1]].name : site.tag, biome = n.biome;
   const brief = boss ? `Bring down ${a[0]}. ${a[3]} Support still active — ${FRONT.sites[p.left[0]].asset.toLowerCase()}.` : site.brief;
-  return { front: mode, target, type, diff, title, biome, emp: p.emp, foe: p.foe, op: p.op, seed: n.seed, tod: n.tod, mood: n.seed % 2,
+  return { front: mode, world: p.world, target, type, diff, title, biome, emp: p.emp, foe: p.foe, op: p.op, seed: n.seed, tod: n.tod, mood: n.seed % 2,
     site: boss ? a[0] : site.name, pay: (boss ? 175000 : 95000) + 15000 * Math.min(p.tier, 12), salv: boss ? 40 : 25,
-    objective: brief, brief: [brief, ...p.laws.map(i => FRONT.laws[i].join(' — '))].join(' '), persona: 'clerk', contact: mkChar(n.seed + 1, FAC[p.emp].short + ' FIELD OFFICE'), plot: TYPES[type].plots[0], twists: [], intel: [], cap: 0 };
+    objective: brief, brief: [brief, ...p.laws.map(i => FRONT.laws[i].join(' — '))].join(' '), persona: 'clerk', contact: mkChar(p.nodes[3].seed + 1, p.world.name.toUpperCase() + ' PORT AUTHORITY', FAC[p.emp].col), plot: TYPES[type].plots[0], twists: [], intel: [], cap: 0 };
 }
 /* Countermeasures are learned from damage actually dealt. They apply only to
    hostile mobile units. A different family, a wingman or a stomp gets through. */
@@ -8706,9 +8831,17 @@ function frontSettle(D, add) {
   const { c, ok, fig } = D, f = CO.front, state = MS.v.front, cls = player.stats.cls, ci = FRONT.classes.indexOf(cls);
   if (!state || ci < 0) return;
   const lines = [], p = c.front && frontPlan(c.front), r = p && p.r, boss = c.target === 3;
-  if (r) r.seconds += Math.ceil(fig.t);
+  if (r) {
+    r.seconds += Math.ceil(fig.t);
+    D.frontPath = ok && !boss ? [...r.path, c.target] : r.path.slice();
+  }
   if (!ok) {
-    if (p) { r.losses++; D.front = `${p.op} is still live. Your captured sites are safe. Retry or change course from FRONTIER.`; }
+    if (p) {
+      r.losses++;
+      D.dispatch = `${p.world.name} · ${FAC[p.foe].short} still holds ${boss ? 'planetary command' : c.site}.`;
+      D.signal = boss ? 'The port is still closed. We’ll keep the approach lights on for your next run.' : 'We saw your ship pull out. We’re still on this frequency when you’re ready to try again.';
+      D.front = D.dispatch + (r.path.length ? ' We still hold ' + p.held.map(i => FRONT.sites[i].name).join(' and ') + '.' : '') + ' We lost 500 points. Regroup in Frontier.';
+    }
     return;
   }
   const lead = Object.keys(state.hits).sort((a, b) => state.hits[b] - state.hits[a])[0];
@@ -8743,7 +8876,10 @@ function frontSettle(D, add) {
     if (!boss) {
       r.path.push(c.target);
       const site = FRONT.sites[p.nodes[c.target].site];
-      lines.push(`${site.name} secured. ${site.gain} for the rest of ${p.op}. ${medals}/3 stars. ${r.path.length === 2 ? 'The commander is exposed.' : 'Take one more site to expose the commander.'}`);
+      const ace = FRONT.aces[p.ace][0], last = FRONT.sites[p.left.find(i => i !== p.nodes[c.target].site)];
+      D.signal = FRONT_SIGNALS[p.nodes[c.target].site];
+      D.dispatch = `${p.world.name} · ${site.name} secured for ${FAC[p.emp].short}. ${r.path.length === 2 ? last.name + ' is sending support to ' + ace + '.' : 'One more site will expose ' + ace + '.'}`;
+      lines.unshift(`${D.dispatch} ${site.gain} for the rest of ${p.op}. ${medals}/3 stars.`);
     } else {
       const score = Math.max(0, r.score - 500 * r.losses), weekly = c.front === 'weekly', first = !f.ace[p.ace];
       const record = score > f.best[p.ace], ace = FRONT.aces[p.ace][0];
@@ -8755,12 +8891,17 @@ function frontSettle(D, add) {
         f.high = Math.max(f.high, score); f.record = Math.max(f.record, score);
         f.weekly = frontRun(frontWeekly(f.week));
       } else {
+        f.history.push({ ...r, turn: f.clears, tier: p.tier });
+        if (f.history.length > 32) f.history.shift();
         f.clears++; f.tier = Math.min(12, p.tier + 1); f.tour = frontRun(frontSeed(f.clears));
       }
       marks += 4;
-      lines.push(`${ace} down. ${p.op} closed in ${stClock(r.seconds)} with ${r.medals}/9 stars. ${score} points${record ? ' — personal best' : ''}. ${first ? ace + ' paint unlocked in the bay. ' : ''}${weekly ? 'Replay to beat your time and score.' : 'Sector ' + (f.clears + 1) + ' is open.'}`);
+      const w = p.world, end = !weekly && w.slot === FRONT_WORLDS - 1;
+      D.signal = w.relief;
+      const bulletin = `${w.name} secured. ${end ? w.route + ' sector open to civilian traffic.' : ''}`.trim();
+      D.dispatch = bulletin + ' ' + w.relief;
+      lines.unshift(`${bulletin} ${ace} down. Operation time ${stClock(r.seconds)} with ${r.medals}/9 stars. ${score} points${record ? ' — personal best' : ''}. ${first ? ace + ' paint unlocked in the bay. ' : ''}${weekly ? 'Replay to beat your time and score.' : 'Next stop, ' + frontWorld(f.clears).name + '.'}`);
     }
-    news(lines[lines.length - 1]);
   }
   D.merit = marks; f.marks += marks;
   D.front = `+${marks} merit · ${cls} record ${f.wins[ci]} ${f.wins[ci] === 1 ? 'win' : 'wins'}. ${lines.join(' ')}`;
@@ -8906,7 +9047,7 @@ function settle() {
   D.renege = ok && payer === c.emp && c.twists.includes('renege') && base > 0; D.total = L.reduce((s, l) => s + l[1], 0); CO.cb += D.total; if (ok) CO.done++; else if (!own) CO.fails++; talSettle(c, ok, D, own);
   /* the world moves on */
   const was = CO.board.filter(o => !o.story && o !== c); CO.hour += rand(8, 20); while (CO.hour >= 24) { CO.hour -= 24; CO.day++; } dropContract(c);
-  if (c.story) news(D.story.news); else news(ok ? `${YARD.name} completed a ${TYPES[c.type].name.toLowerCase()} contract at ${c.site}${payer && payer !== c.emp ? ', though not for the original client' : ''}.` : `${YARD.name} failed a ${FAC[c.emp].short} contract at ${c.site}.`);
+  if (c.story) news(D.story.news); else if (D.dispatch) news(D.dispatch); else news(ok ? `${YARD.name} completed a ${TYPES[c.type].name.toLowerCase()} contract at ${c.site}${payer && payer !== c.emp ? ', though not for the original client' : ''}.` : `${YARD.name} failed a ${FAC[c.emp].short} contract at ${c.site}.`);
   for (const o of CO.board.filter(o => !o.story && Math.random() < .4)) { dropContract(o); news(`${rivOutfit()} took the ${FAC[o.emp].short} job at ${o.site}.`); }
   if (c.story || c.front) { } else if (ok && payer === c.emp && Math.random() < .7) { const [t, pre] = NEXT[c.type]; CO.board.push(genContract({ type: t, emp: c.emp, foe: c.foe, biome: Math.random() < .6 ? c.biome : undefined, pre: `FOLLOW-UP to ${c.site}. ${pre}`, upd: 'FOLLOW-UP' })); }
   else if (!ok && Math.random() < .6) CO.board.push(genContract({ type: pick(['strike', 'recovery']), emp: c.foe === 'maw' ? pick(EMPS) : c.foe, foe: c.emp, pre: `${FAC[c.emp].short} took a beating at ${c.site}, and their rivals mean to press it. `, upd: 'OPPORTUNITY' }));
@@ -9064,12 +9205,12 @@ async function frontMission(ms) {
   };
   const step = () => after(.15);
   const status = e => Math.max(0, Math.ceil(e.hp / e.max * 100)) + '%';
-  say(ms.ops, `Operation ${c.op}. ${c.brief}`);
+  say(ms.ops, `${c.world.name}, ${c.target === 3 ? "planetary command" : c.site}. Operation ${c.op}. ${c.brief}`);
   if (c.target === 3) {
     const [name, id] = FRONT.aces[plan.ace], support = plan.left[0];
     const boss = ace(A, id, name, 2.1 + .11 * tier);
     ms.v.front.commander = boss;
-    const rival = { ...mkChar(813 + plan.ace, 'SECTOR COMMAND', '#ff7645'), name }; fieldWho(rival, boss);
+    const rival = { ...mkChar(813 + plan.ace, 'PLANETARY COMMAND', '#ff7645'), name }; fieldWho(rival, boss);
     const again = CO.front.ace[plan.ace] && c.front === 'tour';
     if (again) boss.skill += .18;
     chatter(rival, (again ? 'Back for another round, Commander? ' : '') + FRONT.hail[plan.ace]);
@@ -9104,7 +9245,7 @@ async function frontMission(ms) {
       }
       return true;
     });
-    await until(() => boss.dead); unnav('ace'); setObj('ace', name + ' defeated', 1); return win(`${name} is down. The sector is ours.`);
+    await until(() => boss.dead); unnav('ace'); setObj('ace', name + ' defeated', 1); return win(`${name} is down. ${c.world.name} is ours.`);
   }
   if (job === 0) {
     const stations = [A, B, C], limit = 142 - 3 * tier;
@@ -10759,7 +10900,7 @@ const pipStr = n => '◆'.repeat(n) + '◇'.repeat(5 - n);
 /* the people in a room are a row of buttons along the bottom of it (.tkb: #hqBar, #barBar). What one of them has for you rides the top edge of their button, in a <u> */
 function talkChip(b, text, cls = '') { const u = b && b.querySelector('u'); if (u && (u.textContent !== text || u.className !== cls)) { u.textContent = text; u.className = cls; } }
 function renderHangarContract() {
-  const c = CO.active; $('ctr').innerHTML = c ? `${c.story ? 'STORY' : c.front ? 'FRONTIER' : 'CONTRACT'} <b>${(c.story || c.front ? c.title : TYPES[c.type].name).toUpperCase()} — ${(c.front ? c.op : c.site).toUpperCase()}</b><br>${BIOMES[c.biome].name} · ${c.story && STORY[c.story].forS || FAC[c.emp].short} · <span class="pips">${pipStr(c.diff)}</span> · ${fmt(c.pay)}${c.cap ? ` · <span style="color:var(--am)">LIMIT ${c.cap} T</span>` : ''}${wingRec(c) ? ` · <span style="color:var(--${CO.wing ? 'ok' : 'hot'})">${CO.wing ? 'WINGMAN ABOARD' : 'WINGMAN RECOMMENDED'}</span>` : ''}` : 'NO CONTRACT — <b>PROVING GROUNDS</b><br>Visit the command deck to sign one.';
+  const c = CO.active; $('ctr').innerHTML = c ? `${c.story ? 'STORY' : c.front ? 'FRONTIER' : 'CONTRACT'} <b>${(c.story || c.front ? c.title : TYPES[c.type].name).toUpperCase()} — ${(c.front ? c.world.name + " · " + c.site : c.site).toUpperCase()}</b><br>${BIOMES[c.biome].name} · ${c.story && STORY[c.story].forS || FAC[c.emp].short} · <span class="pips">${pipStr(c.diff)}</span> · ${fmt(c.pay)}${c.cap ? ` · <span style="color:var(--am)">LIMIT ${c.cap} T</span>` : ''}${wingRec(c) ? ` · <span style="color:var(--${CO.wing ? 'ok' : 'hot'})">${CO.wing ? 'WINGMAN ABOARD' : 'WINGMAN RECOMMENDED'}</span>` : ''}` : 'NO CONTRACT — <b>PROVING GROUNDS</b><br>Visit the command deck to sign one.';
   frontLabels(c); deployLabel();
 }
 function renderDetail() {
@@ -11644,10 +11785,11 @@ const aarRe = (key, text) => { const b = AAR.L.find(q => q.key === key); if (b &
 function aarLines(D) {
   const c = D.c, x = CREW.xo, S = D.salv, notes = D.log.slice(0, -1).filter(s => !s.includes(': "')).slice(-4), n1 = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   aarLine(x, `${D.text}${notes.length ? '\n' + notes.map(s => '· ' + s).join('\n') : ''}\n${D.ok ? pick(['Good work out there.', "That's how it's done, Commander.", "The contract's closed, Commander. Well flown."]) : pick(["We lost that one, Commander. There'll be other contracts.", "It happens. You came back, and that's what I need from you. We go again."])}`);
+  if (D.signal) aarLine(c.contact, D.signal);
   if (D.front) aarLine(CREW.intel, D.front);
   if (D.story) for (const [ch, text] of storyLines(D)) aarLine(ch, text);
   else if (D.renege) aarDispute(D);
-  else if (c.cok !== 'sub' && c.contact) { const T = AAR_CLIENT[c.persona] || AAR_CLIENT.clerk; aarLine(c.contact, D.ok && D.payer !== c.emp ? `We know who paid you for ${c.site}. Every client in the sector will know it too before long.` : D.fig.abort ? 'You walked off our contract. That goes on your file, and it stays there.' : pick(D.ok ? T.ok : T.bad)); }
+  else if (!D.signal && c.cok !== 'sub' && c.contact) { const T = AAR_CLIENT[c.persona] || AAR_CLIENT.clerk; aarLine(c.contact, D.ok && D.payer !== c.emp ? `We know who paid you for ${c.site}. Every client in the sector will know it too before long.` : D.fig.abort ? 'You walked off our contract. That goes on your file, and it stays there.' : pick(D.ok ? T.ok : T.bad)); }
   /* a company that flew beside us, against us or over us has a commander, and the commander has a view */
   for (const k of RIVS) { const L = (D.rel || []).filter(r => r[0] === k), v = L.reduce((s, r) => s + r[1], 0), V = RIV[k]; if (!v) continue; aarLine(V.ch, pick(v > 0 ? [`Good flying. ${V.short} will remember what you did today.`, 'We owe you for that one. It will be repaid.', 'You flew that the way we would have. I mean it as praise.'] : ['We saw what you did out there, and so did everyone on our net.', `That will cost you with ${V.short}. Fly carefully.`, 'We will remember this one, Commander. Expect it to come up when we next meet.'])); }
   if (D.wing) { const w = D.wing, ch = w.ch; aarLine(ch, w.down ? pick(['They got me, Commander. The med bay says two days. Bill the client for the machine.', "I walked home and the machine didn't. The med bay says two days."]) : D.ok ? pick(['Clean drop. Call me for the next one.', "That's what you paid me for. Any time.", 'Good hunting, Commander. You know where to find me.']) : pick(['That one got away from us. It happens.', "I've had better days, and so have you. Next time."])); }
@@ -11764,8 +11906,14 @@ function aarDraw(t) {
   if (!AAR.mark) { const m = AAR.mark = document.createElement('canvas'); m.width = m.height = 600; drawLogo(m.getContext('2d'), 300, 300, 280); }
   g.globalAlpha = .045; g.drawImage(AAR.mark, 690, 150); g.globalAlpha = 1;
   /* how it went */
-  const k0 = up(.15, .3); g.globalAlpha = k0; g.fillStyle = col; g.fillRect(44, 36, 12, 62); g.font = `bold 62px ${MONO}`; sp(5); g.fillText(S ? (ok ? 'COMPLETE' : 'FAILED') : ok ? 'CONTRACT COMPLETE' : 'CONTRACT FAILED', 74 - (1 - k0) * 30, 92); sp(1);
-  g.fillStyle = S ? S.col : '#e6f4ff'; g.font = `bold 28px ${MONO}`; g.fillText(S ? `${S.name} · ${STNUM[c.chap]} · ${c.title.toUpperCase()}` : c.front ? `FRONTIER · ${c.title.toUpperCase()}` : `${TYPES[c.type].name.toUpperCase()} — ${c.site.toUpperCase()}`, 44, 134, 1010);
+  const w = c.front && c.world, port = c.target === 3, sector = w && !w.weekly && w.slot === FRONT_WORLDS - 1 && port;
+  const result = w ? !ok ? 'DROP FAILED' : sector ? 'SECTOR SECURED' : port ? 'PLANET SECURED' : 'SITE SECURED' : S ? (ok ? 'COMPLETE' : 'FAILED') : ok ? 'CONTRACT COMPLETE' : 'CONTRACT FAILED';
+  const k0 = up(.15, .3); g.globalAlpha = k0; g.fillStyle = col;
+  if (w) g.drawImage(AAR.globe, 44, 25, 116, 116);
+  else g.fillRect(44, 36, 12, 62);
+  const tx = w ? 181 : 74;
+  g.font = `bold 62px ${MONO}`; sp(5); g.fillText(result, tx - (1 - k0) * 30, 92, w ? 750 : 880); sp(1);
+  g.fillStyle = S ? S.col : '#e6f4ff'; g.font = `bold 28px ${MONO}`; g.fillText(S ? `${S.name} · ${STNUM[c.chap]} · ${c.title.toUpperCase()}` : w ? `${w.name} · ${c.site} · ${w.weekly ? 'WEEKLY' : w.route + ' sector'}`.toUpperCase() : `${TYPES[c.type].name.toUpperCase()} — ${c.site.toUpperCase()}`, w ? tx : 44, 134, 1010);
   g.fillStyle = '#8fbcd2'; g.font = `20px ${MONO}`; g.fillText(`${S ? c.site.toUpperCase() : `${FAC[c.emp].short.toUpperCase()} ▸ ${FAC[c.foe].short.toUpperCase()}`} · ${B.name} · ${skyOf(c.biome, c.mood, c.tod).toUpperCase()} · THREAT ${pipStr(c.diff)}`, 44, 165, 1192);
   g.textAlign = 'right'; g.fillStyle = '#e6f4ff'; g.font = `bold 24px ${MONO}`; g.fillText(`OP. ${c.op}`, 1118, 72, 330); g.fillStyle = '#8fbcd2'; g.font = `20px ${MONO}`; g.fillText(`DAY ${CO.day}`, 1118, 100); g.textAlign = 'left'; drawLogo(g, 1186, 78, 46);
   g.fillStyle = col; g.fillRect(44, 182, 1192 * up(.2, .5), 3); g.globalAlpha = 1;
@@ -11795,7 +11943,7 @@ function aarDraw(t) {
   if (ST.length > 4) { g.font = `16px ${MONO}`; g.fillStyle = '#6f93a4'; g.fillText(`AND ${ST.length - 4} MORE: SEE STANDING, ON THE DECK`, R0, 542 + 4 * 33 - 8, R1 - R0); }
   g.globalAlpha = 1;
   /* the foot of the screen, and the lines every screen in this building has */
-  g.fillStyle = '#5f8496'; g.font = `14px ${MONO}`; g.fillText(`${YARD.name.toUpperCase()} · AFTER ACTION · EYES ONLY`, 44, 702, 640); g.textAlign = 'right'; g.fillStyle = Math.sin(t * 3) > 0 ? col : '#24323a'; g.fillText('● ON FILE', 1236, 702);
+  g.fillStyle = '#5f8496'; g.font = `14px ${MONO}`; g.fillText(D.dispatch ? D.dispatch.toUpperCase() : `${YARD.name.toUpperCase()} · AFTER ACTION · EYES ONLY`, 44, 702, D.dispatch ? 1048 : 640); g.textAlign = 'right'; g.fillStyle = Math.sin(t * 3) > 0 ? col : '#24323a'; g.fillText('● ON FILE', 1236, 702);
   g.textAlign = 'left'; g.fillStyle = 'rgba(160,220,255,.04)'; for (let yy = (t * 40) % 6; yy < 720; yy += 6) g.fillRect(0, yy, 1280, 1.5);
   BRF.tex.needsUpdate = true;
 }
@@ -11812,6 +11960,13 @@ function updateAar(dt, t) {
 /* called by toHangar() with the picture faded out: the machine is back on its stand and the books are settled */
 function aarOpen(D) {
   brfBuild(); Object.assign(AAR, { D, L: [], q: [], cur: null, ct: 0, need: 0, said: false, t: 0, drawT: 0, gap: 0, arm: 0, sent: 0, note: '', mark: null }); $('aarL').innerHTML = $('aarR').innerHTML = '';
+  /* The live board may already point at the next planet. Project the
+     result onto the one the crew actually flew over. */
+  AAR.globe = null;
+  if (D.c.front) {
+    AAR.globe = txCan(512).canvas;
+    frontTerritory(AAR.globe, D.c.world, D.frontPath, D.ok && D.c.target === 3);
+  }
   D.shop = shopRoll(); if (D.shop) { news('The quartermaster has posted new stock on the market.'); saveCO(); }
   for (const id of ['hangarUI', 'fieldUI', 'hqUI']) $(id).classList.add('hid'); $('aarUI').classList.remove('hid'); mode = 'aar';
   { const g = BRF.flag.image.getContext('2d'); g.fillStyle = '#0d1116'; g.fillRect(0, 0, 256, 256); drawLogo(g, 128, 128, 112); BRF.flag.needsUpdate = true; }
@@ -15465,8 +15620,221 @@ function dealDraw() {
   });
   $('stInfo').textContent = ST.mSaid || `${L.length} of ${all.length} machines shown · ${dealLot().length} on the lot`;
 }
+/* ============ THE FRONTIER: ORBITAL SURVEY ============ */
+/* The same projection supplies the nav strip, tactical map and debrief wall.
+   Keep the camera fixed over the theatre so the sites don't drift under pins. */
+const frontAtlas = new Map();
+function frontGlobe(w, size = 512) {
+  const key = w.seed + '/' + w.palette + '/' + size;
+  if (frontAtlas.has(key)) return frontAtlas.get(key);
+  const R = mulberry(w.seed ^ 0x94b15);
+  const pins = [0,1,2,3].map(i => [(i & 1 ? 1 : -1) * (.28 + R() * .33), (i < 2 ? -1 : 1) * (.19 + R() * .4)]);
+  /* Let command occupy any district without changing the mission order. */
+  for (let i=3; i>0; i--) {
+    const j = Math.floor(R()*(i+1));
+    [pins[i],pins[j]] = [pins[j],pins[i]];
+  }
+  /* Deep water, shallows, lowlands, exposed rock, and scattered light. */
+  const palettes = [
+    [[5,34,73],[37,150,173],[57,100,72],[191,164,126],[88,179,255]],
+    [[30,26,48],[101,68,77],[150,66,36],[253,188,112],[255,151,85]],
+    [[8,36,56],[44,119,152],[101,143,158],[228,242,248],[135,220,255]],
+    [[12,36,45],[52,137,126],[126,100,63],[247,205,142],[145,232,232]],
+    [[19,16,52],[76,71,151],[112,66,82],[231,160,125],[180,157,255]],
+    [[12,28,42],[23,74,95],[56,75,79],[150,176,161],[61,207,227]],
+  ];
+  const [sea, shelf, low, high, sky] = palettes[w.palette];
+  const N = size, g = txCan(N), image = g.createImageData(N,N), d = image.data;
+  const land = hfNoise(N, 5, N > 128 ? 7 : 5, w.seed, .63), air = hfNoise(N, 8, N > 128 ? 7 : 4, w.seed + 13, .63);
+  const border = new Uint8Array(N*N), relief = new Float32Array(N*N);
+  const sample = (h,u,v) => h[(((v * N) | 0) & (N-1)) * N + (((u * N) | 0) & (N-1))];
+  /* Large-scale coastlines and small mountain folds. Distort the districts
+     separately from the terrain so the border can cross the sea. */
+  const tide = .455 + R() * .09, storm = .4 + R() * .23;
+  for (let y = 0, i = 0; y < N; y++) {
+    const b = (2*y + 1)/N - 1, span = Math.sqrt(1 - b*b), v = .5 + Math.asin(b)/PI;
+    for (let x = 0; x < N; x++, i++) {
+      const a = (2*x + 1)/N - 1;
+      if (Math.abs(a) > span) continue;
+      const u = .5 + Math.asin(a/span)/PI, warp = sample(air,u,v)-.5;
+      const h = sample(land, u + .16*warp, v + .09*warp);
+      let best = 10, region = 0;
+      const dx = a + warp * .6, dy = b + (sample(land, v, u)-.5) * .65;
+      for (let j = 0; j < 4; j++) {
+        const p = pins[j], dist = (dx-p[0])**2 + (dy-p[1])**2;
+        if (dist < best) { best = dist; region = j; }
+      }
+      border[i] = region;
+      const p = pins[region], near = (a-p[0])**2 + (b-p[1])**2;
+      relief[i] = h - tide + .3 * Math.max(0, 1-near*21)**2 + .08 * b*b;
+    }
+  }
+  /* A low sun, glancing reflections on the day side and warm settlement
+     lights after dark. Wind the cloud field round a low pressure system. */
+  for (let y = 0, i = 0; y < N; y++) {
+    const b = (2*y + 1)/N - 1, span = Math.sqrt(1-b*b), v = .5 + Math.asin(b)/PI;
+    for (let x = 0; x < N; x++, i++) {
+      const a = (2*x + 1)/N - 1;
+      if (Math.abs(a) > span) continue;
+      const z = Math.sqrt(Math.max(0, 1-a*a-b*b)), u = .5 + Math.asin(a/span)/PI;
+      const sun = -.78*a - .49*b + .38*z, day = smooth(clamp(sun+.25,0,1));
+      const rim = (1-z)**3, halo = (.065 + .72*rim + .08*(1-z)) * (.17 + day);
+      const h = relief[i], seaK = smooth(clamp(1+h*14,0,1)), coast = Math.abs(h);
+      const rough = clamp((relief[i+1] - relief[i-1] + relief[i+N] - relief[i-N]) * 8, -.55, .55) || 0;
+      const peaks = clamp(h*4.8 + .09,0,1), glint = 78 * Math.max(0, -.47*a - .29*b + .83*z)**38;
+      const q = u-storm, t = v-.38, spin = 2.7*Math.exp(-63*(q*q+t*t));
+      const cu = storm + q*Math.cos(spin)-t*Math.sin(spin), cv = .38 + t*Math.cos(spin)+q*Math.sin(spin);
+      const wisps = sample(air,cu + .15*h, cv + .06*Math.sin(10*cu+4*cv) + .12*h);
+      const clouds = smooth(clamp((wisps-.51)*5.9,0,1)) * .87;
+      const town = h > -.005 && h < .055 && sun < .3 && R() < .10 && sample(air,v,u) > .48 ? R()*(1-day) : 0;
+
+      const ice = smooth(clamp((Math.abs(b) + .33*h - .87)*10,0,1));
+      for (let k = 0; k < 3; k++) {
+        const ground = h < 0 ? lerp(sea[k],shelf[k],seaK) : lerp(low[k],high[k],peaks);
+        const value = lerp(ground, 236, ice) * (.08 + day * (.88 + (h>0 ? rough*.85 : 0))) + (h<0 ? glint : 0);
+        const lit = lerp(value, 242 * (.07 + day), clouds) + town * (k===0 ? 360 : k===1 ? 200 : 68);
+        d[4*i+k] = lit + sky[k]*halo + rim*day*108;
+      }
+      d[4*i+3] = 255;
+    }
+  }
+  g.putImageData(image,0,0);
+  const globe = { canvas: g.canvas, pins, sky, border };
+  if (frontAtlas.size >= 12) frontAtlas.delete(frontAtlas.keys().next().value);
+  frontAtlas.set(key,globe);
+  return globe;
+}
+function frontTerritory(cv, world, path, won, target = -1) {
+  const g = cv.getContext('2d'), M = frontGlobe(world), N = cv.width;
+  const ally = [49,225,153], enemy = [243,60,30], neutral = [176,219,247], gold = [255,190,65];
+  g.drawImage(M.canvas,0,0);
+  const im = g.getImageData(0,0,N,N), d = im.data;
+  for (let i = 0; i < M.border.length; i++) {
+    if (!d[4*i+3]) continue;
+    const j = M.border[i], held = won || path.includes(j), hostile = j === 3 || path.length === 2;
+    const edge = M.border[i-1] !== j || M.border[i-N] !== j || M.border[i+1] !== j || M.border[i+N] !== j;
+    const strength = edge ? .83 : held ? .30 : hostile ? .20 : .035;
+    const ink = edge && j === target ? gold : held ? ally : hostile ? enemy : neutral;
+    for (let k = 0; k < 3; k++) d[4*i+k] = lerp(d[4*i+k],ink[k],strength);
+  }
+  g.putImageData(im,0,0);
+}
+function frontMap(p) {
+  frontTerritory($('frontChart'), p.world, p.r.path, !p.live && p.world.turn < CO.front.clears, p.live ? frontDesk.target : -1);
+  for (const el of $('frontWin').querySelectorAll('[data-orb]')) {
+    const w = frontWorld(+el.dataset.orb);
+    el.getContext('2d').drawImage(frontGlobe(w,128).canvas,0,0);
+  }
+  frontSpace(p.world);
+}
+/* Seed the sky separately so it stays still when a different site is selected. */
+function frontSpace(w) {
+  const cv = $('ftSpace'), g = cv.getContext('2d'), W = cv.width, H = cv.height, R = mulberry(w.seed);
+  g.fillStyle = '#030911'; g.fillRect(0,0,W,H);
+  const light = (x,y,r,col) => {
+    const grad = g.createRadialGradient(x,y,0,x,y,r);
+    grad.addColorStop(0,col); grad.addColorStop(1,'transparent'); g.fillStyle = grad; g.fillRect(x-r,y-r,r*2,r*2);
+  };
+  g.globalCompositeOperation = 'lighter';
+  for (let i=0; i<130; i++) {
+    const x = R()*W;
+    light(x,H*.78 - x*.30 + R()*240-120,R()*165+16,i%3 ? '#3079aa0c' : '#bf846412');
+  }
+  for (let i=0; i<1600; i++) {
+    const x = R()*W, y = R()*H, r = R()**6;
+    g.globalAlpha = R()*.8+.1; g.fillStyle = i%5 ? '#b2d9ff' : '#ffe0a8';
+    g.fillRect(x,y,1+r,1+r);
+    if (r > .91) light(x,y,5+r*4,'#78b8ff59');
+  }
+  g.globalAlpha = 1;
+  light(W*.34,H*.21,202,'#438ec661'); light(W*.34,H*.21,40,'#d0f1ff65');
+}
+/* The survey plate uses the drop's actual hour, biome and facility. It is a
+   distant elevation, not a second map of the playable field. */
+function frontSurvey(n) {
+  const cv = $('ftLook'), g = cv.getContext('2d'), R = mulberry(n.seed), W = cv.width, H = cv.height;
+  const night = n.tod === 'night' || n.biome === 'lunar', fire = n.biome === 'volcanic';
+  const horizon = fire ? '#ff6e34' : night ? '#4d7999' : n.tod === 'dusk' ? '#ff9e58' : n.tod === 'dawn' ? '#ffd696' : BIOMES[n.biome].css;
+  const grad = g.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,night ? '#051122' : '#24415a'); grad.addColorStop(.62,horizon); grad.addColorStop(1,'#060f21');
+  g.fillStyle = grad; g.fillRect(0,0,W,H);
+  const rect = (x,y,w,h,c) => { g.fillStyle = c; g.fillRect(x,y,w,h); };
+  const disk = (x,y,r,c) => { g.fillStyle = c; g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); };
+  const line = (x,y,u,v,c,w=1) => { g.strokeStyle=c; g.lineWidth=w; g.beginPath(); g.moveTo(x,y); g.lineTo(u,v); g.stroke(); };
+  if (night) for (let j=0;j<230;j++) rect(R()*W,R()*130,1,1,'#f9faffbd');
+  const x = R()>.5 ? 140 : 658, y = 60+R()*45;
+  const glow = g.createRadialGradient(x,y,1,x,y,165);
+  glow.addColorStop(0,'#fff2caaa'); glow.addColorStop(1,'#ffaf3600'); rect(0,0,W,H,glow);
+  disk(x,y,night ? 33 : 28, night ? '#ccedffad' : '#fffcd8');
+  if (night) disk(x+12,y-6,29,'#2037589e');
+  for (let j=0;j<84;j++) rect(R()*W,R()*120,R()*155,1+R()*3,'#f5e3d813');
+  const wood = ['forest','jungle'].includes(n.biome), city = n.biome==='urban';
+  for (let k=0;k<3;k++) {
+    const col = ['#2330455e','#192737a1','#071729ce'][k];
+    let h = 0, v = 0;
+    for (let i=0;i<W;i++) {
+      v = v*.87 + (R()-.5)*1.6 - h*.012; h += v;
+      const top = 125 + k*23 + h - Math.abs(i-W*.5)*.116;
+      rect(i,top,1,H,col);
+      if (wood && R()<.23) line(i,top,i,top-18*R(),col,2);
+      if (city && R()<.06) rect(i,top-R()*62,R()*25,90,col);
+    }
+  }
+  const ink = '#0c1722', lamp = fire ? '#fffac8' : '#ffba61';
+  const tower = (x,y,w,h,c) => {
+    rect(x,y,w,h,c); rect(x+3,y-5,w*.43,5,c);
+    rect(x,y,w,2,'#aebbc486');
+    for (let j=0;j<w-6;j+=6) for (let k=6;k<h;k+=9)
+      if (R()<.33) rect(x+3+j,y+k,3,2,R()>.18 ? lamp : '#7ad7ff');
+  };
+  for(let j=0;j<48;j++) {
+    const x = R()*W, y = 115+R()*57;
+    tower(x,y,10+R()*40,182-y,'#192531dd');
+  }
+  /* Silhouettes of the relay dishes, reactor stacks, defensive walls,
+     substations, hangars and command spire against the horizon. */
+  if (n.site === 0 || n.site === 5) {
+    for (const [x,y,r] of [[260,99,42],[425,76,65],[570,117,34]]) {
+      rect(x-8,y,16,165-y,ink);
+      g.save(); g.translate(x,y); g.rotate(n.site===0 ? -.43 : .56);
+      g.beginPath(); g.arc(0,-r*.45,r,.15*PI,.85*PI); g.fillStyle=ink; g.fill();
+      line(-r*.66,0,0,-r*.45,ink,3); line(r*.66,0,0,-r*.45,ink,3);
+      disk(0,-r*.45,3,'#ff583d'); g.restore();
+    }
+  } else if (n.site === 1) {
+    for (const x of [296,450]) {
+      for (let j=0;j<105;j++) {
+        const r=31+.009*(j-38)**2;
+        rect(x-r,54+j,r*2,1,ink); rect(x-r+3,54+j,6,1,'#324352');
+      }
+      rect(x-47,52,94,6,ink); rect(x-38,73,76,3,'#9e4933');
+      for(let j=0;j<29;j++) disk(x+j*3+R()*24,53-j*2,9+R()*11,'#e0dadd1f');
+    }
+  } else {
+    for (let j=0;j<5;j++) {
+      const x=241+74*j, y=(n.site===-1 ? 26+34*Math.abs(j-2) : n.site===2 ? 76+20*(j%2) : n.site===3 ? 69 : 99);
+      if (n.site===3) {
+        line(x,159,x+18,y,ink,6); line(x+36,159,x+18,y,ink,6);
+        rect(x-7,y+16,50,6,ink);
+        if(j<4) line(x+20,y+18,x+92,y+18,ink,2);
+      } else {
+        tower(x,y,58,163-y,ink);
+        if(n.site===4) rect(x+6,y+8,46,43,'#070c13');
+        else rect(x-6,y+5,70,8,ink);
+      }
+      rect(x+17,y-23,3,30,ink); disk(x+18,y-23,2,'#ff6449');
+    }
+  }
+  rect(0,158,W,H,'#0a1520');
+  for(let j=0;j<72;j++) {
+    const u=R()*W;
+    line(u,164+R()*32,u+R()*66,169+R()*32,'#263744');
+    rect(u,154,4,2,j%3 ? '#ff963a' : '#b4eaff');
+  }
+  for(let i=0;i<H;i+=4) rect(0,i,W,1,'#12233742');
+}
 /* ============ THE FRONTIER: OPERATIONS TABLE AND WORKSHOP ============ */
-const frontDesk = { tab: 'tour', target: 0, family: 0, pending: '', returnTo: null };
+const frontDesk = { tab: 'tour', world: 0, target: 0, family: 0, pending: '', returnTo: null };
 function frontIntel(c) {
   if (c.story) return '';
   const a = frontAdapt(c), bounty = frontBounty(c);
@@ -15474,7 +15842,7 @@ function frontIntel(c) {
     (c.diff === 5 && !c.front && CO.done >= 10 ? '<div class="frontAlert">EXTRA PATROL · EXPECT INTERCEPTION</div>' : '');
 }
 function frontLabels(c) {
-  const f = CO.front, tier = c?.front === 'weekly' ? 'WEEKLY' : 'SECTOR ' + (f.clears + 1);
+  const f = CO.front, tier = (c?.front || f.focus) === 'weekly' ? 'WEEKLY' : frontWorld(f.clears).name.toUpperCase();
   for (const id of ['frontDeck', 'frontBay']) {
     const b = $(id); b.classList.toggle('hid', !frontReady());
     b.innerHTML = `<b>◆ FRONTIER</b><span>${tier} · ${f.marks} M ›</span>`;
@@ -15491,7 +15859,7 @@ function frontShow() {
   if (f.week !== frontWeek() && !f.weekly.path.length && CO.active?.front !== 'weekly') {
     f.week = frontWeek(); f.weekly = frontRun(frontWeekly(f.week)); f.high = f.weekTime = 0; f.weekWon = false;
   }
-  frontDesk.returnTo = document.activeElement;
+  frontDesk.returnTo = document.activeElement; frontDesk.world = f.clears;
   frontDesk.tab = CO.active?.front || f.focus; frontDesk.target = CO.active?.target ?? -1;
   frontDesk.pending = ''; $('frontUI').classList.remove('hid'); frontDraw(); $('frontExit').focus(); sfx.play('ui');
 }
@@ -15500,59 +15868,98 @@ function frontClose() {
   if (mode === 'hangar') refreshUI();
   frontDesk.returnTo?.focus({ preventScroll: true });
 }
-/* Deterministic contours on the tactical display. Contour spacing and the three
-   approach routes stay put when returning to this operation after a sortie. */
-function frontMap(p) {
-  const cv = $('frontChart'), g = cv.getContext('2d'), R = mulberry(p.r.seed), w = cv.width, h = cv.height;
-  g.fillStyle = '#09151b'; g.fillRect(0, 0, w, h);
-  for (let k = 0; k < 12; k++) {
-    const x = R() * w, y = R() * h, a = R() * 6, b = R() * 7;
-    for (let j = 1; j <= 14; j++) {
-      g.beginPath();
-      for (let i = 0; i <= 90; i++) {
-        const t = TAU * i / 90, r = j * 11 * (1 + .17 * Math.cos(t * 3 + a) + .08 * Math.sin(t * 5 + b + j * .09));
-        g.lineTo(x + r * Math.cos(t) * 1.35, y + r * Math.sin(t));
-      }
-      g.strokeStyle = j % 4 ? '#549ab328' : '#7cd1e343'; g.stroke();
-    }
+/* The strip is also the archive. Scouting another world never switches
+   the live contract, re-rolls the field or alters a signed tier. */
+function frontSector(p) {
+  const w = p.world, f = CO.front, start = w.sector * FRONT_WORLDS;
+  const held = Math.min(FRONT_WORLDS,f.clears-start);
+  if (w.weekly) {
+    const date = new Date((f.week*7-3)*86400000).toISOString().slice(0,10);
+    return `<div class="ftRoute ftWeek"><strong>WEEK OF ${date}</strong><span>${f.weekWon ? 'SECURED · REPLAY' : 'INDEPENDENT OPERATION'}</span><span>BEST ${f.high} PTS ${f.weekTime ? ' / ' + stClock(f.weekTime) : ''}</span></div>`;
   }
-  g.strokeStyle = '#7fe7ff15'; g.beginPath();
-  for (let i = 0; i < w; i += 45) { g.moveTo(i, 0); g.lineTo(i, h); g.moveTo(0, i); g.lineTo(w, i); }
-  g.stroke();
-  for (let i = 0; i < 3; i++) {
-    g.beginPath(); g.moveTo(w * .26, h * (.18 + i * .32)); g.lineTo(w * .45, h * (.18 + i * .32)); g.lineTo(w * .62, h / 2); g.lineTo(w * .75, h / 2);
-    g.strokeStyle = p.r.path.includes(i) ? '#99ff78' : p.r.path.length === 2 ? '#ff6236' : '#ffb21a'; g.lineWidth = 2;
-    g.setLineDash(p.r.path.includes(i) ? [] : [7, 6]); g.stroke();
-  }
+  const prev = Math.max(0,start-1), next = start+FRONT_WORLDS;
+  return `<div class="ftRoute">
+    <button data-sector="${prev}" aria-label="Previous sector" ${!start ? 'disabled' : ''}>‹</button>
+    <div class="ftSec"><strong>${w.route} sector</strong><small>${String(w.sector+1).padStart(2,'0')} / ${held === FRONT_WORLDS ? 'SECURED' : held + ' OF ' + FRONT_WORLDS + ' HELD'}</small></div>
+    ${Array.from({length:FRONT_WORLDS},(_,i) => {
+      const n = start+i, world = frontWorld(n), state = n < f.clears ? 'HELD' : n === f.clears ? 'FRONT LINE' : 'OCCUPIED';
+      return `<button data-world="${n}" aria-pressed="${n === w.turn}" class="ftWorld ${n < f.clears ? 'won' : n === f.clears ? 'live' : ''}"><canvas width="128" height="128" data-orb="${n}"></canvas>
+        <span><strong>${world.name}</strong><small>${state}</small></span></button>`;
+    }).join('')}
+    <button data-sector="${next}" aria-label="Next sector" ${next > f.clears ? 'disabled' : ''}>›</button>
+    </div>`;
 }
-function frontOperations(mode) {
-  const p = frontPlan(mode), f = CO.front, { r } = p, week = mode === 'weekly', a = FRONT.aces[p.ace];
-  if (!frontOpen(r, frontDesk.target)) frontDesk.target = [0, 1, 2, 3].find(i => frontOpen(r, i));
-  const j = frontDesk.target, n = p.nodes[j], c = frontContract(mode, j), site = FRONT.sites[n.site];
-  const active = CO.active?.front === mode && CO.active.target === j, held = p.held.map(i => FRONT.sites[i].gain);
-  const node = (q, i) => {
-    const s = FRONT.sites[q.site], done = r.path.includes(i), open = frontOpen(r, i);
-    return `<button class="ftNode${j === i ? ' sel' : done ? ' held' : ''}" style="top:${i === 3 ? 50 : 18 + i * 32}%" data-site="${i}" ${open ? '' : 'disabled'}>
-      <small>${i === 3 ? 'COMMAND' : '0' + (i + 1)} · ${done ? 'CAPTURED' : open ? BIOMES[q.biome].name : s ? 'REINFORCING' : 'LOCKED'}</small>
-      <strong>${s ? s.name : a[0]}</strong><span>${s ? s.asset : a[2]}</span></button>`;
-  };
+function frontSurface(p, target) {
+  const { world:w, r, live } = p, won = !live && w.turn < CO.front.clears, M = frontGlobe(w);
+  const nodes = p.nodes.map((n, i) => {
+    const site = FRONT.sites[n.site], done = won || r.path.includes(i), open = live && frontOpen(r, i);
+    const [x,y] = M.pins[i], right = x>0, row = y>0 ? 77 : 23;
+    const status = done ? 'SECURED' : !live ? BIOMES[n.biome].name : i===3 ? (open ? 'EXPOSED' : 'COMMAND · LOCKED') : open ? BIOMES[n.biome].name : 'REINFORCING';
+    const title = site ? site.name : FRONT.aces[p.ace][0];
+    const text = done ? (site ? BIOMES[n.biome].name : 'Command taken') : site ? site.asset : FRONT.aces[p.ace][2];
+    return `<button class="ftNode${done ? ' held' : open ? '' : ' enemy'}${i===target ? ' sel' : ''}${right ? ' east' : ''}${y>0 ? ' south' : ''}" data-site="${i}" aria-pressed="${i===target}" ${open ? '' : 'disabled'} style="--row:${row}%;--x:${x*50}cqh;--y:${50+y*50}%">
+      <span class="ftPin" aria-hidden="true">${done ? '<svg viewBox="0 0 20 20"><path d="M4 10l4 4 8-9"/></svg>' : i===3 ? '<svg viewBox="0 0 20 20"><path d="M4 13l6-5 6 5M4 9l6-5 6 5"/></svg>' : '<i></i>'}</span>
+      <span class="ftTag"><small>${status}</small><strong>${title}</strong><span>${text}</span></span></button>`;
+  });
+  const lines = M.pins.map(([x,y],i) => {
+    const side = x>0 ? 1 : -1, edge = y>0 ? 77 : 23;
+    const colour = won || r.path.includes(i) ? '#70ffbc' : i === target ? '#ffbf48' : live && frontOpen(r,i) ? '#bceeff' : '#ff7854';
+    return `<path stroke="${colour}" d="M${50+x*50} ${50+y*50} L${50+side*41} ${edge}"/>`;
+  });
+  return `<div class="ftMap"><canvas id="ftSpace" width="1400" height="750"></canvas>
+    <div class="ftSurface"><div class="ftDisc" style="--sky:${M.sky.join(' ')}"><canvas id="frontChart" width="512" height="512"></canvas>
+    <svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#9ddcff" stroke-width=".19" opacity=".45">
+      <circle cx="50" cy="50" r="51.8" stroke-dasharray="14 1 2 1 7 1"/><circle cx="50" cy="50" r="53" stroke-dasharray=".35 2.5"/>
+      <ellipse cx="50" cy="50" rx="74" ry="17" transform="rotate(-16 50 50)" opacity=".58"/></g>
+      <g fill="none" stroke-width=".37">${lines.join('')}</g></svg></div>${nodes.join('')}</div></div>`;
+}
+function frontArchive(p, won) {
+  const {r,world:w} = p, f = CO.front, a = FRONT.aces[p.ace], now = frontWorld(f.clears);
+  const log = r.path.map(j => FRONT.sites[p.nodes[j].site].name);
+  const last = FRONT.sites[p.left[0]];
+  return `<aside class="ftSide ftReport">
+    <h3>${won ? 'Port secured' : 'Occupied'}</h3><small>OP. ${p.op} · ${FAC[p.emp].short} / ${FAC[p.foe].short}</small>
+    <p>${won ? w.relief : w.crisis}</p>
+    <div class="ftCommander"><canvas width="88" height="88" data-ace="${p.ace}"></canvas><div><strong>${a[0]} · ${won ? 'DEFEATED' : a[2].toUpperCase()}</strong><small>${PRESETS[a[1]].name}</small></div></div>
+    ${won ? log.length ? `<p>We took ${log.join(' and then ')}. ${last.name} backed ${a[0]} with ${[2,3,5].includes(p.left[0]) ? 'a ' : ''}${last.asset.toLowerCase()}.</p>
+    <div class="ftRow"><b>TIER ${r.tier}</b><span>★ ${r.medals}/9</span><span>${stClock(r.seconds)}</span><span>${Math.max(0,r.score-r.losses*500)} PTS</span></div>
+    <p>${r.losses+3} drops · ${r.classes.join(' / ')}</p>` : '<p>Planet secured. No individual flight log on file.</p>' :
+    `<p>${a[3]}</p><p>Defeat the commander on ${frontWorld(w.turn-1).name} to open the approach to ${w.name}.</p>`}
+    <p>SECTORS SECURED · ${Math.floor(f.clears/FRONT_WORLDS)} &nbsp; WORLDS HELD · ${f.clears}</p>
+    <button class="ftGo" data-world="${f.clears}">RETURN TO ${now.name.toUpperCase()}</button>
+    </aside>`;
+}
+function frontOperations(mode, p) {
+  const f = CO.front, { r,world:w,live } = p, week = w.weekly, a = FRONT.aces[p.ace], won = !live && w.turn < f.clears;
+  if (live && !frontOpen(r, frontDesk.target)) frontDesk.target = [0, 1, 2, 3].find(i => frontOpen(r, i));
+  const j = live ? frontDesk.target : -1, held = p.held.map(i => FRONT.sites[i].gain);
   const old = week && f.week !== frontWeek(), locked = r.path.length || CO.active?.front === mode;
-  const canEase = !week && r.losses > 0 && CO.active?.front !== mode;
-  return `<div class="ftLayout">
+  const canEase = !week && r.losses > 0 && CO.active?.front !== mode && p.tier > 1;
+  const level = `<div class="ftLevel">${week ? '' : `<button data-step="-1" aria-label="Lower tier" ${(locked && !canEase) || p.tier === 1 ? 'disabled' : ''}>−</button>`} TIER ${p.tier} ${week ? '' : `<button data-step="1" aria-label="Raise tier" ${locked || p.tier >= frontCeiling(f.clears) ? 'disabled' : ''}>+</button>`}</div>`;
+  const finale = !week && w.slot === FRONT_WORLDS-1 ? 'the ' + w.route + ' sector' : w.name;
+  const instructions = r.path.length < 2 ? `Take ${r.path.length ? 'one more site' : 'two sites'} to expose ${a[0]}. The site you leave sends support.` : `${FRONT.sites[p.left[0]].name} is reinforcing ${a[0]}. Defeat ${a[0]} to secure ${finale}.`;
+  const hint = week ? (old ? 'Finish this operation to open the current week.' : 'New world every Monday UTC. First victory earns 6 extra merit.') : canEase ? 'You can lower the tier after a loss and keep your sites.' : !locked ? 'Set the tier before your first drop. Secure all four ports to open the sector.' : 'Captured sites stay yours.';
+  const main = `${frontSector(p)}<div class="ftLayout">
     <div class="ftMain">
-      <div class="ftHead"><div><small>${week ? 'WEEKLY · ' + new Date((f.week * 7 - 3) * 86400000).toISOString().slice(0,10) : 'SECTOR ' + String(f.clears + 1).padStart(2,'0')} / ${FAC[p.emp].short} ▸ ${FAC[p.foe].short}</small>
-      <h3>${p.op}</h3></div><div class="ftLevel">${week ? '' : `<button data-step="-1" aria-label="Lower tier" ${(locked && !canEase) || p.tier === 1 ? 'disabled' : ''}>−</button>`} TIER ${p.tier} ${week ? '' : `<button data-step="1" aria-label="Raise tier" ${locked || p.tier >= frontCeiling(f.clears) ? 'disabled' : ''}>+</button>`}</div></div>
-      <p>${r.path.length < 2 ? 'Capture two sites. Their bonuses carry into the next fights. The third site backs the commander.' : 'Two sites secured. The remaining site is reinforcing the commander. Defeat the ace to finish the operation.'}</p>
-      <div class="ftMap"><canvas id="frontChart" width="990" height="540"></canvas>${p.nodes.map(node).join('')}</div>
-      <div class="ftRow"><strong>${r.path.length}/2 SITES</strong> <span>★ ${r.medals}/9</span> <span>${Math.max(0,r.score - r.losses * 500)} PTS</span><span>${stClock(r.seconds)}</span></div>
-      <p class="ftGains">${held.length ? 'IN PLAY · ' + held.join(' · ') : 'Your progress saves after each drop. A loss costs 500 points. Captured sites stay yours.'}</p>
-      <p>${week ? (old ? 'Finish this run to open the current week.' : 'A new operation every Monday UTC. First clear earns 6 extra merit. Replay for a better score.') + ' Best this week · ' + f.high + (f.weekTime ? ' / fastest ' + stClock(f.weekTime) : '') : canEase && p.tier > 1 ? 'You can lower the tier after a loss and keep your sites. The next sector lets you raise it again.' : p.tier === 12 ? 'Maximum threat. New sectors keep opening with different routes and combat conditions.' : 'Each victory opens a new sector. Threat rises to tier 12. Choose your tier before the first drop.'}</p>
-    </div>
-    <div class="ftSide">
-      <small>${site ? site.name.toUpperCase() : 'COMMANDER'} / ${BIOMES[n.biome].name} · ${TOD[todKey(c.biome,c.mood,c.tod)].name}</small>
-      <h3>${c.title}</h3><p>${c.objective}</p>
+      <div class="ftHead"><div><h3>${w.name}</h3><small>${won ? FAC[p.emp].short + ' CONTROL' : 'CLIENT ' + FAC[p.emp].short + ' · OCCUPIED BY ' + FAC[p.foe].short} / OP. ${p.op}</small></div>${live ? level : ''}</div>
+      ${live ? `<p class="ftSituation">${w.crisis}</p>` : ''}
+      ${frontSurface(p,j)}
+      ${live ? `<div class="ftRow"><strong>${r.path.length}/2 SITES</strong> <span>★ ${r.medals}/9</span> <span>${Math.max(0,r.score - r.losses * 500)} PTS</span><span>${stClock(r.seconds)}</span></div>
+      <p class="ftOrders">${instructions}</p>
+      ${held.length ? `<p class="ftGains">HELD · ${held.join(' · ')}</p>` : ''}
+      <p class="ftHint">${hint} ${r.losses ? r.losses + ' lost · −' + 500*r.losses + ' pts.' : 'Losses cost 500 points.'}</p>` :
+      `<p class="ftSituation">${won ? w.sector < Math.floor(f.clears/FRONT_WORLDS) ? 'Civilian traffic is moving freely through the ' + w.route + ' sector.' : 'The port is open to relief ships. Other worlds in this sector are still under blockade.' : 'Long-range survey · The relief fleet is waiting for the route to open.'}</p>`}
+    </div>`;
+  if (!live) return main + frontArchive(p,won) + '</div>';
+  const n = p.nodes[j], c = frontContract(mode, j), site = FRONT.sites[n.site];
+  const active = CO.active?.front === mode && CO.active.target === j;
+  return main + `<aside class="ftSide">
+      <div class="ftCommander">${!site ? `<canvas width="88" height="88" data-ace="${p.ace}"></canvas>` : ''}
+      <div><h3>${c.title}</h3><small>${site ? site.name.toUpperCase() : 'COMMAND'} / ${BIOMES[n.biome].name} · ${TOD[todKey(c.biome,c.mood,c.tod)].name}</small></div></div>
+      <div class="ftSurvey"><canvas id="ftLook" width="800" height="200" aria-hidden="true"></canvas></div>
+      <p>${c.objective}</p>
+      ${site ? `<p class="ftGains">CAPTURE · ${site.gain}</p><p class="ftWarn">BYPASS · ${site.asset} for ${a[0]}</p><p class="ftTip">FIT · ${site.hint}</p>` : `<p class="ftGains">${f.ace[p.ace] ? 'REMATCH · Best ' + f.best[p.ace] + ' pts' : 'PRIZE · ' + a[0] + ' livery'} + 4 merit</p>`}
       ${p.laws.map(i => `<div class="ftLaw"><b>${FRONT.laws[i][0]}</b> · ${FRONT.laws[i][1]}</div>`).join('')}
-      ${site ? `<p class="ftGains">TAKE · ${site.gain}<br>LEAVE · ${site.asset} in the final fight</p><p>${site.hint}</p>` : `<p class="ftGains">${f.ace[p.ace] ? 'REMATCH · Best ' + f.best[p.ace] + ' pts' : 'PRIZE · ' + a[0] + ' livery'} + 4 merit</p>`}
       ${frontIntel(c)}
       <div class="ftRow"><b>${fmt(c.pay)}</b><span>${c.salv}% SALVAGE</span></div>
       <small>OPTIONAL · +1 MERIT PER STAR</small>
@@ -15561,7 +15968,7 @@ function frontOperations(mode) {
       ${CO.active && !active ? `<p class="ftWarn">Replaces ${sdEsc(CO.active.site)}${CO.active.front || CO.active.story ? '. Progress saved.' : ' with the usual standing penalty.'}</p>` : ''}
       <button id="frontSign" class="ftGo">${active ? 'RETURN TO BAY' : CO.active && frontDesk.pending !== 'sign' ? 'REPLACE JOB…' : 'SIGN & FIT OUT ▶'}</button>
       ${active ? '<button id="frontStandDown">STAND DOWN · KEEP PROGRESS</button>' : ''}
-    </div></div>`;
+    </aside></div>`;
 }
 function frontWorkshop() {
   const f = CO.front;
@@ -15600,17 +16007,25 @@ function frontBook() {
     <div class="ftFlag" style="background-image:url(${mechSwatch(PAINTS[FRONT.paint + i])})"><canvas width="80" height="80" data-ace="${i}"></canvas></div>
     <small>${role.toUpperCase()} · ${PRESETS[id].name}</small><h4>${name}</h4><p>${text}</p>
     <b>${f.ace[i] ? `${f.ace[i]} DOWN · BEST ${f.best[i]}` : 'UNCLAIMED'}</b></div>`).join('')}</div>
-    <div class="ftRow"><span>${f.clears} SECTORS CLEARED</span><span>${f.weeks} WEEKLY VICTORIES</span><span>WEEKLY BEST · ${f.record}</span></div>`;
+    <div class="ftRow"><span>${f.clears} WORLDS · ${Math.floor(f.clears / FRONT_WORLDS)} SECTORS</span><span>${f.weeks} WEEKLY VICTORIES</span><span>WEEKLY BEST · ${f.record}</span></div>`;
 }
 function frontDraw() {
   const f = CO.front, t = frontDesk.tab, win = $('frontWin');
-  const prev = win.querySelector('section'), scroll = prev?.dataset.page === t ? prev.scrollTop : 0;
+  const plan = t === 'tour' ? frontPlan(t, frontDesk.world) : t === 'weekly' ? frontPlan(t) : null;
+  const focused = win.contains(document.activeElement) ? document.activeElement : null, prev = win.querySelector('section'), scroll = prev?.dataset.page === t ? prev.scrollTop : 0;
   win.innerHTML = `<header><b>◆ FRONTIER</b><span>${fmt(CO.cb)} · ${f.marks} MERIT</span><button id="frontExit" aria-label="Close Frontier">ESC ✕</button></header>
     <nav>${[['tour','CAMPAIGN'],['weekly','WEEKLY'],['rigs','WORKSHOP'],['arms','ARSENAL'],['aces','ACE FILES']].map(([k,l]) => `<button data-tab="${k}" class="${t === k ? 'on' : ''}">${l}</button>`).join('')}</nav>
-    <section data-page="${t}">${t === 'rigs' ? frontWorkshop() : t === 'aces' ? frontBook() : t === 'arms' ? frontArsenal() : frontOperations(t)}</section>
+    <section data-page="${t}">${t === 'rigs' ? frontWorkshop() : t === 'aces' ? frontBook() : t === 'arms' ? frontArsenal() : frontOperations(t, plan)}</section>
     <footer><strong>DAILY ORDER</strong> ${frontDay() <= f.daily ? '✓ COMPLETE' : 'WIN · ' + frontOrder(frontDay()) + ' CLASS · +3 MERIT + ¢35,000'} <span>00:00 UTC</span></footer>`;
   win.querySelector('section').scrollTop = scroll;
-  if ($('frontChart')) frontMap(frontPlan(t));
+  if (plan) frontMap(plan);
+  if (plan?.live) frontSurvey(plan.nodes[frontDesk.target]);
+  if (focused?.tagName === 'BUTTON') {
+    const [attr] = Object.keys(focused.dataset);
+    const selector = focused.id ? '#' + focused.id : attr && '[data-' + attr + '="' + CSS.escape(focused.dataset[attr]) + '"]';
+    const btn = selector && win.querySelector(selector);
+    (btn && !btn.disabled ? btn : win.querySelector('nav .on')).focus({preventScroll:true});
+  }
   win.querySelectorAll('[data-ace]').forEach(cv => drawFace(cv, mkChar(813 + +cv.dataset.ace, 'ACE')));
 }
 function frontClick(e) {
@@ -15619,9 +16034,10 @@ function frontClick(e) {
   frontDesk.pending = ''; sfx.play('ui');
   if (b.id === 'frontExit') return frontClose();
   if (d.tab) {
-    frontDesk.tab = d.tab; frontDesk.target = CO.active?.front === d.tab ? CO.active.target : -1;
+    frontDesk.world = f.clears; frontDesk.tab = d.tab; frontDesk.target = CO.active?.front === d.tab ? CO.active.target : -1;
     if (d.tab === 'weekly' || d.tab === 'tour') f.focus = d.tab;
-  } else if (d.site) frontDesk.target = +d.site;
+  } else if (d.world != null || d.sector != null) { frontDesk.world = +(d.world ?? d.sector); frontDraw(); $('frontWin').querySelector('section').scrollTop = 0; return; }
+  else if (d.site) frontDesk.target = +d.site;
   else if (d.step) f.tier = clamp(f.tier + +d.step, 1, frontCeiling(f.clears));
   else if (d.rig) {
     if (!(f.built & (1 << k))) {

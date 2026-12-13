@@ -148,12 +148,12 @@ async function frontMission(ms) {
   };
   const step = () => after(.15);
   const status = e => Math.max(0, Math.ceil(e.hp / e.max * 100)) + '%';
-  say(ms.ops, `Operation ${c.op}. ${c.brief}`);
+  say(ms.ops, `${c.world.name}, ${c.target === 3 ? "planetary command" : c.site}. Operation ${c.op}. ${c.brief}`);
   if (c.target === 3) {
     const [name, id] = FRONT.aces[plan.ace], support = plan.left[0];
     const boss = ace(A, id, name, 2.1 + .11 * tier);
     ms.v.front.commander = boss;
-    const rival = { ...mkChar(813 + plan.ace, 'SECTOR COMMAND', '#ff7645'), name }; fieldWho(rival, boss);
+    const rival = { ...mkChar(813 + plan.ace, 'PLANETARY COMMAND', '#ff7645'), name }; fieldWho(rival, boss);
     const again = CO.front.ace[plan.ace] && c.front === 'tour';
     if (again) boss.skill += .18;
     chatter(rival, (again ? 'Back for another round, Commander? ' : '') + FRONT.hail[plan.ace]);
@@ -188,7 +188,7 @@ async function frontMission(ms) {
       }
       return true;
     });
-    await until(() => boss.dead); unnav('ace'); setObj('ace', name + ' defeated', 1); return win(`${name} is down. The sector is ours.`);
+    await until(() => boss.dead); unnav('ace'); setObj('ace', name + ' defeated', 1); return win(`${name} is down. ${c.world.name} is ours.`);
   }
   if (job === 0) {
     const stations = [A, B, C], limit = 142 - 3 * tier;

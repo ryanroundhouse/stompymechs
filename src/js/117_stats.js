@@ -109,7 +109,7 @@ const TAL_DEF = [
     ['s.n', 'SORTIES FLOWN ON CONTRACT', 'n', 1], ['s.won', 'CONTRACTS WON', 'n', 1], ['s.lost', 'CONTRACTS LOST', 'n', 1], ['s.quit', 'CONTRACTS ABANDONED', 'n'],
     [N => (N['s.won'] || 0) + (N['s.lost'] || 0) ? (N['s.won'] || 0) / ((N['s.won'] || 0) + (N['s.lost'] || 0)) : null, 'CONTRACT WIN RATE', 'p'],
     ['s.t', 'TIME ON CONTRACT', 't', 1], ['s.long', 'LONGEST SORTIE', 't'], ['s.fast', 'FASTEST WIN', 't'], ['s.clean', 'WINS WITHOUT A SCRATCH', 'n'], ['s.thin', 'WINS ON UNDER A TENTH OF HER ARMOUR', 'n'],
-    ['s.ty.front', 'FRONTIER SORTIES FLOWN', 'n'], ['s.tw.front', 'FRONTIER SORTIES WON', 'n'], ['s.ace', 'SECTOR COMMANDERS BEATEN', 'n'], ['s.sweep', 'NINE-STAR OPERATIONS', 'n'], ['s.tier', 'HIGHEST FRONTIER TIER CLEARED', 'n'], ['s.bounty', 'FACTORY BOUNTIES CLAIMED', 'n'],
+    ['s.ty.front', 'FRONTIER SORTIES FLOWN', 'n'], ['s.tw.front', 'FRONTIER SORTIES WON', 'n'], ['s.ace', 'PLANETARY COMMANDERS BEATEN', 'n'], ['s.sweep', 'NINE-STAR OPERATIONS', 'n'], ['s.tier', 'HIGHEST FRONTIER TIER CLEARED', 'n'], ['s.bounty', 'FACTORY BOUNTIES CLAIMED', 'n'],
     ['s.dead', 'MACHINES SHOT OUT FROM UNDER YOU', 'n', 1], ['s.wing', 'SORTIES WITH A WINGMAN', 'n'], ['s.co', 'SORTIES BESIDE ANOTHER COMPANY', 'n'], ['s.sub', 'SUBCONTRACTS FLOWN', 'n'], ['s.cap', 'WEIGHT-LIMITED CONTRACTS FLOWN', 'n'],
     ['s.c.LIGHT', 'SORTIES IN A LIGHT MACHINE', 'n'], ['s.c.MEDIUM', 'SORTIES IN A MEDIUM MACHINE', 'n'], ['s.c.HEAVY', 'SORTIES IN A HEAVY MACHINE', 'n'], ['s.c.ASSAULT', 'SORTIES IN AN ASSAULT MACHINE', 'n'],
     ['s.ch', 'STORY CHAPTERS WON', 'n'], ['s.camp', 'CAMPAIGN CHAPTERS WON', 'n'], ['s.obj', 'OBJECTIVES COMPLETED', 'n'], ['s.bonus', 'BONUSES EARNED', 'n'],

@@ -68,11 +68,11 @@ const frontCeiling = clears => Math.min(12, 1 + clears + Math.min(4, Math.floor(
 const frontNum = n => Number.isFinite(n) ? clamp(Math.floor(n), 0, 1e9) : 0;
 function frontLoad(s) {
   const z = s?.front || {}, num = frontNum, list = (a, choices) => choices.map((_, i) => num(a?.[i]));
-  const restore = (v, seed) => {
+  const restore = (v, seed, complete = false) => {
     const r = frontRun(seed);
     if (!Array.isArray(v?.path)) return r;
     r.path = [...new Set(v.path.filter(i => [0, 1, 2].includes(i)))].slice(0, 2);
-    r.classes = FRONT.classes.filter(k => Array.isArray(v.classes) && v.classes.includes(k)).slice(0, r.path.length);
+    r.classes = FRONT.classes.filter(k => Array.isArray(v.classes) && v.classes.includes(k)).slice(0, complete ? 3 : r.path.length);
     for (const k of ['score', 'losses', 'seconds', 'medals']) r[k] = num(v[k]);
     return r;
   };
@@ -84,6 +84,14 @@ function frontLoad(s) {
     seen: FRONT.arms.includes(z.seen) ? z.seen : '', repeat: Math.min(2, num(z.repeat)),
     focus: z.focus === 'weekly' ? 'weekly' : 'tour', tier: Math.max(1, Math.min(frontCeiling(clears), num(z.tier) || frontCeiling(clears))),
   };
+  /* The map itself needs only the clear count. Keep the last eight sectors'
+     flight logs too, without growing the save for the life of the company. */
+  f.history = [];
+  if (Array.isArray(z.history)) for (const h of z.history.slice(-32)) {
+    if (!Number.isInteger(h?.turn) || h.turn < 0 || h.turn >= clears) continue;
+    const r = restore(h, frontSeed(h.turn), true);
+    if (r.path.length === 2) f.history.push({ ...r, turn: h.turn, tier: clamp(num(h.tier), 1, 12) });
+  }
   f.badges = {};
   for (const k of allItemKeys()) if (itemInfo(k).wclass && num(z.badges?.[k])) f.badges[k] = num(z.badges[k]) & 7;
   f.drill = Number.isInteger(z.drill) && FRONT.drills[z.drill] && frontStars(z.drill) >= 5 ? z.drill : -1;
@@ -101,30 +109,31 @@ const frontReady = () => !tutLock();
 const frontRank = mode => mode === 'weekly' ? 4 : CO.front.tier;
 const frontOrder = day => FRONT.classes[(day + 1) % 4];
 const frontMark = (i, f = CO.front) => ({ cls: FRONT.classes[i >> 1], wins: i % 2 ? 5 : 1, marks: i % 2 ? 10 : 3, cost: i % 2 ? 245000 : 72000, n: f.wins[i >> 1] });
-function frontPlan(mode) {
-  const f = CO.front, r = f[mode], R = mulberry(r.seed), roll = a => a[Math.floor(R() * a.length)];
+function frontPlan(mode, turn = mode === 'weekly' ? CO.front.week : CO.front.clears) {
+  const f = CO.front, world = frontWorld(turn, mode === 'weekly'), live = world.weekly || turn === f.clears;
+  const r = live ? f[mode] : f.history.find(h => h.turn === turn) || frontRun(world.seed);
+  const R = mulberry(r.seed), roll = a => a[Math.floor(R() * a.length)];
   const draw = a => a.splice(Math.floor(R() * a.length), 1)[0];
   const names = ['SABLE', 'TALON', 'IRON', 'CINDER', 'DRIFT', 'COBALT', 'ONYX', 'ASH', 'WINTER', 'CHROME'];
   const op = roll(names) + ' ' + roll(['REEF', 'CROWN', 'SPEAR', 'VALE', 'GATE', 'STAR', 'FALL', 'DUST', 'TIDE']);
   const foe = roll([...EMPS, 'maw']), emp = roll(EMPS.filter(e => e !== foe)), pool = [...BIOME_KEYS], sites = FRONT.sites.map((_, i) => i), roles = [...FRONT.classes];
-  /* All six ace liveries are reachable in the first six sectors. Later circuits reshuffle. */
-  const turn = mode === 'weekly' ? f.week : f.clears;
+  /* All six ace liveries are reachable on the first six worlds. Later circuits reshuffle. */
   const ace = (turn + (mode === 'weekly' ? 3 : Math.abs(CO.seed) % 6) + Math.floor(turn / 6)) % 6;
   const nodes = Array.from({ length: 4 }, (_, i) => ({
     site: i === 3 ? -1 : draw(sites), biome: draw(pool), tod: roll(['day', 'night', 'dawn', 'dusk']), role: draw(roles), seed: Math.floor(R() * 1e6),
   }));
-  const tier = frontRank(mode), options = FRONT.laws.map((_, i) => i);
+  const tier = live ? frontRank(mode) : r.tier || 1, options = FRONT.laws.map((_, i) => i);
   const laws = Array.from({ length: tier < 2 ? 0 : tier < 6 ? 1 : tier < 10 ? 2 : 3 }, () => draw(options));
-  return { r, nodes, ace, emp, foe, op, tier, laws, held: r.path.map(i => nodes[i].site), left: nodes.filter((n, i) => i < 3 && !r.path.includes(i)).map(n => n.site) };
+  return { r, world, live, nodes, ace, emp, foe, op, tier, laws, held: r.path.map(i => nodes[i].site), left: nodes.filter((n, i) => i < 3 && !r.path.includes(i)).map(n => n.site) };
 }
 function frontContract(mode, target) {
   const p = frontPlan(mode), n = p.nodes[target], boss = target === 3, a = FRONT.aces[p.ace], site = FRONT.sites[n.site];
   const type = boss ? 'headhunt' : site.type, diff = clamp(2 + Math.ceil(p.tier / 2) + (boss ? 1 : 0), 3, 5);
   const title = boss ? a[0] + ' · ' + PRESETS[a[1]].name : site.tag, biome = n.biome;
   const brief = boss ? `Bring down ${a[0]}. ${a[3]} Support still active — ${FRONT.sites[p.left[0]].asset.toLowerCase()}.` : site.brief;
-  return { front: mode, target, type, diff, title, biome, emp: p.emp, foe: p.foe, op: p.op, seed: n.seed, tod: n.tod, mood: n.seed % 2,
+  return { front: mode, world: p.world, target, type, diff, title, biome, emp: p.emp, foe: p.foe, op: p.op, seed: n.seed, tod: n.tod, mood: n.seed % 2,
     site: boss ? a[0] : site.name, pay: (boss ? 175000 : 95000) + 15000 * Math.min(p.tier, 12), salv: boss ? 40 : 25,
-    objective: brief, brief: [brief, ...p.laws.map(i => FRONT.laws[i].join(' — '))].join(' '), persona: 'clerk', contact: mkChar(n.seed + 1, FAC[p.emp].short + ' FIELD OFFICE'), plot: TYPES[type].plots[0], twists: [], intel: [], cap: 0 };
+    objective: brief, brief: [brief, ...p.laws.map(i => FRONT.laws[i].join(' — '))].join(' '), persona: 'clerk', contact: mkChar(p.nodes[3].seed + 1, p.world.name.toUpperCase() + ' PORT AUTHORITY', FAC[p.emp].col), plot: TYPES[type].plots[0], twists: [], intel: [], cap: 0 };
 }
 /* Countermeasures are learned from damage actually dealt. They apply only to
    hostile mobile units. A different family, a wingman or a stomp gets through. */
@@ -150,9 +159,17 @@ function frontSettle(D, add) {
   const { c, ok, fig } = D, f = CO.front, state = MS.v.front, cls = player.stats.cls, ci = FRONT.classes.indexOf(cls);
   if (!state || ci < 0) return;
   const lines = [], p = c.front && frontPlan(c.front), r = p && p.r, boss = c.target === 3;
-  if (r) r.seconds += Math.ceil(fig.t);
+  if (r) {
+    r.seconds += Math.ceil(fig.t);
+    D.frontPath = ok && !boss ? [...r.path, c.target] : r.path.slice();
+  }
   if (!ok) {
-    if (p) { r.losses++; D.front = `${p.op} is still live. Your captured sites are safe. Retry or change course from FRONTIER.`; }
+    if (p) {
+      r.losses++;
+      D.dispatch = `${p.world.name} · ${FAC[p.foe].short} still holds ${boss ? 'planetary command' : c.site}.`;
+      D.signal = boss ? 'The port is still closed. We’ll keep the approach lights on for your next run.' : 'We saw your ship pull out. We’re still on this frequency when you’re ready to try again.';
+      D.front = D.dispatch + (r.path.length ? ' We still hold ' + p.held.map(i => FRONT.sites[i].name).join(' and ') + '.' : '') + ' We lost 500 points. Regroup in Frontier.';
+    }
     return;
   }
   const lead = Object.keys(state.hits).sort((a, b) => state.hits[b] - state.hits[a])[0];
@@ -187,7 +204,10 @@ function frontSettle(D, add) {
     if (!boss) {
       r.path.push(c.target);
       const site = FRONT.sites[p.nodes[c.target].site];
-      lines.push(`${site.name} secured. ${site.gain} for the rest of ${p.op}. ${medals}/3 stars. ${r.path.length === 2 ? 'The commander is exposed.' : 'Take one more site to expose the commander.'}`);
+      const ace = FRONT.aces[p.ace][0], last = FRONT.sites[p.left.find(i => i !== p.nodes[c.target].site)];
+      D.signal = FRONT_SIGNALS[p.nodes[c.target].site];
+      D.dispatch = `${p.world.name} · ${site.name} secured for ${FAC[p.emp].short}. ${r.path.length === 2 ? last.name + ' is sending support to ' + ace + '.' : 'One more site will expose ' + ace + '.'}`;
+      lines.unshift(`${D.dispatch} ${site.gain} for the rest of ${p.op}. ${medals}/3 stars.`);
     } else {
       const score = Math.max(0, r.score - 500 * r.losses), weekly = c.front === 'weekly', first = !f.ace[p.ace];
       const record = score > f.best[p.ace], ace = FRONT.aces[p.ace][0];
@@ -199,12 +219,17 @@ function frontSettle(D, add) {
         f.high = Math.max(f.high, score); f.record = Math.max(f.record, score);
         f.weekly = frontRun(frontWeekly(f.week));
       } else {
+        f.history.push({ ...r, turn: f.clears, tier: p.tier });
+        if (f.history.length > 32) f.history.shift();
         f.clears++; f.tier = Math.min(12, p.tier + 1); f.tour = frontRun(frontSeed(f.clears));
       }
       marks += 4;
-      lines.push(`${ace} down. ${p.op} closed in ${stClock(r.seconds)} with ${r.medals}/9 stars. ${score} points${record ? ' — personal best' : ''}. ${first ? ace + ' paint unlocked in the bay. ' : ''}${weekly ? 'Replay to beat your time and score.' : 'Sector ' + (f.clears + 1) + ' is open.'}`);
+      const w = p.world, end = !weekly && w.slot === FRONT_WORLDS - 1;
+      D.signal = w.relief;
+      const bulletin = `${w.name} secured. ${end ? w.route + ' sector open to civilian traffic.' : ''}`.trim();
+      D.dispatch = bulletin + ' ' + w.relief;
+      lines.unshift(`${bulletin} ${ace} down. Operation time ${stClock(r.seconds)} with ${r.medals}/9 stars. ${score} points${record ? ' — personal best' : ''}. ${first ? ace + ' paint unlocked in the bay. ' : ''}${weekly ? 'Replay to beat your time and score.' : 'Next stop, ' + frontWorld(f.clears).name + '.'}`);
     }
-    news(lines[lines.length - 1]);
   }
   D.merit = marks; f.marks += marks;
   D.front = `+${marks} merit · ${cls} record ${f.wins[ci]} ${f.wins[ci] === 1 ? 'win' : 'wins'}. ${lines.join(' ')}`;
