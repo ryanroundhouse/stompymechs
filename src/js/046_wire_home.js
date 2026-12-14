@@ -4,6 +4,12 @@
    read): whatsFresh() is what is newer than that, and it is what puts the NEW marker on every SETTINGS button and the chip at the top of the page (425_feedback.js draws both).
    Somebody opening the game for the first time has nothing to catch up on; somebody with a company from before any of this was kept is shown the newest entry. */
 const WHATS = [
+  { n: 28, d: '13 DEC 2026', t: 'FAMILIAR FACES', l: [
+    'Varga and her crew have new faces, haircuts and builds. Look closely for Rook’s freckles, Brandt’s silver streak and the lines around Dutch’s eyes.',
+    'The deck lights pick up the texture of skin along the brow, nose and cheekbones. You can see sun spots and fine stubble up close.',
+    'People shift their weight, turn into a walk and gesture to the rhythm of their speech. The deck map dims during conversations and the briefing camera moves closer to the speaker.' ] },
+  { n: 27, d: '13 DEC 2026', t: 'CROSSFIRE', l: [
+    'The Vulcan and Helios stay clearer in a crowd. Distant fire sits further back, volleys share a shorter rumble and the mixer keeps explosions, comms and music from clipping together.' ] },
   { n: 26, d: '13 DEC 2026', t: 'WORLDS OF THE FRONTIER', l: [
     'Each Frontier operation now takes place on a named planet. Capture two sites, defeat the commander and bring the port back online. Four open ports secure a sector.',
     'Select a planet to scout it or revisit your victories. Your existing wins count. The last 32 new victories keep a flight log with your route, tier, time and stars.',

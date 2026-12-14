@@ -645,7 +645,7 @@ const music = (() => {
   return {
     get dbg() { return sc && { state: ac.state, t: +ac.currentTime.toFixed(2), lv, trk, slips, fight: sc.field.state, deck: [sc.deck.part, sc.deck.bar], sting: +stT.toFixed(1), radioNext: +sc.radio.next().toFixed(2), deckNext: +sc.deck.next().toFixed(2), song: sc.radio.song && { bpm: sc.radio.song.bpm | 0, key: sc.radio.song.key, step: sc.radio.song.step } }; },
     get previewing() { return pvT > 0 ? pvK : null; },
-    boot(ctx) { if (sc) return; ac = ctx; const cmp = ac.createDynamicsCompressor(); cmp.threshold.value = -15; cmp.ratio.value = 5; cmp.attack.value = .01; cmp.release.value = .3; cmp.connect(ac.destination); mg = ac.createGain(); mg.gain.value = vol(); mg.connect(cmp); sc = makeScore(ac, mg, (Date.now() & 0xfffff) + 3); sc.deck.start(ac.currentTime + .2); sc.radio.start(ac.currentTime + .2); },
+    boot(ctx, output) { if (sc) return; ac = ctx; const cmp = ac.createDynamicsCompressor(); cmp.threshold.value = -15; cmp.ratio.value = 5; cmp.attack.value = .01; cmp.release.value = .3; cmp.connect(output); mg = ac.createGain(); mg.gain.value = vol(); mg.connect(cmp); sc = makeScore(ac, mg, (Date.now() & 0xfffff) + 3); sc.deck.start(ac.currentTime + .2); sc.radio.start(ac.currentTime + .2); },
     /* the opening's cue. clock(): where the audio clock stands, -1 while the browser is holding it for a click, -2 if there is no audio at all. intro() starts the cue and says when on
        that clock its first beat falls (-1: it could not), introStop(d) fades it over d seconds */
     clock() { return !sc ? -2 : ac.state === 'running' ? ac.currentTime : -1; },

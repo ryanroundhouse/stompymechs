@@ -49,7 +49,8 @@ pilotsApply(BOOT);
     col.set(BIOMES[bk].css).multiplyScalar(Math.hypot(u, v) > 1 ? 0 : .3 + h * 1.7); hc[i * 3] = col.r; hc[i * 3 + 1] = col.g; hc[i * 3 + 2] = col.b;
   }
   hg.setAttribute('color', new THREE.BufferAttribute(hc, 3));
-  holo.add(new THREE.Mesh(hg, new THREE.MeshBasicMaterial({ vertexColors: true, wireframe: true, transparent: true, opacity: .75, blending: add, depthWrite: false })));
+  HQ.wire = new THREE.MeshBasicMaterial({ vertexColors: true, wireframe: true, transparent: true, opacity: .75, blending: add, depthWrite: false });
+  holo.add(new THREE.Mesh(hg, HQ.wire));
   holo.add(new THREE.Mesh(hg, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .16, blending: add, depthWrite: false, side: 2 })));
   HQ.sweep = grp(holo); const sw = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 1), new THREE.MeshBasicMaterial({ color: 0x5fd8ff, transparent: true, opacity: .1, blending: add, depthWrite: false, side: 2 })); sw.position.set(1.75, .5, 0); HQ.sweep.add(sw);
   HQ.moon = grp(holo, 2.4, 1.9, -1.9); HQ.moon.add(new THREE.Mesh(new THREE.IcosahedronGeometry(.55, 2), new THREE.MeshBasicMaterial({ color: 0xc8c8d8, wireframe: true, transparent: true, opacity: .5, blending: add, depthWrite: false })));
@@ -82,7 +83,7 @@ pilotsApply(BOOT);
   HQ.holoM = new THREE.MeshBasicMaterial({ color: 0x4fd8ff, transparent: true, opacity: .5, blending: add, depthWrite: false });
 }
 /* ============ PEOPLE: COMMAND DECK CREW + STAFF ============ */
-const CAST = { 11: { build: 'curvy', h: 1.74, habit: 'stand' }, 23: { build: 'slim', h: 1.63, habit: 'cross' }, 37: { build: 'broad', h: 1.88, habit: 'hips', top2: 'quiff' }, 51: { build: 'lean', h: 1.71, habit: 'stand' }, 67: { build: 'heavy', h: 1.93, habit: 'cross', top2: 'flat' } };
+const CAST = { 11: { build: 'curvy', h: 1.74, habit: 'stand' }, 23: { build: 'slim', h: 1.63, habit: 'cross' }, 37: { build: 'broad', h: 1.88, habit: 'hips' }, 51: { build: 'lean', h: 1.71, habit: 'stand' }, 67: { build: 'heavy', h: 1.93, habit: 'cross' } };
 const ROLEPROP = { officer: { l: 'tablet' }, pilot0: { r: 'mug' } };
 {
   const sc = HQ.scene, dk = M.dark, D = 20;
@@ -143,10 +144,10 @@ const focusOn = p => {
   if (mode === 'bar') return barFocusOn(p); if (mode === 'brief') return;
   HQ.talk = p; if (!p) { hq.focus = null; return; } const g = p.g.position, cam = HQ.camera.position; let best = null, bs = -1e9;
   for (let i = 0; i < 20; i++) {
-    const a = i * TAU / 20, r = p.holo ? 2.45 : p.seat ? 1.69 : 1.58, x = g.x + Math.sin(a) * r, z = g.z + Math.cos(a) * r; if (Math.abs(x) > 11 || Math.abs(z) > 8.7 || Math.hypot(x, z) < 4.5 || Math.hypot(x + 7, z - 6) < 1.5 || Math.hypot(x - 6.6, z - 6.4) < 1 || (x > 6.2 && z > 8.2)) continue;
+    const a = i * TAU / 20, r = p.holo ? 2.45 : p.seat ? 1.45 : 1.23 * p.k, x = g.x + Math.sin(a) * r, z = g.z + Math.cos(a) * r; if (Math.abs(x) > 11 || Math.abs(z) > 8.7 || Math.hypot(x, z) < 4.5 || Math.hypot(x + 7, z - 6) < 1.5 || Math.hypot(x - 6.6, z - 6.4) < 1 || (x > 6.2 && z > 8.2)) continue;
     const dx = g.x - x, dz = g.z - z, t = clamp(-(x * dx + z * dz) / (dx * dx + dz * dz), 0, 1), thru = Math.hypot(x + dx * t, z + dz * t) < 3.7 ? 4 : 0, s = -Math.abs(angDiff(a, p.yaw)) * (p.seat ? 2.2 : .55) - Math.hypot(cam.x - x, cam.z - z) * .07 - thru; if (s > bs) { bs = s; best = [x, z]; }
   }
-  if (!best) best = [g.x * .7, g.z * .7]; hq.focus = { pos: V3(best[0], p.seat ? 1.3 : 1.56 * p.k, best[1]), look: V3(g.x, (p.holo ? 1.04 : p.seat ? .92 : 1.34) * p.k, g.z) };
+  if (!best) best = [g.x * .7, g.z * .7]; hq.focus = { pos: V3(best[0], p.seat ? 1.3 : p.eyeY + .045, best[1]), look: V3(g.x, p.holo ? 1.04 * p.k : p.seat ? .92 * p.k : p.eyeY - .245 * p.k, g.z) };
 };
 function talkStaff(h) { dlg(h.ch, pick(h.staff), [['Carry on', dlgClose]], h); }
 HQ.syncPins = () => {

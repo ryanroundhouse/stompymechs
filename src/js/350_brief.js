@@ -5,7 +5,7 @@
 const BRF = { scene: new THREE.Scene(), people: [], guests: [], seats: [], built: false, c: null, H: null, i: -1, marks: [], card: null, stepT: 0, drawT: 0, map: null, mapK: '', talk: null, speaking: false, shot: 'wide' };
 BRF.camera = new THREE.PerspectiveCamera(48, innerWidth / innerHeight, .1, 60);
 const brfCam = { pos: V3(.4, 1.66, 5.2), look: V3(0, 2.2, -6.3), cPos: V3(.4, 1.66, 5.2), cLook: V3(0, 2.2, -6.3), sx: 0, sy: 0 };
-const BRF_SHOT = { wide: [[.5, 1.68, 5.3], [0, 2.05, -6.3]], screen: [[.25, 1.82, 1.15], [.15, 1.5, -6.3]], xo: [[-2.81, 1.88, -3.19], [-4.02, 1.6, -4.97]] };
+const BRF_SHOT = { wide: [[.5, 1.68, 5.3], [0, 2.05, -6.3]], screen: [[.25, 1.82, 1.15], [.15, 1.5, -6.3]], xo: [[-3.16, 1.86, -3.72], [-4.02, 1.55, -4.97]] };
 function brfBuild() {
   if (BRF.built) return; BRF.built = true;
   const sc = BRF.scene, W = 12.4, D = 13.4, H = 4.7, wall = repMat(TX.panel, 5, 2, { color: 0x2c3540, metalness: .5, roughness: .7 }), dk = M.dark, carpet = std({ color: 0x1a2028, roughness: .95, metalness: 0 }), seatM = std({ color: 0x27303a, roughness: .7, metalness: .2 }), pad = std({ color: 0x5a2a1c, roughness: .85 });
@@ -125,7 +125,11 @@ function brfStep(i) {
   for (const op of st.show || []) { if (op[0] === 'clear') { BRF.marks = BRF.marks.filter(m => m.op[0] === 'site' && m.op[1] === 'lz'); continue; } if (op[0] === 'card' || op[0] === 'face') BRF.card = { op, i }; else BRF.marks.push({ op, i }); }
   const p = BRF.who[who.seed] || BRF.guests.find(g => g.ch.seed === who.seed) || null; BRF.talk = p; BRF.shot = (st.shot === 'who' && !p ? null : st.shot) || (p && p !== BRF.xo ? 'who' : st.show ? 'screen' : 'xo');   /* somebody speaking who is not in the room is a voice over the map */ BRF.toScr = BRF.shot === 'who' && !!st.show;
   for (const h of BRF.people) if (h !== p && h !== BRF.xo) h.look = p && p !== BRF.xo ? p.head.getWorldPosition(V3()) : BRF.eye;
-  if (BRF.shot === 'who') { const g = p.g.position, a = p.seat ? PI : p.yaw; BRF.focus = [[g.x + Math.sin(a) * 1.9 + .5, p.seat ? 1.25 : 1.6, g.z + Math.cos(a) * 1.9], [g.x, p.seat ? 1.12 : 1.5 * p.k, g.z]]; }
+  if (BRF.shot === 'who') {
+    const g = p.g.position, a = p.seat ? PI - .17 : p.yaw - p.address, dist = p.seat ? 1.54 : 1.21 * p.k;
+    const eyes = g.y + p.eyeY + (p.seat ? p.seat.h + .095 * p.k - p.hipY : 0);
+    BRF.focus = [[g.x + Math.sin(a) * dist, eyes + .04, g.z + Math.cos(a) * dist], [g.x, eyes - .22 * p.k, g.z]];
+  }
   dlg(who, st.t, [[i === n - 1 ? 'Go on' : 'Continue', () => brfStep(i + 1)], ['Skip to the end of the briefing', () => { for (let j = i + 1; j < n; j++) for (const op of H.brf[j].show || []) { if (op[0] === 'clear') BRF.marks = BRF.marks.filter(m => m.op[0] === 'site' && m.op[1] === 'lz'); else if (op[0] !== 'card' && op[0] !== 'face') BRF.marks.push({ op, i: j }); } BRF.i = n - 1; brfEnd(); }, i >= n - 1]], null);
 }
 function brfEnd() {
@@ -141,7 +145,7 @@ function updateBrief(dt, t) {
   BRF.beam.material.opacity = .04 + .012 * Math.sin(t * 23) * Math.sin(t * 3.1); BRF.glow.intensity = 140 + 22 * Math.sin(t * 1.7) + (BRF.stepT < .25 ? 60 : 0);
   const C = brfCam, S = BRF.shot === 'who' && BRF.focus ? BRF.focus : BRF_SHOT[BRF.shot] || BRF_SHOT.wide; C.pos.set(S[0][0] + C.sx * .5, S[0][1] + C.sy * .2 + Math.sin(t * .31) * .012, S[0][2]); C.look.set(S[1][0] + C.sx * 2.2, S[1][1] + C.sy * 1.2, S[1][2]);
   C.cPos.lerp(C.pos, 1 - Math.exp(-2.6 * dt)); C.cLook.lerp(C.look, 1 - Math.exp(-3.2 * dt)); BRF.camera.position.copy(C.cPos); BRF.camera.lookAt(C.cLook); BRF.camera.updateMatrixWorld();
-  BRF.fill.position.copy(BRF.camera.position); BRF.fill.position.y += .3; BRF.fill.intensity = damp(BRF.fill.intensity, BRF.shot === 'who' ? 3.8 : BRF.shot === 'xo' ? 2.8 : 0, 4, dt);
+  BRF.fill.position.copy(BRF.camera.position).addScaledVector(_v.setFromMatrixColumn(BRF.camera.matrixWorld, 0), -.42); BRF.fill.position.y += .37; BRF.fill.intensity = damp(BRF.fill.intensity, BRF.shot === 'who' ? 2.45 : BRF.shot === 'xo' ? 1.8 : 0, 4, dt);
 }
 /* ---- getting there and away ---- */
 async function toBrief(c) {

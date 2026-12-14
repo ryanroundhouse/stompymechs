@@ -148,7 +148,7 @@ function barPilot(seed) {
   for (const s of ['armL', 'armR', 'back']) if (R() < .3) { const id = pk(Object.keys(PARTS[CAT[s]])); if (id !== cfg[s] && !mechStats({ ...cfg, [s]: id }).over) { cfg[s] = id; mod = true; } }   /* some have rearmed the stock pattern */
   if (mod) cfg.name = base.name + '-' + pk(['B', 'C', 'K', 'M', 'R', 'X']);
   const st = mechStats(cfg), pw = mechPower(cfg), S = BSK[sk], col = ['#ff9adf', '#ffd98a', '#9fe0ff', '#b8ff9a', '#ffb08a', '#d0b8ff'][(R() * 6) | 0], q = BARSV.pst[seed];
-  const p = { seed, bar: true, ch: { name: `${f} "${call}" ${l}`, first: call, last: l, role: `FREELANCE PILOT · ${cfg.name}`, seed, col }, sk, skill: S[1], hpK: S[2], cfg, st, pw, mech: 0, fee: Math.round((5000 + pw * 430) * S[3] / 500) * 500, share: clamp(Math.round((.07 + pw * .0013 + sk * .022) * 100) / 100, .08, .4), until: q ? q.until : 0 };
+  const p = { seed, given: f, bar: true, ch: { name: `${f} "${call}" ${l}`, first: call, last: l, role: `FREELANCE PILOT · ${cfg.name}`, seed, col }, sk, skill: S[1], hpK: S[2], cfg, st, pw, mech: 0, fee: Math.round((5000 + pw * 430) * S[3] / 500) * 500, share: clamp(Math.round((.07 + pw * .0013 + sk * .022) * 100) / 100, .08, .4), until: q ? q.until : 0 };
   BARP.set(seed, p); return p;
 }
 /* four seats, each with a new face every 64 hours (staggered). No two in the room share a callsign or a family name */
@@ -302,7 +302,7 @@ function barSync() {
   const R = barRoster(), key = R.map(p => p.seed).join(); if (key === BAR.rosterK) return; BAR.rosterK = key;
   for (const h of BAR.pil) { BAR.crowd.remove(h); h.dispose(); BAR.people.splice(BAR.people.indexOf(h), 1); }
   BAR.pil = R.map((p, i) => {
-    const S = BAR.pilSpot[i], h = barPerson(p.ch, S.x, S.z, S.yaw, 'pilot', 'pilot', { props: i !== 1 ? { r: 'mug' } : null }); h.pl = p;
+    const S = BAR.pilSpot[i], h = barPerson(p.ch, S.x, S.z, S.yaw, 'pilot', 'pilot', { cast: { given: p.given }, props: i !== 1 ? { r: 'mug' } : null }); h.pl = p;
     if (S.o) { const acts = [['perch', 9, 18, { ...S.o }], ['perch', 7, 13, { ...S.o, mode: S.o.mode === 'fwd' ? 'back' : 'fwd' }]]; h.brain = h => barStay(h, acts, i === 2 ? BAR.P.keep : null); }
     else h.brain = h => barStay(h, [['sip', 9, 16], ['watch', 6, 12], ['hips', 5, 9]], { x: 7.5, y: 1.2, z: -5.4 });
     h.co = h.brain(h); return h;

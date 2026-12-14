@@ -14,7 +14,7 @@ window.__render = async (which, secs = 20, seed = 7, track = 0, heat = 0, solo =
   const SRT = 44100, oc = new OfflineAudioContext(2, SRT * secs, SRT);
   /* For effects, track is a list of [seconds, cue, volume, playback rate]. */
   if (which === 'effects') {
-    const master = oc.createGain(); master.gain.value = .45; master.connect(oc.destination);
+    const master = oc.createGain(); master.gain.value = .45; master.connect(makeMixGuard(oc, oc.destination, .8));
     const fx = makeEffects(oc, master, mulberry(seed));
     for (const [at, cue, volume, rate] of track) fx.play(cue, volume, rate, at);
     return { b: await oc.startRendering() };

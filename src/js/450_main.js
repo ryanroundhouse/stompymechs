@@ -12,7 +12,7 @@ function frame(now) {
     if (mode === 'bar') { updateBar(dt, T); POST.scene = BAR.scene; POST.camera = BAR.camera; POST.strength = .6; } else if (mode === 'brief' || mode === 'aar') { if (mode === 'aar') updateAar(dt, T); else updateBrief(dt, T); POST.scene = BRF.scene; POST.camera = BRF.camera; POST.strength = .62; } else updateHangar(dt, T);
     if (mode === 'bar' || mode === 'brief' || mode === 'aar') { /* the bay is out of sight from down here */ } else if (mode === 'hq') {
       updateHQ(dt, T); if ((HQ.fr = (HQ.fr || 0) + 1) % 2 === 0) { renderer.setRenderTarget(HQ.rt); renderer.render(HG.scene, HQ.winCam); renderer.setRenderTarget(null); }
-      POST.scene = HQ.scene; POST.camera = HQ.camera; POST.strength = .55;
+      POST.scene = HQ.scene; POST.camera = HQ.camera; POST.strength = lerp(.14, .55, HQ.wire.opacity / .75);
     } else { POST.scene = HG.scene; POST.camera = HG.camera; POST.strength = .5; }
   }
   renderer.toneMappingExposure = mode === 'field' || (mode === 'intro' && POST.scene === FD.scene) ? FD.expo : 1;   /* the field's hour sets the exposure; indoors it is always 1 */

@@ -222,6 +222,8 @@ function renderStat() {
   PILOTS.forEach((p, i) => { const on = CO.wing && CO.wing.p === p, out = p.until > now(); talkChip($('bP' + i), on ? 'ON YOUR WING' : out ? 'MED BAY' : '', on ? 'ok' : 'dim'); });
 }
 function updateHQ(dt, t) {
+  /* Dim the projected relief behind a speaker. At eye level many wire edges overlap. */
+  HQ.wire.opacity = damp(HQ.wire.opacity, HQ.talk ? .082 : .75, 5, dt);
   HQ.holo.rotation.y += dt * .04; HQ.sweep.rotation.y -= dt * .9; HQ.moon.rotation.y += dt * .25; HQ.rim.emissiveIntensity = 1.4 + Math.sin(t * 2) * .4; HQ.drawScr(dt, t); if (HQ.mini) { HQ.mini.root.rotation.y += dt * .4; HQ.mini.update(dt); }
   if (CO.dirty) { CO.dirty = false; HQ.syncPins(); renderBoard(); renderStat(); HQ.drawWall(); }
   if ((HQ.clk = (HQ.clk || 0) - dt) < 0) { HQ.clk = 1; renderStat(); if ((HQ.clk2 = (HQ.clk2 || 0) + 1) % 5 === 0 && !dlgCur) renderDetail(); }

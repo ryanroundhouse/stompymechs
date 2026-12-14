@@ -211,7 +211,7 @@ function voxRender(z, text, o = {}) {
 const vox = (() => {
   let ac = null, out = null, cur = null; const lvl = () => .9 * CFG.vol * CFG.voice;
   return {
-    boot(ctx) { if (out) return; ac = ctx; out = ac.createGain(); out.gain.value = lvl(); out.connect(ac.destination); },
+    boot(ctx, output) { if (out) return; ac = ctx; out = ac.createGain(); out.gain.value = lvl(); out.connect(output); },
     vol() { if (out) out.gain.setTargetAtTime(lvl(), ac.currentTime, .05); },
     say(ch, text, fx) {
       this.stop(); if (!out || !ch || lvl() <= 0) return 0; if (ac.state === 'suspended') ac.resume();

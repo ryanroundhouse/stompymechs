@@ -4,7 +4,7 @@ const HOLD = { tablet: [.34, -.04, .8, 1.42, 0, -1.1], clip: [.34, -.04, .8, 1.4
 /* what a person is doing: each fills the target pose q (and the un-damped additive layer ad) */
 const ACT = {
   stand() { },
-  hips(h, q) { for (let i = 0; i < 2; i++) if (!h.held[i]) qArm(q, i, -.24, .5, 1.3, 1.55, .35, .9); q[6] = -.03; },
+  hips(h, q) { for (let i = 0; i < 2; i++) if (!h.held[i]) qArm(q, i, ...h.profile.akimbo); q[6] = -.03; },
   cross(h, q) { if (h.held[0] || h.held[1]) return; qArm(q, 0, .52, -.1, 1.25, 1.82, 0, .5); qArm(q, 1, .4, -.08, 1.2, 1.66, 0, .5); q[6] = -.02; },
   back(h, q) { if (h.held[0] || h.held[1]) return; qArm(q, 0, -.36, .1, 1.5, 1.2); qArm(q, 1, -.36, .1, 1.5, 1.05); q[6] = -.05; },
   watch(h, q, ad, t) { ACT[h.habit](h, q, ad, t); },
@@ -15,7 +15,7 @@ const ACT = {
     for (let i = 0; i < 2; i++) { if (h.held[i]) continue; const b = QA + i * 6; qArm(q, i, .52 + .07 * Math.sin(t * .7 + i * 2), .1, .28, 1.22, -.12, 1.25); ad[b + 3] = r * .05 * Math.sin(t * 15 + i * 2.1); ad[b + 4] = r * .17 * Math.sin(t * 19 + i * 1.3); ad[b] = r * .03 * Math.sin(t * 3.1 + i * 1.7); }
   },
   tablet(h, q, ad, t) { const tap = Math.sin(t * .5 + h.L.seed) > 0 ? 1 : 0; q[9] = .4; q[6] = .05; qArm(q, 1, .46, -.04, .86, 1.56, 0, -1.15); qArm(q, 0, .52, .02, .7, 1.5, .15, 1); ad[QA + 4] = tap * .2 * Math.sin(t * 9); ad[QA] = tap * .04 * Math.sin(t * 2.3); },
-  point(h, q, ad, t) { const e = smooth(clamp(Math.sin(t * .8 + h.L.seed) * 2 + .6, 0, 1)); lerpArm(q, 0, e, 1.12 + .05 * Math.sin(t * 1.7), .12, 0, .2, 0, 1.2); if (!h.held[1]) qArm(q, 1, -.24, .5, 1.3, 1.55, .35, .9); q[9] = .05; },
+  point(h, q, ad, t) { const e = smooth(clamp(Math.sin(t * .8 + h.L.seed) * 2 + .6, 0, 1)); lerpArm(q, 0, e, 1.12 + .05 * Math.sin(t * 1.7), .12, 0, .2, 0, 1.2); if (!h.held[1]) qArm(q, 1, ...h.profile.akimbo); q[9] = .05; },
   think(h, q) { if (!h.held[1]) qArm(q, 1, .32, -.1, 1.25, 1.6, 0, .5); if (!h.held[0]) qArm(q, 0, .74, -.05, .74, 2.42, .2, .3); q[9] = .1; q[11] = .07; },
   sip(h, q, ad, t) { const s = (t * .085 + h.L.seed * .37) % 1, e = smooth(clamp(Math.min(s / .05, (.24 - s) / .06), 0, 1)); lerpArm(q, 0, e, 1.02, .14, .86, 2.32, .1, .2); q[9] = -.16 * e; if (!h.held[1]) lerpArm(q, 1, 1, -.1, .3, 1.2, 1.3, .3, .8); },
   sit(h, q, ad, t) {
@@ -31,12 +31,59 @@ const ACT = {
   carry(h, q) { q[6] = -.08; for (let i = 0; i < 2; i++) qArm(q, i, .42, -.04, .4, 1.36, 0, 0); },
   pick(h, q) { const k = h.k; q[1] = -.36 * k; q[2] = -.1 * k; q[6] = .6; q[9] = .2; q[QF + 1] = .1 * k; q[QF + 5] = -.08 * k; for (let i = 0; i < 2; i++) qArm(q, i, .95, 0, .2, .3, 0, .6); },
   marshal(h, q, ad, t) { const go = h.ao.go, b = .5 + .5 * Math.sin(t * 5.2); for (let i = 0; i < 2; i++) go ? qArm(q, i, 2.45, .32, 0, .3 + 1.05 * b, 0, 0) : qArm(q, i, .5, -.2, .9, 1.25, 0, .3); q[6] = go ? -.08 : 0; },
-  chat(h, q, ad, t) { const sp = Math.sin(t * .37 + h.L.seed) > 0; ACT[h.habit](h, q, ad, t); if (sp) talkArms(h, q, ad, t, 1); h.speak = sp ? 1 : 0; },
+  chat(h, q, ad, t) { const sp = Math.sin(t * .37 + h.L.seed) > 0; ACT[h.habit](h, q, ad, t); h.speak = sp ? 1 : 0; },
 };
-function talkArms(h, q, ad, t, e) {
-  const two = Math.sin(t * .43 + h.L.seed) > .25; if (!h.held[0]) lerpArm(q, 0, e, .42 + .14 * Math.sin(t * 2.3), .1, .45, 1.45 + .28 * Math.sin(t * 3.4 + 1), .12 * Math.sin(t * 4.1), .5 + .5 * Math.sin(t * 1.7));
-  if (two && !h.held[1]) lerpArm(q, 1, e, .4 + .12 * Math.sin(t * 2.1 + 2), .1, .45, 1.4 + .25 * Math.sin(t * 3.1), 0, .5 + .5 * Math.sin(t * 1.5 + 1)); ad[9] += .03 * Math.sin(t * 8.5) * e; ad[11] += .02 * Math.sin(t * 2.7) * e;
+/* Pick a beat from the voice, then give it a preparation, a stroke and a slower
+   recovery. A hand holding a prop never leaves its grip. */
+function crewGesture(h, q, ad, speech, talking, moving) {
+  const P = h.profile, dt = h.dt, G = h.gesture;
+  const level = h.speak ? speech ? speech.open : .56 : 0;
+  G.wait -= dt; G.time += dt;
+  if (h.speak && !G.spoke) G.wait = 0;
+  if (h.speak && G.wait <= 0 && (level > .32 || G.wait < -.36)) {
+    const free = i => !h.arm[i].prop && !h.carry;
+    const lead = G.next() < .75 ? (P.part > 0 ? 1 : 0) : G.side ^ 1;
+    G.side = free(lead) ? lead : lead ^ 1;
+    G.kind = (G.kind + 1 + Math.floor(G.next() * 3)) % 4;
+    G.power = P.flair * (.64 + .36 * level);
+    G.duration = .78 + G.next() * .52;
+    G.wait = G.duration + G.next() * .96;
+    G.time = 0;
+  }
+  if (!h.speak && G.spoke) G.listen = .15;
+  G.spoke = h.speak;
+  const t = G.time / G.duration, sign = G.side ? 1 : -1;
+  const beat = (delay, end) => smooth(clamp(Math.min((t - delay) / .26, (end - t) / .6), 0, 1));
+  const reach = beat(.02, 1), stroke = beat(.15, 1.07);
+  G.weight = damp(G.weight, h.speak && !moving ? 1 : 0, h.speak ? 8 : 4, dt);
+  const e = G.weight * G.power, accent = stroke * e;
+  if (e > .002) {
+    const i = G.side, occupied = h.arm[i ^ 1].prop;
+    if (!h.arm[i].prop && !h.carry) {
+      const w = G.weight * (.28 + .69 * reach);
+      /* Open palm, draw in, mark a point, settle the hand. */
+      if (occupied) {
+        const high = G.kind % 2 === 0;
+        lerpArm(q, i, w, .43 + .36 * stroke, .23, .24, (high ? 1.32 : 1.03) + .22 * stroke, -.14, high ? -.6 : .8);
+      } else if (G.kind === 0) lerpArm(q, i, w, .33 + .26 * stroke, .23, .44, 1.44, -.23 * stroke, -.62);
+      else if (G.kind === 1) lerpArm(q, i, w, .25, -.04, .97, 1.61 + .48 * stroke, .08, .29);
+      else if (G.kind === 2) lerpArm(q, i, w, .51 + .47 * stroke, .09, .31, 1.32 - .57 * stroke, .13, .5);
+      else lerpArm(q, i, w, .36, .19, .48, 1.57 - .41 * stroke, -.12, 1.15);
+      if (G.kind === 0 && !occupied) lerpArm(q, i ^ 1, stroke * .74 * G.weight, .29, .27, .45, 1.31, .1, -.4);
+    }
+    q[6] += .049 * reach * e; q[7] -= sign * .115 * reach * e; q[8] += sign * .04 * accent;
+    ad[9] += (.121 * stroke - .066 * reach) * e; ad[11] -= sign * .054 * reach * e;
+  }
+  /* A glance and a single nod after the line, then a loose listening pose. */
+  if (talking && !h.speak) {
+    G.listen -= dt;
+    if (G.listen < -.65) G.listen = 2.4 + G.next() * 3;
+    const nod = smooth(clamp(Math.min(-G.listen / .22, (G.listen + .65) / .43), 0, 1));
+    ad[9] += .072 * nod; ad[11] += P.part * .026 * nod;
+  }
+  G.rise = e * (4.3 * reach - 1.8 * stroke);
 }
+
 /* small unprompted movements. [name, arms needed (1 right, 2 left), seconds, fn(h, q, ad, e, t)] */
 const FIDGET = [
   ['scratch', 1, 2.6, (h, q, ad, e, t) => { lerpArm(q, 0, e, 1.28, .34, .9, 2.45, 0, .4); q[9] += .14 * e; q[11] += -.08 * e; ad[QA + 3] += .07 * e * Math.sin(t * 13); }],
@@ -49,7 +96,7 @@ const FIDGET = [
   ['belt', 3, 2.2, (h, q, ad, e) => { for (let i = 0; i < 2; i++) lerpArm(q, i, e, .1, .16, .95, 1.2, .2, .6); q[1] += .012 * e; }],
   ['yawn', 1, 3, (h, q, ad, e) => { lerpArm(q, 0, e, .8, -.1, .86, 2.5, .1, .5); q[9] -= .12 * e; h.yawn = e; }],
   ['fold', 3, 7, (h, q, ad, e) => { lerpArm(q, 0, e, .52, -.1, 1.25, 1.82, 0, .5); lerpArm(q, 1, e, .4, -.08, 1.2, 1.66, 0, .5); }],
-  ['akimbo', 3, 6, (h, q, ad, e) => { for (let i = 0; i < 2; i++) lerpArm(q, i, e, -.24, .5, 1.3, 1.55, .35, .9); }],
+  ['akimbo', 3, 6, (h, q, ad, e) => { for (let i = 0; i < 2; i++) lerpArm(q, i, e, ...h.profile.akimbo); }],
   ['shrug', 0, 1.6, (h, q, ad, e, t) => { q[8] += .07 * e * Math.sin(t * 4); q[1] += .01 * e; }],
 ];
 const ARMFREE = { stand: 3, watch: 3, read: 3, sip: 2, point: 0, think: 0, hips: 0, cross: 0, back: 0 };
@@ -61,13 +108,35 @@ Object.assign(Human.prototype, {
     const c = this.c, ad = this.ad, k = this.k, v = i => c[i] + ad[i], hp = this.hips.position, L1 = this.L1, L2 = this.L2;
     hp.set(v(0), this.hipY + v(1), v(2)); this.hips.rotation.set(v(3), v(4), v(5)); this.spine.rotation.set(v(6), v(7), v(8)); this.head.rotation.set(v(9), v(10), v(11));
     for (let i = 0; i < 2; i++) { const s = i ? 1 : -1, b = QA + i * 6, A = this.arm[i]; A.sh.rotation.set(-v(b), -s * v(b + 2), s * v(b + 1)); A.el.rotation.x = -Math.max(0, v(b + 3)); A.hand.rotation.set(0, -s * v(b + 5), -s * v(b + 4)); }
-    const pp = v(3), py = v(4), pr = v(5);
+    /* Work in the figure's ground frame. First place both ankles including heel
+       and toe roll. Let the pelvis yield to the leg at full extension. */
+    const reach = (L1 + L2) * .998;
     for (let i = 0; i < 2; i++) {
-      const s = i ? 1 : -1, b = QF + i * 4, G = this.gf[i], Lg = this.leg[i], pt = v(b + 2) + G[2];
-      const x = s * .09 * k * (1 - .3 * this.gw) + v(b), y = this.AH + v(b + 3) + G[1] + (pt > 0 ? .11 : -.06) * k * Math.sin(pt), z = v(b + 1) + G[0] + (pt > 0 ? .11 * k * (1 - Math.cos(pt)) : 0);
-      const dx = x - (hp.x + s * this.hipW * Math.cos(pr) * Math.cos(py)), dy = y - (hp.y + s * this.hipW * Math.sin(pr)), dz = z - (hp.z - s * this.hipW * Math.sin(py));
-      const D = clamp(Math.hypot(dx, dy, dz), .12 * k, (L1 + L2) * .997), be = Math.atan2(dz, -dy), al = Math.acos(clamp((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D), -1, 1)), ga = Math.acos(clamp((L1 * L1 + L2 * L2 - D * D) / (2 * L1 * L2), -1, 1));
-      Lg.th.rotation.set(-(be + al) - pp, s * .13 - py, Math.atan2(dx, Math.hypot(dy, dz)) - pr); Lg.kn.rotation.x = PI - ga; Lg.ft.rotation.x = pt + be + al - (PI - ga);
+      const leg = this.leg[i], b = QF + i * 4, G = this.gf[i], ankle = leg.ankle;
+      const pt = leg.pitch = v(b + 2) + G[2], pivot = (pt > 0 ? .145 : -.056) * k;
+      const rise = pivot * Math.sin(pt) - this.AH * (1 - Math.cos(pt));
+      const roll = pivot * (1 - Math.cos(pt)) + this.AH * Math.sin(pt);
+      ankle.set(leg.s * .09 * k * lerp(this.profile.stance, .7, this.gw) + v(b),
+        this.AH + v(b + 3) + G[1] + rise, v(b + 1) + G[0] + roll);
+      ankle.sub(_v3.copy(leg.th.position).applyQuaternion(this.hips.quaternion));
+      const dx = ankle.x - hp.x, dz = ankle.z - hp.z;
+      const limit = ankle.y + Math.sqrt(Math.max(0, reach * reach - dx * dx - dz * dz));
+      hp.y = Math.min(hp.y, Math.max(limit, this.hipY + v(1) - .045 * k));
+    }
+    /* Solve in the plane of each boot, then remove the parent's entire rotation.
+       Subtracting hip Euler angles individually makes a planted foot skate. */
+    _q3.copy(this.hips.quaternion).invert();
+    for (const leg of this.leg) {
+      const toe = leg.s * .12;
+      const d = _v3.copy(leg.ankle).sub(hp).applyAxisAngle(_Y, -toe);
+      const D = clamp(d.length(), .12 * k, reach), be = Math.atan2(d.z, Math.hypot(d.x, d.y));
+      const al = Math.acos(clamp((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D), -1, 1));
+      const ga = Math.acos(clamp((L1 * L1 + L2 * L2 - D * D) / (2 * L1 * L2), -1, 1));
+      _q4.setFromEuler(_e3.set(-(be + al), 0, Math.atan2(d.x, -d.y), 'ZXY'));
+      leg.th.quaternion.setFromAxisAngle(_Y, toe).multiply(_q4).premultiply(_q3);
+      leg.kn.rotation.x = PI - ga;
+      leg.ft.quaternion.copy(_q4).multiply(leg.kn.quaternion).invert();
+      leg.ft.rotateX(leg.pitch);
     }
   },
   update(dt, W) {
@@ -75,33 +144,54 @@ Object.assign(Human.prototype, {
     if (!talking && this.co && this.co.next().done) this.co = this.brain ? this.brain(this, W) : null;
     /* ---- travel ---- */
     let v = 0; const yaw0 = this.yaw, turn = (to, rate) => { const d = angDiff(this.yaw, to); this.yaw += clamp(d, -rate * dt, rate * dt); return d; };
-    if (talking) { if (!this.seat) turn(Math.atan2(W.cam.x - g.x, W.cam.z - g.z), 2.6); }
+    this.address = damp(this.address, talking ? this.profile.part * (.25 + .08 * this.profile.flair) : 0, 3, dt);
+    if (talking) { if (!this.seat) turn(Math.atan2(W.cam.x - g.x, W.cam.z - g.z) + this.address, 2.6); }
     else if (this.path.length) {
       const p = this.path[0], dx = p.x - g.x, dz = p.z - g.z, d = Math.hypot(dx, dz), end = this.path.length === 1;
       if (d < (end ? .1 : .5)) this.path.shift();
       else { const da = turn(Math.atan2(dx, dz) + (end && d < 1 ? 0 : this.steer), 3.6); v = this.vmax * (this.run ? 2.3 : 1) * clamp(1.3 - Math.abs(da) / .75, 0, 1) * (end ? clamp(d / .6, .22, 1) : 1) * this.slow; }
     } else if (this.faceTo !== null && Math.abs(turn(this.faceTo, 2.8)) < .02) this.faceTo = null;
     this.speed = damp(this.speed, v, v > this.speed ? 3 : 7, dt); g.x += Math.sin(this.yaw) * this.speed * dt; g.z += Math.cos(this.yaw) * this.speed * dt;
-    this.om = damp(this.om, Math.abs(angDiff(yaw0, this.yaw)) / Math.max(dt, .001), 8, dt); this.g.rotation.y = this.yaw;
+    const velocity = angDiff(yaw0, this.yaw) / Math.max(dt, .001);
+    this.turnRate = damp(this.turnRate, velocity, 9, dt);
+    this.om = damp(this.om, Math.abs(velocity), 8, dt); this.g.rotation.y = this.yaw;
     /* ---- gait: each foot is planted for `duty` of the cycle and travels exactly as far as the body moved, so nothing slides ---- */
-    const ve = Math.max(this.speed, Math.min(.45, this.om * .17)), run = clamp((this.speed - 1.9) / .8, 0, 1), w = this.gw = clamp(ve / .45, 0, 1), amp = k * lerp(.34, .44, run) * clamp(ve / 1.2, 0, 1.12) ** .7, duty = lerp(.62, .45, run), sw = w * clamp(amp / (.3 * k), 0, 1.2);
+    const ve = Math.max(this.speed, Math.min(.45, this.om * .17)), run = clamp((this.speed - 1.9) / .8, 0, 1), w = this.gw = clamp(ve / .45, 0, 1), amp = this.profile.legs * k * lerp(.318, .427, run) * clamp(ve / 1.2, 0, 1.12) ** .7, duty = lerp(.62, .45, run), sw = w * clamp(amp / (.3 * k), 0, 1.2);
     if (amp > .003) this.ph = (this.ph + dt * ve * duty / (2 * amp)) % 1;
     for (let i = 0; i < 2; i++) {
       const p = (this.ph + i * .5) % 1, G = this.gf[i]; let z, y = 0, pt;
       if (p < duty) { const u = p / duty; z = amp * (1 - 2 * u); pt = -.28 * (1 - smooth(clamp(u / .16, 0, 1))) + .78 * smooth(clamp((u - .6) / .4, 0, 1)); }
-      else { const u = (p - duty) / (1 - duty); z = amp * (2 * smooth(u) - 1); y = Math.sin(PI * u) * k * lerp(.05, .16, run); pt = lerp(.78, -.28, smooth(clamp(u * 1.3, 0, 1))); }
+      else { const u = (p - duty) / (1 - duty); z = amp * (2 * smooth(u) - 1); y = Math.sin(PI * u) * (1.22 - .44 * u) * k * lerp(.064, .17, run); pt = lerp(.78, -.28, smooth(clamp(u * 1.3, 0, 1))); }
       G[0] = z; G[1] = y * w; G[2] = pt * sw;
     }
     /* ---- target pose ---- */
     qNeutral(q); ad.fill(0); this.speak = 0; this.yawn = 0;
     for (let i = 0; i < 2; i++) { const P = this.arm[i].prop, H = P && HOLD[P.kind]; this.held[i] = H ? 1 : 0; if (H) qArm(q, i, ...H); }
-    const moving = this.path.length > 0 || this.speed > .25, act = talking ? (this.seat ? this.act : 'watch') : moving && !this.carry ? 'stand' : this.act;
+    const moving = (!talking && this.path.length > 0) || this.speed > .25, act = talking ? (this.seat ? this.act : 'watch') : moving && !this.carry ? 'stand' : this.act;
     (ACT[act] || ACT.stand)(this, q, ad, t, W); if (this.carry) ACT.carry(this, q);
-    if (talking) { this.talkE = damp(this.talkE || 0, W.speaking ? 1 : 0, 5, dt); if (this.talkE > .02) talkArms(this, q, ad, t, this.talkE); this.speak = W.speaking ? 1 : 0; if (!W.speaking) ad[9] += .025 * Math.max(0, Math.sin(t * 1.3)) * Math.sin(t * 7); }
+    if (talking) this.speak = W.speaking ? 1 : 0;
+    const speech = this.speak && talking ? vox.mouth() : null;
+    crewGesture(this, q, ad, speech, talking, moving);
     /* weight shifts from foot to foot */
     if ((this.wsT -= dt) < 0) { this.wsT = rand(3, 9); this.wsG = this.seat || act === 'crouch' ? 0 : pick([-1, -.6, .6, 1, 0]); }
-    this.ws = damp(this.ws, moving ? 0 : this.wsG, 1.6, dt); const ws = this.ws, aw = Math.abs(ws);
-    q[0] += ws * .036 * k; q[1] -= aw * .012 * k; q[5] += -ws * .05; q[8] += ws * .06; q[11] += -ws * .02; q[QF + (ws > 0 ? 1 : 5)] += aw * .05 * k; q[QF + (ws > 0 ? 0 : 4)] += (ws > 0 ? -1 : 1) * aw * .02 * k;
+    const relaxed = !moving && !this.seat && !this.carry && (act in ARMFREE || act === 'chat');
+    this.ws = damp(this.ws, relaxed ? this.wsG : 0, 2.35, dt);
+    const ws = this.ws, aw = Math.abs(ws);
+    /* Change support without dragging the boots along with the hip. */
+    q[0] += ws * .048 * k; q[1] -= aw * .016 * k; q[5] += ws * .054;
+    q[8] -= ws * .087; q[11] += ws * .016; q[7] += ws * .066;
+    if (relaxed) {
+      const lead = this.profile.part;
+      q[1] -= .009 * k; q[4] += lead * .09; q[7] -= lead * .063;
+      q[QF + 1] += lead * .063 * k; q[QF + 5] -= lead * .063 * k;
+      q[11] += lead * .028;
+      if (act === 'stand' || act === 'watch' && this.habit === 'stand') {
+        for (let i = 0; i < 2; i++) if (!this.arm[i].prop) {
+          const b = QA + 6 * i;
+          q[b] -= .12; q[b + 1] += .032; q[b + 3] += .105 + (i ? .075 : 0) * ws;
+        }
+      }
+    }
     /* fidgets */
     const free = (ARMFREE[act] ?? 0) & ~(this.held[0] | this.held[1] * 2) | 0, calm = !moving && !talking && !this.carry && (act in ARMFREE);
     if (this.fid) { const f = this.fid, a = (this.fidA += dt), e = smooth(clamp(Math.min(a / .45, (f[2] - a) / .5), 0, 1)); if (a > f[2] || !calm) this.fid = null; else f[3](this, q, ad, e, t); }
@@ -119,23 +209,50 @@ Object.assign(Human.prototype, {
     q[10] = hy; q[9] = hpch;
     /* ---- blend, then add what must not be smoothed (gait, breath, tremors) ---- */
     for (let i = 0; i < NQ; i++) c[i] = damp(c[i], q[i], i < 6 ? 5 : i < 9 ? 6 : i < 12 ? 8 : i < QF ? 7.5 : 6, dt);
-    const s2 = Math.sin(TAU * this.ph), c2 = Math.cos(TAU * this.ph), br = Math.sin(t * 1.55 + this.L.seed);
-    ad[1] -= k * (.03 + .03 * run) * sw * (.5 + .5 * Math.cos(2 * TAU * this.ph)); ad[0] -= .02 * k * sw * Math.sin(TAU * this.ph + .2); ad[4] += .09 * sw * c2; ad[5] -= .045 * sw * s2; ad[7] -= .15 * sw * c2; ad[8] += .035 * sw * s2; ad[6] += .03 * sw + .13 * run + br * .008; ad[10] += .06 * sw * c2; ad[9] -= br * .006;
-    for (let i = 0; i < 2; i++) { const b = QA + i * 6, fr = 1 - this.held[i] * .85 - (this.carry ? 1 : 0); if (fr <= 0) continue; ad[b] += (i ? 1 : -1) * (.3 + .4 * run) * sw * c2 * fr; ad[b + 3] += ((.08 + .95 * run) * sw + .1 * sw * Math.max(0, (i ? 1 : -1) * c2)) * fr; ad[b + 1] += br * .006; }
+    const P = this.profile, phase = TAU * this.ph, s2 = Math.sin(phase), c2 = Math.cos(phase);
+    const breath = t * P.breath + this.L.seed, br = Math.sin(breath) - .16 * Math.sin(2 * breath);
+    const swing = this.carry ? 0 : sw, turnLean = clamp(this.turnRate / 3, -1, 1);
+    /* Load the supporting foot. Counter-rotate the ribcage and stabilise the gaze. */
+    ad[1] -= k * (.039 + .036 * run) * sw * (.52 + .48 * Math.cos(2 * phase - .32));
+    ad[0] -= .026 * k * sw * Math.sin(phase + .12);
+    ad[4] += .106 * sw * c2; ad[5] -= .051 * sw * s2;
+    ad[7] -= .187 * sw * Math.cos(phase - .18); ad[8] += .058 * sw * s2 - .046 * turnLean;
+    ad[6] += .046 * sw + .13 * run + br * .012;
+    ad[10] += .079 * sw * c2 + (lk ? .042 : .26) * turnLean;
+    ad[9] -= br * .01 + .025 * sw + .087 * run;
+    ad[11] += .029 * turnLean;
+    if (talking) {
+      const listen = 1 - this.gesture.weight;
+      ad[11] += listen * .037 * Math.sin(.93 * t + P.tilt * 97);
+      ad[9] += .014 * Math.sin(2.03 * t) - .038 * this.gesture.weight;
+      ad[7] += .048 * Math.sin(t * .93 + this.L.seed);
+    }
+    /* The leading shoulder rises first, then the elbow opens and the wrist follows. */
+    for (let i = 0; i < 2; i++) {
+      const b = QA + i * 6, s = i ? 1 : -1, arm = this.arm[i];
+      const reach = clamp(c[b] + .35 * c[b + 3] - .31, 0, 1);
+      const stride = swing * (arm.prop ? .12 : 1), front = s * Math.cos(phase - .21);
+      arm.sh.position.y = k * (.31 + br * .0046 + .014 * reach + .006 * stride * front - .005 * s * ws);
+      arm.sh.position.z = k * (-.008 + .023 * reach + .013 * stride * front);
+      ad[b] += (.32 + .31 * run) * stride * front;
+      ad[b + 3] += (.08 + .9 * run + .17 * Math.max(0, s * Math.cos(phase - .63))) * stride;
+      ad[b + 4] += .105 * stride * s * Math.sin(phase - .55);
+      ad[b + 5] += .14 * stride * s * Math.cos(phase - .71);
+      if (!arm.prop && !this.carry) ad[b + 1] += br * .009 + .036 * stride;
+    }
     this.pose();
     /* ---- face ---- */
     if (this.crewGaze) {
       if ((this.blinkT -= dt) < 0) { this.blinkT = Math.random() < .2 ? .28 : rand(1.6, 5.5); this.bl = 0; }
       this.bl += dt; const b = this.bl, lid = Math.max(b < .07 ? b / .07 : b < .11 ? 1 : Math.max(0, 1 - (b - .11) / .12), this.yawn * .8);
       if ((this.scT -= dt) < 0) { this.scT = rand(.5, 2.4); this.scY = rand(-.14, .14); this.scP = rand(-.07, .07); }
-      this.eY = damp(this.eY || 0, lk ? eyY : this.scY, 22, dt); this.eP = damp(this.eP || 0, lk ? eyP : this.scP, 22, dt);
+      this.eY = damp(this.eY || 0, lk ? eyY + .46 * this.scY : this.scY, 22, dt); this.eP = damp(this.eP || 0, lk ? eyP + .4 * this.scP : this.scP, 22, dt);
       /* Only the current speaker follows the voice. Background conversations and
          silent dialogue keep their own quieter rhythm. */
-      const speech = this.speak && talking ? vox.mouth() : null;
       const m = speech ? speech.open : this.speak ? Math.max(0, .23 + Math.sin(t * 14) * .29 + Math.sin(t * 6.7) * .2) : 0;
       this.mo = damp(this.mo || 0, Math.max(m, this.yawn * 1.35), m < .05 ? 38 : 26, dt);
       this.lipRound = damp(this.lipRound || 0, speech ? speech.round : this.yawn * .65, 21, dt);
-      const rise = (this.speak ? 2.8 * Math.max(0, Math.sin(t * 1.9 + this.L.seed)) : 0) + this.yawn * 2 - lid * .8;
+      const rise = this.gesture.rise + this.yawn * 2 - lid * .8;
       this.crewGaze(this.eY, this.eP, lid, this.mo, rise, this.lipRound);
     }
     if (this.mask) { this.maskK = damp(this.maskK, act === 'crouch' || act === 'weld' ? 1 : 0, 6, dt); this.mask.rotation.x = -1.45 * (1 - this.maskK); }
