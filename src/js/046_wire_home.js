@@ -4,6 +4,11 @@
    read): whatsFresh() is what is newer than that, and it is what puts the NEW marker on every SETTINGS button and the chip at the top of the page (425_feedback.js draws both).
    Somebody opening the game for the first time has nothing to catch up on; somebody with a company from before any of this was kept is shown the newest entry. */
 const WHATS = [
+  { n: 30, d: '13 DEC 2026', t: 'THIRTY NEW FRONTIER MISSIONS', l: [
+    'Each Frontier site now has six different jobs. See the mission on the planet map before you sign. Across twelve planets you’ll see all 36 offers.',
+    'Shadow a smuggler, steer a refugee crawler through an ambush, steal flight codes from under a cruiser or hold three overheating furnaces in check.',
+    'Look for extra pay on the ground. Bring back every stranded crew, take Ransom alive or win three duels without stopping for repairs.',
+    'Campaign and weekly operations both get the new missions. Finish any operation already underway on its original route.' ] },
   { n: 29, d: '13 DEC 2026', t: 'OFF DUTY', l: [
     'The crew have layered hair that catches the light as they turn. Watch the ends of Varga’s bob swing and settle, or the loose strands around Mira’s headset.' ] },
   { n: 28, d: '13 DEC 2026', t: 'FAMILIAR FACES', l: [

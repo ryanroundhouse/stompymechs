@@ -60,7 +60,7 @@ const frontCount = b => (b & 1) + ((b >> 1) & 1) + ((b >> 2) & 1);
 const frontStars = i => Object.keys(CO.front.badges).reduce((n, k) => n + (itemInfo(k).wclass === FRONT.arms[i] ? frontCount(CO.front.badges[k]) : 0), 0);
 const frontDay = () => Math.floor(Date.now() / 86400000);
 const frontWeek = () => Math.floor((frontDay() + 3) / 7);
-const frontRun = seed => ({ seed, path: [], score: 0, losses: 0, seconds: 0, classes: [], medals: 0 });
+const frontRun = seed => ({ seed, edition: 2, path: [], score: 0, losses: 0, seconds: 0, classes: [], medals: 0 });
 const frontSeed = n => (Math.imul(CO.seed, 7919) ^ Math.imul(n, 104729)) >>> 0;
 const frontWeekly = w => Math.imul(w, 2654435761) >>> 0;
 /* A company with an established record can skip the early tiers. */
@@ -68,17 +68,21 @@ const frontCeiling = clears => Math.min(12, 1 + clears + Math.min(4, Math.floor(
 const frontNum = n => Number.isFinite(n) ? clamp(Math.floor(n), 0, 1e9) : 0;
 function frontLoad(s) {
   const z = s?.front || {}, num = frontNum, list = (a, choices) => choices.map((_, i) => num(a?.[i]));
-  const restore = (v, seed, complete = false) => {
+  const restore = (v, seed, complete = false, signed = false) => {
     const r = frontRun(seed);
     if (!Array.isArray(v?.path)) return r;
     r.path = [...new Set(v.path.filter(i => [0, 1, 2].includes(i)))].slice(0, 2);
     r.classes = FRONT.classes.filter(k => Array.isArray(v.classes) && v.classes.includes(k)).slice(0, complete ? 3 : r.path.length);
     for (const k of ['score', 'losses', 'seconds', 'medals']) r[k] = num(v[k]);
+    /* The original board used its own site draw. Keep it for committed
+       routes and flight logs, including a signed first drop with no wins. */
+    if (v.edition !== 2 && (complete || signed || r.path.length || r.losses)) r.edition = 1;
     return r;
   };
   const clears = num(z.clears), week = Math.min(frontWeek(), num(z.week) || frontWeek());
   const f = CO.front = {
-    clears, week, tour: restore(z.tour, frontSeed(clears)), weekly: restore(z.weekly, frontWeekly(week)),
+    clears, week, tour: restore(z.tour, frontSeed(clears), false, z.signed === 'tour'),
+    weekly: restore(z.weekly, frontWeekly(week), false, z.signed === 'weekly' || z.weekWon),
     weekTime: num(z.weekTime), weekWon: !!z.weekWon, marks: num(z.marks), wins: list(z.wins, FRONT.classes), ace: list(z.ace, FRONT.aces), best: list(z.best, FRONT.aces),
     rig: -1, built: num(z.built) & 255, daily: num(z.daily), weeks: num(z.weeks), record: num(z.record), high: num(z.high),
     seen: FRONT.arms.includes(z.seen) ? z.seen : '', repeat: Math.min(2, num(z.repeat)),
@@ -122,16 +126,18 @@ function frontPlan(mode, turn = mode === 'weekly' ? CO.front.week : CO.front.cle
   const nodes = Array.from({ length: 4 }, (_, i) => ({
     site: i === 3 ? -1 : draw(sites), biome: draw(pool), tod: roll(['day', 'night', 'dawn', 'dusk']), role: draw(roles), seed: Math.floor(R() * 1e6),
   }));
+  if (r.edition === 2) frontOrders(mode, turn, nodes);
   const tier = live ? frontRank(mode) : r.tier || 1, options = FRONT.laws.map((_, i) => i);
   const laws = Array.from({ length: tier < 2 ? 0 : tier < 6 ? 1 : tier < 10 ? 2 : 3 }, () => draw(options));
   return { r, world, live, nodes, ace, emp, foe, op, tier, laws, held: r.path.map(i => nodes[i].site), left: nodes.filter((n, i) => i < 3 && !r.path.includes(i)).map(n => n.site) };
 }
 function frontContract(mode, target) {
   const p = frontPlan(mode), n = p.nodes[target], boss = target === 3, a = FRONT.aces[p.ace], site = FRONT.sites[n.site];
-  const type = boss ? 'headhunt' : site.type, diff = clamp(2 + Math.ceil(p.tier / 2) + (boss ? 1 : 0), 3, 5);
-  const title = boss ? a[0] + ' · ' + PRESETS[a[1]].name : site.tag, biome = n.biome;
-  const brief = boss ? `Bring down ${a[0]}. ${a[3]} Support still active — ${FRONT.sites[p.left[0]].asset.toLowerCase()}.` : site.brief;
-  return { front: mode, world: p.world, target, type, diff, title, biome, emp: p.emp, foe: p.foe, op: p.op, seed: n.seed, tod: n.tod, mood: n.seed % 2,
+  const job = frontJob(n);
+  const type = boss ? 'headhunt' : job.type, diff = clamp(2 + Math.ceil(p.tier / 2) + (boss ? 1 : 0), 3, 5);
+  const title = boss ? a[0] + ' · ' + PRESETS[a[1]].name : job.tag, biome = n.biome;
+  const brief = boss ? `Bring down ${a[0]}. ${a[3]} Support still active — ${FRONT.sites[p.left[0]].asset.toLowerCase()}.` : job.brief;
+  return { front: mode, world: p.world, target, order: n.order, type, diff, title, biome, emp: p.emp, foe: p.foe, op: p.op, seed: n.seed, tod: n.tod, mood: n.seed % 2,
     site: boss ? a[0] : site.name, pay: (boss ? 175000 : 95000) + 15000 * Math.min(p.tier, 12), salv: boss ? 40 : 25,
     objective: brief, brief: [brief, ...p.laws.map(i => FRONT.laws[i].join(' — '))].join(' '), persona: 'clerk', contact: mkChar(p.nodes[3].seed + 1, p.world.name.toUpperCase() + ' PORT AUTHORITY', FAC[p.emp].col), plot: TYPES[type].plots[0], twists: [], intel: [], cap: 0 };
 }
@@ -205,7 +211,7 @@ function frontSettle(D, add) {
       r.path.push(c.target);
       const site = FRONT.sites[p.nodes[c.target].site];
       const ace = FRONT.aces[p.ace][0], last = FRONT.sites[p.left.find(i => i !== p.nodes[c.target].site)];
-      D.signal = FRONT_SIGNALS[p.nodes[c.target].site];
+      D.signal = frontJob(p.nodes[c.target]).signal || FRONT_SIGNALS[p.nodes[c.target].site];
       D.dispatch = `${p.world.name} · ${site.name} secured for ${FAC[p.emp].short}. ${r.path.length === 2 ? last.name + ' is sending support to ' + ace + '.' : 'One more site will expose ' + ace + '.'}`;
       lines.unshift(`${D.dispatch} ${site.gain} for the rest of ${p.op}. ${medals}/3 stars.`);
     } else {
@@ -217,7 +223,7 @@ function frontSettle(D, add) {
         if (!f.weekWon) { f.weeks++; f.weekWon = true; marks += 6; }
         f.weekTime = Math.min(f.weekTime || Infinity, r.seconds);
         f.high = Math.max(f.high, score); f.record = Math.max(f.record, score);
-        f.weekly = frontRun(frontWeekly(f.week));
+        f.weekly = { ...frontRun(frontWeekly(f.week)), edition: r.edition };
       } else {
         f.history.push({ ...r, turn: f.clears, tier: p.tier });
         if (f.history.length > 32) f.history.shift();

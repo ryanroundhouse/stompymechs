@@ -61,7 +61,8 @@ function frontSurface(p, target) {
     const [x,y] = M.pins[i], right = x>0, row = y>0 ? 77 : 23;
     const status = done ? 'SECURED' : !live ? BIOMES[n.biome].name : i===3 ? (open ? 'EXPOSED' : 'COMMAND · LOCKED') : open ? BIOMES[n.biome].name : 'REINFORCING';
     const title = site ? site.name : FRONT.aces[p.ace][0];
-    const text = done ? (site ? BIOMES[n.biome].name : 'Command taken') : site ? site.asset : FRONT.aces[p.ace][2];
+    const text = !site ? (done ? 'Command taken' : FRONT.aces[p.ace][2]) :
+      won && !r.path.length ? BIOMES[n.biome].name : open || done ? frontJob(n).tag : site.asset;
     return `<button class="ftNode${done ? ' held' : open ? '' : ' enemy'}${i===target ? ' sel' : ''}${right ? ' east' : ''}${y>0 ? ' south' : ''}" data-site="${i}" aria-pressed="${i===target}" ${open ? '' : 'disabled'} style="--row:${row}%;--x:${x*50}cqh;--y:${50+y*50}%">
       <span class="ftPin" aria-hidden="true">${done ? '<svg viewBox="0 0 20 20"><path d="M4 10l4 4 8-9"/></svg>' : i===3 ? '<svg viewBox="0 0 20 20"><path d="M4 13l6-5 6 5M4 9l6-5 6 5"/></svg>' : '<i></i>'}</span>
       <span class="ftTag"><small>${status}</small><strong>${title}</strong><span>${text}</span></span></button>`;
@@ -80,7 +81,10 @@ function frontSurface(p, target) {
 }
 function frontArchive(p, won) {
   const {r,world:w} = p, f = CO.front, a = FRONT.aces[p.ace], now = frontWorld(f.clears);
-  const log = r.path.map(j => FRONT.sites[p.nodes[j].site].name);
+  const log = r.path.map(j => {
+    const n = p.nodes[j], site = FRONT.sites[n.site];
+    return site.name + ' (' + frontJob(n).tag + ')';
+  });
   const last = FRONT.sites[p.left[0]];
   return `<aside class="ftSide ftReport">
     <h3>${won ? 'Port secured' : 'Occupied'}</h3><small>OP. ${p.op} · ${FAC[p.emp].short} / ${FAC[p.foe].short}</small>
@@ -123,7 +127,7 @@ function frontOperations(mode, p) {
       <div><h3>${c.title}</h3><small>${site ? site.name.toUpperCase() : 'COMMAND'} / ${BIOMES[n.biome].name} · ${TOD[todKey(c.biome,c.mood,c.tod)].name}</small></div></div>
       <div class="ftSurvey"><canvas id="ftLook" width="800" height="200" aria-hidden="true"></canvas></div>
       <p>${c.objective}</p>
-      ${site ? `<p class="ftGains">CAPTURE · ${site.gain}</p><p class="ftWarn">BYPASS · ${site.asset} for ${a[0]}</p><p class="ftTip">FIT · ${site.hint}</p>` : `<p class="ftGains">${f.ace[p.ace] ? 'REMATCH · Best ' + f.best[p.ace] + ' pts' : 'PRIZE · ' + a[0] + ' livery'} + 4 merit</p>`}
+      ${site ? `<p class="ftGains">CAPTURE · ${site.gain}</p><p class="ftWarn">BYPASS · ${site.asset} for ${a[0]}</p><p class="ftTip">FIT · ${frontJob(n).hint}</p>` : `<p class="ftGains">${f.ace[p.ace] ? 'REMATCH · Best ' + f.best[p.ace] + ' pts' : 'PRIZE · ' + a[0] + ' livery'} + 4 merit</p>`}
       ${p.laws.map(i => `<div class="ftLaw"><b>${FRONT.laws[i][0]}</b> · ${FRONT.laws[i][1]}</div>`).join('')}
       ${frontIntel(c)}
       <div class="ftRow"><b>${fmt(c.pay)}</b><span>${c.salv}% SALVAGE</span></div>

@@ -190,6 +190,7 @@ async function frontMission(ms) {
     });
     await until(() => boss.dead); unnav('ace'); setObj('ace', name + ' defeated', 1); return win(`${name} is down. ${c.world.name} is ours.`);
   }
+  if (n.order) return frontSortie(ms, FRONT_SORTIES[n.order], { tier, hard, elite, pack, pursuit, ace, status });
   if (job === 0) {
     const stations = [A, B, C], limit = 142 - 3 * tier;
     stations.forEach((p, i) => { mark('u' + i, p, 'UPLINK ' + (i + 1), 36); pack(p, { turret: 1, tank: +hard }, true); });

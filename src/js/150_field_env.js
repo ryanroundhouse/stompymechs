@@ -391,6 +391,9 @@ function buildEnv(key, seed, o = {}) {
   FD.planet.visible = !!B.stars; FD.sunDir.set(...B.sun[2]).normalize();
   EV.mood = B.wx[o.mood || 0] || B.wx[0]; EV.tod = todFor(o.tod || EV.mood[4]); EV.sky = `${EV.tod.name} · ${EV.mood[0]}`; EV.cv = .3 + hash2(seed * .37, 7.7) * .26; applyAtmo(EV.mood[1], EV.mood[2], EV.mood[3]); skyEnv();
   FD.grav = B.grav || 24; FD.coolK = B.cool || 1;
+  /* Keep roads clear of buildings and rocks without flattening the terrain
+     into a staircase of overlapping landing pads. */
+  if (o.lanes) EV.pads = EV.pads.concat(o.lanes);
   if (o.home) propsHome(); else B.props(R);
   if (key !== 'urban') terrainScatter(seed);
 }
