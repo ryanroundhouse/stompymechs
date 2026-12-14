@@ -235,17 +235,17 @@ class Human {
     const ey = P.eyes * .001 * fh, ex = P.gap * .001 * fw, my = P.lips * .001 * fh, mz = sx(my, 0).z;
     this.eyeY = this.hipY + .635 * k + (ey - piv) * e;
     crewFace(this, mesh, S, HR, MH, ey);
-    /* hair */
-    const hat = F.hat, cut = P.cut, bob = cut === 'bob', shaved = cut === 'shaved';
-    const crop = [[.04, .45], [.07, 1], [.1, 1.36], [.138, 1.59], [.152, 1.91], [.172, 2.24], [.19, 2.88], [.2, 3.15]];
-    const fringe = [[.06, 1.15], [.1, 1.72], [.15, 2.02], [.175, 2.4], [.193, 3.15]];
-    const hairF = c0 => { const c = new THREE.Color(c0); return p => _c4.copy(c).multiplyScalar(lerp(.72, 1.18, clamp((p.y / e + piv) / (.25 * fh), 0, 1))); };
-    const cap = (T, y0, base, crown, c) => S.add(hLoft(HR, 32, { y0: y0 * fh, y1: top, ny: 22, cap: 2, ct: .003 + crown * .4, cov: y => { const w = Math.min(PI, linT(T, y / fh)); return [BK - w, BK + w]; }, off: (y, a, v, u) => (base + (crown - base) * smooth(clamp((y / fh - .12) / .09, 0, 1))) * (linT(T, y / fh) >= PI - .02 ? 1 : Math.min(1, Math.sin(u * PI) * 3.2)) * Math.min(1, v * 6 + .12) }), hairF(c), MH);
-    if (!shaved) {
+    /* Only the distant mechanics, hats and holograms need the solid silhouette. */
+    const hat = F.hat, cut = P.cut, bob = cut === 'bob';
+    if (cut !== 'shaved' && !far && !hat) crewHair(this, mesh, MH, HR);
+    else if (cut !== 'shaved') {
+      const crop = [[.04, .45], [.07, 1], [.1, 1.36], [.138, 1.59], [.152, 1.91], [.172, 2.24], [.19, 2.88], [.2, 3.15]];
+      const fringe = [[.06, 1.15], [.1, 1.72], [.15, 2.02], [.175, 2.4], [.193, 3.15]];
+      const hairF = c0 => { const c = new THREE.Color(c0); return p => _c4.copy(c).multiplyScalar(lerp(.72, 1.18, clamp((p.y / e + piv) / (.25 * fh), 0, 1))); };
+      const cap = (T, y0, base, crown, c) => S.add(hLoft(HR, 32, { y0: y0 * fh, y1: top, ny: 22, cap: 2, ct: .003 + crown * .4, cov: y => { const w = Math.min(PI, linT(T, y / fh)); return [BK - w, BK + w]; }, off: (y, a, v, u) => (base + (crown - base) * smooth(clamp((y / fh - .12) / .09, 0, 1))) * (linT(T, y / fh) >= PI - .02 ? 1 : Math.min(1, Math.sin(u * PI) * 3.2)) * Math.min(1, v * 6 + .12) }), hairF(c), MH);
       cap(bob ? fringe : crop, bob ? .06 : .04, hat ? .004 : bob ? .014 : .007, hat ? .006 : bob ? .022 : .013, C.hair);
       if (bob) S.add(hLoft([[-.037, .056, .03, -.061, 2.5], [-.009, .084, .059, -.05, 2.6], [.06, .092, .084, -.036, 2.4], [.132, .087, .093, -.025, 2.2], [.182, .075, .081, -.026, 2.2]].map(r => [r[0] * fh, r[1] * fw, r[2], r[3], r[4]]), 20, { sub: 3, cb: .004 }), hairF(C.hair), MH);
       if (cut === 'knot' && !hat) S.add(PGEO.s2, C.hair, M(TRS(0, .234 * fh, -.097, 0, 0, 0, .05, .047, .051)));
-      if (!hat && !far) crewHair(S, P, C, MH, HR);
     }
     /* things worn on the head */
     const frame = this.holo ? '#fff' : '#333941', band = (c, ry, cup, both) => {

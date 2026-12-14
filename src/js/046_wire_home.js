@@ -4,6 +4,8 @@
    read): whatsFresh() is what is newer than that, and it is what puts the NEW marker on every SETTINGS button and the chip at the top of the page (425_feedback.js draws both).
    Somebody opening the game for the first time has nothing to catch up on; somebody with a company from before any of this was kept is shown the newest entry. */
 const WHATS = [
+  { n: 29, d: '13 DEC 2026', t: 'OFF DUTY', l: [
+    'The crew have layered hair that catches the light as they turn. Watch the ends of Varga’s bob swing and settle, or the loose strands around Mira’s headset.' ] },
   { n: 28, d: '13 DEC 2026', t: 'FAMILIAR FACES', l: [
     'Varga and her crew have new faces, haircuts and builds. Look closely for Rook’s freckles, Brandt’s silver streak and the lines around Dutch’s eyes.',
     'The deck lights pick up the texture of skin along the brow, nose and cheekbones. You can see sun spots and fine stubble up close.',

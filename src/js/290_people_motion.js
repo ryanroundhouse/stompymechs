@@ -241,6 +241,7 @@ Object.assign(Human.prototype, {
       if (!arm.prop && !this.carry) ad[b + 1] += br * .009 + .036 * stride;
     }
     this.pose();
+    if (this.hairSwing) this.hairSwing(dt);
     /* ---- face ---- */
     if (this.crewGaze) {
       if ((this.blinkT -= dt) < 0) { this.blinkT = Math.random() < .2 ? .28 : rand(1.6, 5.5); this.bl = 0; }
